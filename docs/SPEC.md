@@ -1,0 +1,69 @@
+# Perceptron: product spec
+
+A personal site where Daniel learns artificial intelligence in depth: how a model is built, how it learns, how it answers and writes code, how tokens, memory and agents work. One reader, a senior backend engineer who is new to AI theory.
+
+Built end to end by Ultron (board, sessions, gate, review), as its first real project.
+
+## What he sees
+
+1. **Roadmap (home).** The stages in order, each with its goal in one line, its size, its progress and its state (not started, in progress, done). A "continue where you stopped" card on top.
+2. **Stage page.** In this order:
+   - *Why it matters*: two or three sentences, tied to backend work he knows.
+   - *Lessons*: short texts, one idea each, plain words, straight to the point. A diagram or a small table when it explains better than text.
+   - *Curated content*: classes, videos, articles and papers. Each has title, author or institution, type, language, level, length, link, one line on why it is worth the time, and whether it is essential or extra.
+   - *Hands-on*: one small exercise with a clear end.
+   - *Check yourself*: three to five questions with the answer hidden until asked.
+3. **Library.** Every curated item in one list, filtered by stage, type, language, level and done or not.
+4. **Glossary.** The terms, one sentence each, linked from the lessons.
+
+## Progress
+
+- He marks a lesson, a content item, the exercise and each question as done, and can undo it. A stage is done when its lessons, essential content, exercise and questions are.
+- The site keeps the last place he was, and one free-text note per stage.
+- Saved in the browser (localStorage) with a version number, behind one module, so a backend can replace it later. Export and import of a JSON file is the backup. A file that is broken or from a newer version changes nothing and says why.
+
+## Stages
+
+| # | Stage | The question it answers |
+|---|---|---|
+| 0 | The map | What are AI, machine learning, deep learning and an LLM, and what happens between my message and the answer? |
+| 1 | The maths you need | What are vectors, matrices, derivatives and probability for, here? |
+| 2 | How a machine learns | What are data, loss, gradient descent, generalisation and overfitting? |
+| 3 | Neural networks | What is a neuron, a layer, backpropagation, and why depth works? |
+| 4 | Text becomes numbers | What are tokens and embeddings, and why do tokens cost what they cost? |
+| 5 | Transformers | What is attention, and what is inside a GPT? |
+| 6 | Training a large model | Where do the data, the compute and the skills of a model come from? |
+| 7 | From autocomplete to assistant | What do fine-tuning, RLHF, constitutional AI and reasoning training change? |
+| 8 | How it answers you | What are sampling, the context window, the KV cache and hallucination? |
+| 9 | Memory and knowledge | What does a model remember, and what do RAG and vector search add? |
+| 10 | Agents and code | How do tool use, MCP, agent loops and coding agents work? |
+| 11 | Trust | How do we evaluate, secure and look inside a model? |
+| 12 | Build it | A small GPT from scratch, a RAG and an agent with evals. |
+
+## Content rules
+
+- Site text in Brazilian Portuguese with correct accents; linked content may be in English. English version of the site: later, so no text is hard-coded in a component.
+- Sources: large universities (Harvard CS50, Stanford, MIT and others), papers by their authors, engineering and research posts of companies that build models (Anthropic and others), and recognised engineers and scientists. No content farms, no paid course without a free part, no pirated copy.
+- **Every link is opened before it enters**, and its title, author and access (free or not) are checked against the page. A link that could not be opened stays out. The date of the check is stored with it.
+- Lessons say what is known, what is simplified and what is still debated. A number or a claim about a model has its source.
+- Four to eight items per stage, at most four essential. Fewer and better.
+
+## Look
+
+The clean, dense, professional look of Luciano's fronts: the harnaissance web design (MIT), already ported to Ultron in `~/www/ultron/web` (`src/ui`, tokens, sidebar). Reuse it with the licence and the credit. Works on a phone. Accessible: keyboard, contrast, focus, reduced motion.
+
+## Technical limits
+
+- Vite, React, TypeScript, Tailwind. Static files, no backend, no account, no analytics, no secret, no call to an outside service at run time.
+- Content is typed data in the repository, checked by the build: a missing field, a repeated id or a broken internal link fails it.
+- Few dependencies, each with a reason.
+- `scripts/check.sh` is the gate: types, lint, unit tests, content check, build and a browser smoke test. `docker compose up` serves the site on 127.0.0.1.
+- Local repository, no remote, until Daniel says otherwise.
+
+## Out of scope for now
+
+Accounts, sync between devices, publishing on the internet, an AI chat inside the site, English version.
+
+## First version is ready when
+
+The roadmap, every stage page, the library and the progress work on his Mac and on a phone width; stages 0 to 4 have full content with checked links, and stages 5 to 12 show their goal and curated content.
