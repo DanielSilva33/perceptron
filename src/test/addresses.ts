@@ -16,15 +16,25 @@ const KNOWN = [
 const IS_ONE = /^[^!-~]*(?:[a-z][a-z0-9+.-]*:\/\/|[\\/]{2}|https?:[^ ]|www\.)/i;
 /** An address in the middle of other text. */
 const HAS_ONE = /(?:[a-z][a-z0-9+.-]*:\/\/|\bwww\.)[^\s"'<>]*/gi;
-const addresses = (text: string): string[] => (IS_ONE.test(text) ? [text] : (text.match(HAS_ONE) ?? []));
+// A browser drops tabs and line breaks before it reads an address: "/\t/example.org/" opens //example.org/. The address
+// keeps them, so the rules report it as it is.
+const addresses = (text: string): string[] => (IS_ONE.test(text.replace(/[\t\r\n]/g, "")) ? [text] : (text.match(HAS_ONE) ?? []));
 
 const authority = (address: string) => /^[^/]*\/\/([^/?#\\]*)/.exec(address)?.[1] ?? "";
 const hostOf = (address: string) => authority(address).replace(/^.*@/, "").replace(/:\d*$/, "");
 
-/** The same for two hosts that look the same: 0 and o; 1, i and l; 5 and s; rn and m; vv and w; with a hyphen or not. */
-const look = (host: string) =>
-  host.toLowerCase().replace(/0/g, "o").replace(/[1i]/g, "l").replace(/5/g, "s").replace(/rn/g, "m").replace(/vv/g, "w").replace(/-/g, "");
+/** The same for two hosts whose letters look the same: 0 and o; 1, i and l; 5 and s; rn and m; vv and w. */
+const letters = (host: string) =>
+  host.toLowerCase().replace(/0/g, "o").replace(/[1i]/g, "l").replace(/5/g, "s").replace(/rn/g, "m").replace(/vv/g, "w");
+/** The same also with a hyphen or not. */
+const look = (host: string) => letters(host).replace(/-/g, "");
 const under = (host: string, domain: string) => host === domain || host.endsWith(`.${domain}`);
+/** The host has the other in it, from the start of a name and with more after it. The dots of the other may be hyphens. */
+const holds = (host: string, other: string) => {
+  if (!/^[a-z0-9.-]+$/i.test(other)) return false; // Not a plain name: another rule stops it.
+  const names = look(other).split(".").map((name) => [...name].join("-*"));
+  return new RegExp(`(?:^|[.-])${names.join("[.-]+")}[.-]`).test(letters(host));
+};
 
 type Rule = (address: string, hosts: readonly string[]) => string | false;
 const RULES: readonly Rule[] = [
@@ -35,7 +45,14 @@ const RULES: readonly Rule[] = [
   (a) => /(?:^|\.)xn--/i.test(hostOf(a)) && "the host stands for letters outside plain ASCII",
   // The last part of a name is letters. This also stops an IP address, which says nothing of whose it is.
   (a) => /^[!-~]*$/.test(hostOf(a)) && !/^(?:[a-z0-9-]+\.)+(?:[a-z]{2,}|xn--[a-z0-9-]+)$/.test(hostOf(a)) && "the host is not a plain name in lower case",
-  // github.com.example.org and github-com.example.org. An ending before a country's, as in usp.edu.br, is a real one.
+  // github.io.example.com, github-io.example.com and github.com.co. A real google.com.br fails too: nothing in the name
+  // tells it from github.com.co.
+  (a, hosts) => {
+    const host = hostOf(a);
+    const other = hosts.find((h) => !under(host, h) && holds(host, h));
+    return other !== undefined && `the host has ${other} inside it`;
+  },
+  // The same for a host that is in no list: distill.org.example.com. An ending before a country's, as in usp.edu.br, is a real one.
   (a) => /[.-](?:com|org|net|edu|gov)(?:-|\.(?![a-z]{2}$))/.test(hostOf(a)) && "the host has the ending of another inside it",
   (a, hosts) => {
     const host = hostOf(a);

@@ -38,7 +38,7 @@ describe("the address check", () => {
 
   it("fails on an address that is not https", () => {
     for (const bad of ["http://example.org/", "ftp://example.org/"]) expect(of(bad)).toEqual(["not https"]);
-    for (const bad of ["//example.org/", "\\\\example.org/", "www.example.org", "https:example.org", "https:/example.org/", " https://example.org/"]) expect(of(bad)).toContain("not https");
+    for (const bad of ["//example.org/", "\\\\example.org/", "www.example.org", "https:example.org", "https:/example.org/", "/\t/example.org/", "\\\n/example.org/", "/\r\n/example.org/", " https://example.org/"]) expect(of(bad)).toContain("not https");
   });
 
   it("fails on a user or a port", () => {
@@ -56,13 +56,22 @@ describe("the address check", () => {
   it("fails on a host written to look like another", () => {
     expect(of("https://xn--exmple-4nf.org/")).toEqual(["the host stands for letters outside plain ASCII"]);
     for (const bad of ["https://Example.org/", "https://93.184.216.34/", "https://localhost/", "https://example.dev./"]) expect(of(bad)).toEqual(["the host is not a plain name in lower case"]);
-    for (const bad of ["https://arxiv.org.example.com/", "https://arxiv-org.example.com/", "https://arxiv.org-abs.example.com/"]) expect(of(bad)).toEqual(["the host has the ending of another inside it"]);
+    for (const bad of ["https://distill.org.example.com/", "https://distill-org.example.com/", "https://distill.org-abs.example.com/"]) expect(of(bad)).toEqual(["the host has the ending of another inside it"]);
+    for (const [bad, known] of [
+      ["huggingface.co.example.com", "huggingface.co"], ["huggingface-co.example.com", "huggingface.co"], ["hugging-face.co.example.com", "huggingface.co"],
+      ["github.io.example.com", "github.io"], ["www.g1thub.io-a.example.com", "github.io"], ["deepmind.google.example.com", "deepmind.google"],
+      ["github.com.co", "github.com"], ["arxiv.org.ai", "arxiv.org"], ["huggingface.co.github.io", "huggingface.co"],
+    ]) expect(of(`https://${bad}/`)).toEqual([`the host has ${known} inside it`]);
+    for (const good of ["someone.github.io", "docs.github.com", "summit.education", "submit.edu.br"]) expect(of(`https://${good}/`)).toEqual([]);
     for (const [bad, known] of [["arx1v.org", "arxiv.org"], ["www.g00gle.com", "google.com"], ["rnit.edu", "mit.edu"], ["hugging-face.co", "huggingface.co"]]) {
       expect(of(`https://${bad}/`)).toEqual([`the host looks like ${known}`]);
     }
     // Also like one that only another file of the site has.
     expect(addressProblems({ "/src/a.ts": 'export const a = "https://distill.pub/";', "/src/b.css": "a { background: url(https://dist1ll.pub/) }" })).toEqual([
       '/src/a.ts: "https://distill.pub/": the host looks like dist1ll.pub', '/src/b.css: "https://dist1ll.pub/": the host looks like distill.pub',
+    ]);
+    expect(addressProblems({ [FILE]: 'export const a = ["https://distill.pub/", "https://distill.pub.example.com/"];' })).toEqual([
+      `${FILE}: "https://distill.pub.example.com/": the host has distill.pub inside it`,
     ]);
   });
 
