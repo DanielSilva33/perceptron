@@ -1,9 +1,11 @@
 // From ultron/web, src/components/Shell.tsx; changed: names the tab, a new page starts at its top with the focus on it,
-// and a page that breaks leaves the menu up.
+// a page that breaks leaves the menu up, and a problem with the saved progress is told on every page.
 import { useEffect, useRef, type ReactNode } from "react";
 import type { Stage } from "@/content";
 import type { Route } from "@/lib/router";
+import { useProgress } from "@/lib/progress";
 import { text } from "@/text";
+import { Notice } from "@/ui";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { Sidebar } from "./Sidebar";
 
@@ -11,6 +13,7 @@ export function Shell({ route, page, stages, children }: { route: Route; page: s
   const main = useRef<HTMLElement>(null);
   const at = JSON.stringify(route);
   const shown = useRef(at);
+  const { problem } = useProgress();
 
   useEffect(() => {
     document.title = `${page} · ${text.brand}`;
@@ -29,6 +32,7 @@ export function Shell({ route, page, stages, children }: { route: Route; page: s
       <a className="skip-link" href="#main-content" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>{text.skipToContent}</a>
       <Sidebar route={route} page={page} stages={stages} />
       <main ref={main} id="main-content" tabIndex={-1} className="main">
+        {problem && <Notice title={text.progress.problems[problem].title}>{text.progress.problems[problem].body}</Notice>}
         {/* Keyed: a new address gets a new page, even after one that broke. */}
         <ErrorBoundary key={at}>{children}</ErrorBoundary>
       </main>

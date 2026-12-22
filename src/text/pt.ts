@@ -49,6 +49,35 @@ export const pt = {
     title: "Página não encontrada",
     heading: "Nenhuma página neste endereço",
   },
+  progress: {
+    /** What is wrong with the saving. */
+    problems: {
+      blocked: {
+        title: "Seu progresso não está sendo salvo",
+        body: "O navegador bloqueou o armazenamento deste site. Você pode continuar, mas o que marcar e anotar agora se perde ao fechar ou recarregar a página. Libere os dados do site nas configurações do navegador.",
+      },
+      full: {
+        title: "Seu progresso não está sendo salvo",
+        body: "O armazenamento do navegador está cheio. O que já estava salvo continua lá, mas as últimas mudanças se perdem ao fechar ou recarregar a página. Libere espaço nos dados do navegador, sem apagar os deste site.",
+      },
+      unreadable: {
+        title: "O progresso salvo não pôde ser lido",
+        body: "Os dados salvos neste navegador estão danificados. Eles não são apagados: uma cópia fica guardada no navegador quando algo novo é salvo. Se você tem um backup, pode importá-lo.",
+      },
+      outdated: {
+        title: "Seu progresso não está sendo salvo",
+        body: "Ele foi salvo por uma versão mais nova do site e não foi alterado. Recarregue a página para abrir a versão nova.",
+      },
+    },
+    /** Why a backup file was not imported. */
+    refused: {
+      broken: "O arquivo não é um backup do Perceptron ou está danificado. Nada foi alterado.",
+      newer: "O arquivo foi criado por uma versão mais nova do site. Atualize o site e tente de novo. Nada foi alterado.",
+      blocked: "O navegador bloqueou o armazenamento deste site, então o backup não pode ser salvo. Nada foi alterado.",
+      full: "O backup não cabe no armazenamento do navegador. Nada foi alterado.",
+      outdated: "O progresso deste navegador foi salvo por uma versão mais nova do site. Recarregue a página e tente de novo. Nada foi alterado.",
+    },
+  },
   broken: {
     title: "Esta página quebrou",
     body: "Recarregar costuma resolver. O erro foi este:",

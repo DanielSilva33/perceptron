@@ -4,3 +4,4 @@ export { cx } from "./cx";
 export { Button, ButtonLink } from "./Button";
 export { Card } from "./Card";
 export { EmptyState } from "./Empty";
+export { Notice } from "./Notice";

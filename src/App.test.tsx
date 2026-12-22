@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { App } from "./App";
 import { stages } from "./content";
+import { KEY, progress } from "./lib/progress";
 import { go, render, unmount } from "./test/render";
 import { stage } from "./test/stage";
 import { text } from "./text";
@@ -10,7 +11,11 @@ const STAGES = [stage({ id: "map", number: 0, title: "O mapa" }), stage({ id: "m
 
 const words = (el: Element | null | undefined) => el?.textContent ?? "";
 
-beforeEach(() => { window.location.hash = ""; });
+beforeEach(() => {
+  window.location.hash = "";
+  window.localStorage.clear();
+  progress.refresh();
+});
 afterEach(unmount);
 
 describe("App", () => {
@@ -52,6 +57,40 @@ describe("App", () => {
     const rows = [...el.querySelectorAll(".roadmap-list li")];
     expect(rows.map((r) => [r.querySelector("a")?.getAttribute("href"), words(r.querySelector("a")), words(r.querySelector("p"))]))
       .toEqual(stages.map((s) => [`#/stages/${s.id}`, `${s.number}. ${s.title}`, s.question]));
+  });
+
+  it("keeps the last stage opened as the last place, whatever other page comes after", async () => {
+    render(<App stages={STAGES} />);
+    expect(progress.get().state.last).toBeNull();
+    for (const hash of ["#/stages/map", "#/stages/maths", "#/stages/nope", "#/glossary", "#/library", "#/"]) await go(hash);
+    expect(JSON.parse(window.localStorage.getItem(KEY) ?? "null")).toMatchObject({ version: 1, last: "#/stages/maths" });
+  });
+
+  it("tells him on every page that the storage is blocked or full, and the page still works", async () => {
+    const real = Object.getOwnPropertyDescriptor(window, "localStorage");
+    const refuse = (name: string) => () => { throw new DOMException("no", name); };
+    try {
+      for (const [problem, get] of [
+        ["blocked", refuse("SecurityError")],
+        ["full", () => ({ getItem: () => null, setItem: refuse("QuotaExceededError") })],
+      ] as const) {
+        Object.defineProperty(window, "localStorage", { configurable: true, get });
+        const el = render(<App stages={STAGES} />);
+        for (const [hash, h1] of [["#/stages/map", "O mapa"], ["#/library", text.nav.library], ["#/", text.nav.roadmap]] as const) {
+          await go(hash);
+          expect(words(el.querySelector("h1"))).toBe(h1);
+          expect(words(el.querySelector('[role="alert"] strong'))).toBe(text.progress.problems[problem].title);
+          expect(words(el.querySelector('[role="alert"] p'))).toBe(text.progress.problems[problem].body);
+        }
+        unmount();
+      }
+    } finally {
+      if (real) Object.defineProperty(window, "localStorage", real);
+      else Reflect.deleteProperty(window, "localStorage");
+    }
+    const el = render(<App stages={STAGES} />);
+    await go("#/stages/maths");
+    expect(el.querySelector('[role="alert"]')).toBeNull();
   });
 
   it("moves the focus to a new page, and leaves it alone on the first one", async () => {
