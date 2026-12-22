@@ -4,6 +4,7 @@ const DESCENT: OutsideLink = { title: "Linear regression: Gradient descent", aut
 const OVERFITTING: OutsideLink = { title: "Overfitting", author: "Google (Machine Learning Crash Course)", url: "https://developers.google.com/machine-learning/crash-course/overfitting/overfitting", checkedOn: "2026-12-22" };
 const THREE_SETS: OutsideLink = { title: "Train, Test, and Validation Sets", author: "Jared Wilber, com Brent Werness (MLU-Explain)", url: "https://mlu-explain.github.io/train-test-validation/", checkedOn: "2026-12-22" };
 const DOUBLE_DESCENT: OutsideLink = { title: "Deep Double Descent: Where Bigger Models and More Data Hurt", author: "Preetum Nakkiran, Gal Kaplun, Yamini Bansal e outros", url: "https://arxiv.org/abs/1912.02292", checkedOn: "2026-12-22" };
+const D2L_GENERALISATION: OutsideLink = { title: "2.6 Generalização", author: "Dive into Deep Learning (Smola, Zhang, Lipton e Li)", url: "https://pt.d2l.ai/chapter_linear-regression/generalization.html", checkedOn: "2026-12-22" };
 const NETWORK_DESCENT: OutsideLink = { title: "Gradient descent, how neural networks learn", author: "Grant Sanderson (3Blue1Brown); texto adaptado por Josh Pullen", url: "https://www.3blue1brown.com/lessons/gradient-descent", checkedOn: "2026-12-22" };
 const BACKPROPAGATION: OutsideLink = { title: "Backpropagation, intuitively", author: "Grant Sanderson (3Blue1Brown); texto adaptado por Josh Pullen", url: "https://www.3blue1brown.com/lessons/backpropagation", checkedOn: "2026-12-22" };
 
@@ -235,6 +236,10 @@ export const learning: Stage = {
     {
       ...OVERFITTING, id: "google-overfitting", type: "class", language: "en", level: "beginner", minutes: 20, access: "free", essential: true,
       why: "Define overfitting, mostra como ele aparece nas curvas de perda e termina com exercícios.",
+    },
+    {
+      ...D2L_GENERALISATION, id: "d2l-generalisation", type: "class", language: "pt", level: "intermediate", minutes: 20, access: "free", essential: false,
+      why: "Em português: curvas simples demais e complexas demais sobre os mesmos pontos, o efeito de ter mais dados e como separar exemplos para a [validação](glossary:validation-set).",
     },
     {
       ...DOUBLE_DESCENT, id: "deep-double-descent", type: "paper", language: "en", level: "advanced", minutes: 45, access: "free", essential: false,
