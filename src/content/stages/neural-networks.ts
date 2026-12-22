@@ -2,6 +2,7 @@ import type { OutsideLink, Point, Stage } from "../types";
 
 const NETWORK: OutsideLink = { title: "But what is a neural network? | Deep learning chapter 1", author: "3Blue1Brown", url: "https://www.youtube.com/watch?v=aircAruvnKk", checkedOn: "2026-12-22" };
 const BACKPROPAGATION: OutsideLink = { title: "Backpropagation, intuitively", author: "Grant Sanderson (3Blue1Brown); texto adaptado por Josh Pullen", url: "https://www.3blue1brown.com/lessons/backpropagation", checkedOn: "2026-12-22" };
+const D2L_BACKPROPAGATION: OutsideLink = { title: "4.3 Retropropagação", author: "Dive into Deep Learning (Smola, Zhang, Lipton e Li)", url: "https://pt.d2l.ai/chapter_multilayer-perceptrons/backprop.html", checkedOn: "2026-12-22" };
 const CS231N: OutsideLink = { title: "CS231n Deep Learning for Computer Vision", author: "Stanford (CS231n)", url: "https://cs231n.github.io/neural-networks-1/", checkedOn: "2026-12-22" };
 const DEPTH: OutsideLink = { title: "Benefits of depth in neural networks", author: "Matus Telgarsky", url: "https://arxiv.org/abs/1602.04485", checkedOn: "2026-12-22" };
 
@@ -202,6 +203,10 @@ export const neuralNetworks: Stage = {
     {
       ...CS231N, id: "cs231n-neural-networks", type: "class", language: "en", level: "intermediate", minutes: 40, access: "free", essential: false,
       why: "As notas de aula de Stanford: ativações, camadas e tamanho da rede, com o que se sabe e o que só se observa sobre profundidade.",
+    },
+    {
+      ...D2L_BACKPROPAGATION, id: "d2l-backpropagation", type: "class", language: "pt", level: "advanced", minutes: 20, access: "free", essential: false,
+      why: "Em português: a [retropropagação](glossary:backpropagation) em uma rede com uma camada oculta, um exemplo com números e por que treinar gasta mais memória quando a rede é mais funda.",
     },
     {
       ...DEPTH, id: "benefits-of-depth", type: "paper", language: "en", level: "advanced", minutes: 60, access: "free", essential: false,
