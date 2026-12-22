@@ -2,7 +2,8 @@
 // shows its page with no console error, no missing or refused file, no request to another host and nothing wider than
 // the screen; the keyboard reaches the content and the phone menu opens and closes. The last stage opened is saved, and with
 // the storage blocked every page still opens and says so. A card of the roadmap is one link, anywhere on it; no title in the
-// menu is cut; what he marks and the lesson where he stopped are on the roadmap after a load. New stages need no change here.
+// menu is cut; what he marks and the lesson where he stopped are on the roadmap after a load, and in the menu at once. A stage in
+// preparation shows no progress. New stages need no change here.
 //
 //   ULTRON_PLAYWRIGHT=<path to playwright> node scripts/smoke.mjs     serves dist/
 //   PORT=<port>                                                       serves it there; default: a free port
@@ -179,6 +180,10 @@ async function cards(page, base, stages) {
   const all = page.locator(".roadmap-list > li");
   check((await all.count()) === stages.length, `the roadmap has ${await all.count()} cards for ${stages.length} stages`);
   if (stages.length === 0) return;
+  const bare = await page.locator('.roadmap-list > li[data-state="preparing"]').evaluateAll((rows) => rows
+    .filter((r) => r.querySelector(".stage-facts").textContent !== "Em preparação" || r.querySelector("progress, .pill"))
+    .map((r) => r.textContent));
+  check(bare.length === 0, `a stage in preparation shows progress: ${bare.join("; ")}`);
   const card = all.last().locator("a");
   await card.scrollIntoViewIfNeeded();
   const look = () => card.evaluate((a) => {
@@ -247,8 +252,12 @@ async function study(page, base, stages) {
     const top = await lesson.evaluate((e) => e.getBoundingClientRect().top - (globalThis.innerWidth <= 760 ? document.querySelector(".side").getBoundingClientRect().bottom : 0));
     check(top >= 0 && top < 100, `the lesson opens ${top} px from the top of the page`);
 
+    const menu = page.locator(`.side-item[href="${s.hash}"] .stage-status-icon`);
+    const before = await menu.innerHTML();
     await mark.check();
+    check((await menu.innerHTML()) !== before, `${s.hash}: a lesson is marked and the menu shows the same state`);
     await load(page, base);
+    check(!(await page.locator(".roadmap-top").textContent()).includes(title), "the roadmap still sends him to the lesson he has just marked");
     const row = page.locator(`.roadmap-list > li:has(a[href="${s.hash}"])`);
     check((await row.getAttribute("data-state")) !== "not_started", `${s.hash}: a lesson is marked and the roadmap says the stage is not started`);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/${page.viewportSize().width}-started.png`, fullPage: true });
