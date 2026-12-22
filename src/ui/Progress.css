@@ -1,0 +1,17 @@
+/* Progress: a bar, a row of bars, and a numbered mark. */
+.progress { appearance: none; display: block; width: 100%; height: 6px; border: 0; border-radius: var(--radius-chip); background: var(--fill); overflow: hidden; }
+.progress::-webkit-progress-bar { background: var(--fill); }
+.progress::-webkit-progress-value { background: var(--accent); }
+.progress::-moz-progress-bar { background: var(--accent); }
+.card-ok .progress::-webkit-progress-value, .progress[data-done]::-webkit-progress-value { background: var(--ok); }
+.card-ok .progress::-moz-progress-bar, .progress[data-done]::-moz-progress-bar { background: var(--ok); }
+.progress-track { display: flex; gap: var(--sp-4); }
+.progress-track .progress { flex: 1; min-width: 0; height: 10px; }
+
+.progress-mark { flex: none; display: block; }
+.progress-mark circle { fill: var(--bg); stroke: var(--border-strong); stroke-width: 2; }
+.progress-mark text { fill: var(--muted); font: var(--weight-semibold) var(--text-md) var(--sans); }
+.progress-mark .mark-arc { fill: none; stroke: var(--accent); stroke-width: 3; }
+.progress-mark[data-state="part"] text { fill: var(--text); }
+.progress-mark[data-state="full"] .mark-base { fill: var(--ok); stroke: var(--ok); }
+.progress-mark .mark-check { fill: none; stroke: var(--bg); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }

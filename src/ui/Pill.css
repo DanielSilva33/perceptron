@@ -1,0 +1,6 @@
+/* Pill: a short fact, read and not pressed. */
+.pill { display: inline-flex; align-items: center; gap: var(--sp-6); padding: var(--sp-2) var(--sp-8); border: 1px solid var(--border); border-radius: var(--radius-chip); color: var(--muted); font: var(--weight-medium) var(--text-xs)/1.4 var(--sans); white-space: nowrap; }
+.pill svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.pill .pill-solid { fill: currentColor; stroke: none; }
+.pill-accent { color: var(--accent-fg); background: var(--accent-bg); border-color: var(--accent-border); }
+.pill-ok { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-border); }
