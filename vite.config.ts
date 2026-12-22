@@ -1,13 +1,25 @@
 import { defineConfig } from "vitest/config";
+import type { Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
 
+/** The commit the site is built from: Vercel names it, a Docker build is told, any other build does not know. */
+export const builtFrom = (env: Record<string, string | undefined>) => env.VERCEL_GIT_COMMIT_SHA || env.COMMIT_SHA || "unknown";
+
+/** /version.json, so anyone can ask a running site which commit it is. */
+const version = {
+  name: "version",
+  generateBundle() {
+    this.emitFile({ type: "asset", fileName: "version.json", source: `${JSON.stringify({ commit: builtFrom(process.env) })}\n` });
+  },
+} satisfies Plugin;
+
 // Static files only: no proxy, no backend. The security headers live in docker/security-headers.conf,
-// which nginx includes and the smoke test serves, so there is one copy of the policy.
+// which nginx includes and the smoke test serves; vercel.json repeats them, and a test compares the two.
 export default defineConfig({
   base: "./",
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), version],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   server: { host: "127.0.0.1" },
   // The preload polyfill calls fetch(), which `connect-src 'none'` refuses; every ES2023 browser preloads natively.

@@ -3,7 +3,10 @@ name: perceptron
 
 services:
   web:
-    build: .
+    build:
+      context: .
+      args:
+        COMMIT_SHA: ${COMMIT_SHA:-}
     image: perceptron-web:dev
     container_name: perceptron-web
     ports:
