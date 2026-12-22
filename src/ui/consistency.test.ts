@@ -5,11 +5,16 @@ const tsx = import.meta.glob<string>(["../**/*.tsx", "!../**/*.test.tsx"], { que
 
 it("takes every corner from the radius tokens", () => {
   const own = Object.entries(css).flatMap(([file, text]) =>
-    [...text.matchAll(/border(?:-[a-z]+)*-radius:\s*([^;}]+)/g)]
+    [...text.matchAll(/(?<![\w-])(?:border(?:-[a-z]+)*-)?radius\s*:\s*([^;}]+)/g)]
       .filter((m) => !(m[1] ?? "").trim().split(/\s+/).every((v) => /^(var\(--radius-[a-z]+\)|0|inherit)$/.test(v)))
       .map((m) => `${file}: ${m[0]}`),
   );
   // Vitest hands out empty styles unless `test.css` is on, and an empty file has no wrong corner.
+  // The scale is declared in two files; a `--radius-*` anywhere else is a corner nobody reviewed.
+  const scale = Object.entries(css)
+    .filter(([file, text]) => !/\/(tokens|index)\.css$/.test(file) && /--radius-[\w-]*\s*:/.test(text))
+    .map(([file]) => file);
+  expect(scale).toEqual([]);
   expect(Object.values(css).filter((text) => text.includes("border-radius: var(--radius-")).length).toBeGreaterThan(1);
   expect(own).toEqual([]);
 });
@@ -18,7 +23,7 @@ it("builds buttons and corners only in the shared parts", () => {
   // The phone menu's toggle is the one button that is not an action on content.
   const allowed = ["../components/ui/button.tsx", "../components/Sidebar.tsx"];
   const own = Object.entries(tsx)
-    .filter(([file, text]) => (!allowed.includes(file) && /<button\b/.test(text)) || /rounded-\[/.test(text))
+    .filter(([file, text]) => (!allowed.includes(file) && /<button\b|role=\W{0,3}button\b|createElement\(\W?button\b/.test(text)) || /rounded-\[/.test(text))
     .map(([file]) => file);
   expect(Object.keys(tsx).length).toBeGreaterThan(5);
   expect(own).toEqual([]);
