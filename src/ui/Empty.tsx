@@ -1,4 +1,3 @@
-// Ported from harnaissance (MIT), web/src/ui/Empty.tsx; changed: only the whole-page state, built on Card. Licence: THIRD_PARTY/harnaissance/LICENSE.
 import type { ReactNode } from "react";
 import { Card } from "./Card";
 import "./Empty.css";

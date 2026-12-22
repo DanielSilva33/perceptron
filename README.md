@@ -8,10 +8,11 @@ Made by [Daniel Silva](https://github.com/DanielSilva33).
 
 ## What you may reuse
 
-- **The site**: read it, use it and link to it freely.
-- **The code and the texts**: © Daniel Silva. The repository is public to be read, but it has no open source licence, so ask the author before you reuse them.
-- **The look** is ported from [harnaissance](https://github.com/lucianodiisouza/harnaissance), under the MIT licence: the original is free to reuse on those terms. See [Credits](#credits).
-- **The classes, videos, articles and papers** it links to belong to their authors, each on its own terms.
+- **The code** is under the MIT licence ([`LICENSE`](LICENSE)); what others made is in `THIRD_PARTY/`, with its licence.
+- **The lessons and texts** are under CC BY 4.0: use them and teach with them, and name Daniel Silva ([`LICENSE-CONTENT.md`](LICENSE-CONTENT.md), with an example).
+- **The classes, videos, articles and papers** the site links to belong to their authors, each on its own terms.
+
+To report an error, suggest a source or send a change: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## State
 
@@ -60,6 +61,7 @@ After a push, `/version.json` gives the commit that is live, and `SMOKE_URL=http
 - `src/ui/`, `src/components/ui/`, `src/index.css`: the design system. Tokens in `ui/tokens.css`. Tailwind makes utilities only from the two `ui` folders; a page uses its own CSS file and the tokens.
 - `parts.html`, `src/parts/`: the page of `scripts/parts.mjs`, with made-up content. The site's build does not have it.
 - `docker/`: nginx and the security headers. `vercel.json`: the build and the same headers on Vercel.
+- `THIRD_PARTY/`: the licences of the work of others in this repository, and the files that came from it. The build puts them, the licence of the font and our two in `/licenses.txt`.
 
 ## Decisions
 
@@ -76,8 +78,8 @@ After a push, `/version.json` gives the commit that is live, and `SMOKE_URL=http
 - **Extra content does not count.** The size, the count and the state of a stage are of what it takes to finish it, so new extra content opens no stage and has no tag.
 - **A filter takes the place of the address, it does not add to the history.** The way back goes to the page before, not through each filter. A value the site does not know is no filter.
 - **An item he marks stays in the filtered list until a filter changes.** With "to do" on, it would go from under his hand, and with it the way to undo a wrong mark.
-- **One look for a button.** The variants of the original that no page used are out, so a control has one size, one corner and one set of states: `--control`, `--control-x`, `--card-x` and `--card-y` in `ui/tokens.css`.
-- **Dark only.** The light palette of the original was left out: no part of the site switches to it.
+- **One look for a button.** There is no variant that no page uses, so a control has one size, one corner and one set of states: `--control`, `--control-x`, `--card-x` and `--card-y` in `ui/tokens.css`.
+- **Dark only.** There is no light palette: no part of the site would switch to it.
 
 ## Dependencies
 
@@ -85,15 +87,11 @@ After a push, `/version.json` gives the commit that is live, and `SMOKE_URL=http
 |---|---|
 | `react`, `react-dom` | UI |
 | `@fontsource/ibm-plex-mono` | the font for code, served by the site: no font CDN (OFL-1.1) |
-| `class-variance-authority`, `clsx`, `tailwind-merge` | variants and class merging in the ported components |
+| `class-variance-authority`, `clsx`, `tailwind-merge` | variants and class merging in the components |
 | dev: `vite`, `@vitejs/plugin-react`, `typescript` | build and types. TypeScript stays on 6.0: typescript-eslint supports nothing newer yet |
-| dev: `tailwindcss`, `@tailwindcss/vite` | utilities for the ported components |
+| dev: `tailwindcss`, `@tailwindcss/vite` | utilities for the components |
 | dev: `vitest`, `happy-dom` | unit tests, with a DOM for the components |
 | dev: `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks` | lint |
 | dev: `@types/*` | types |
 
 Playwright is not one of them: it is large and only the gate uses it, so the gate takes the path of an existing install.
-
-## Credits
-
-The look (`src/ui/`, `src/components/ui/`, `src/components/Sidebar.*`, `src/index.css`, `src/lib/utils.ts`) is ported from [harnaissance](https://github.com/lucianodiisouza/harnaissance) by its contributors, MIT licence: [`THIRD_PARTY/harnaissance/LICENSE`](THIRD_PARTY/harnaissance/LICENSE). It came by way of Ultron's web UI. Each ported file names its origin and what changed at its top.

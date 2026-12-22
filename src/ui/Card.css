@@ -1,4 +1,3 @@
-/* Ported from harnaissance (MIT), web/src/ui/Card.css; changed: no metrics or tables, tones, a card that is a link. Licence: THIRD_PARTY/harnaissance/LICENSE. */
 /* Card: the surface every section of a page sits on. One corner and one spacing; a page only lays out what is in it. */
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: var(--card-y) var(--card-x); margin-bottom: var(--sp-16); }
 .card-quiet { background: transparent; }

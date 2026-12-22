@@ -1,5 +1,3 @@
-/* Ported from harnaissance (MIT), web/src/Sidebar.css; changed: the shape and the states of every other control.
-   Licence: THIRD_PARTY/harnaissance/LICENSE. */
 /* MenuItem: a control with no surface until he points at it or is on its page. */
 .menu-item { display: flex; }
 .menu-item:not(:hover, [aria-current]) { background: transparent; border-color: transparent; color: var(--muted); }

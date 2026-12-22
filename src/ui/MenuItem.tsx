@@ -1,4 +1,3 @@
-// Ported from harnaissance (MIT), web/src/Sidebar.tsx; changed: a part of its own, with an icon or a number. Licence: THIRD_PARTY/harnaissance/LICENSE.
 import type { ReactNode } from "react";
 import "./Control.css";
 import "./MenuItem.css";

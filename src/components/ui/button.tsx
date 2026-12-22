@@ -1,5 +1,3 @@
-// Ported from harnaissance (MIT), web/src/components/ui/button.tsx; changed: always a <button>, no asChild, one look, the shape and
-// the states of every control (ui/Control.css). Licence: THIRD_PARTY/harnaissance/LICENSE.
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";

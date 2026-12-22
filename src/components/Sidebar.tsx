@@ -1,5 +1,3 @@
-// Ported from harnaissance (MIT), web/src/Sidebar.tsx, by way of ultron/web; changed: this site's pages, stages in place of
-// projects, with their state, no footer, a menu on a phone. Licence: THIRD_PARTY/harnaissance/LICENSE.
 import { useRef, useState, type MouseEvent } from "react";
 import type { Stage } from "@/content";
 import { stageProgress, useProgress } from "@/lib/progress";

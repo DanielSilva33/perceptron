@@ -51,7 +51,7 @@ Built end to end by Ultron (board, sessions, gate, review), as its first real pr
 
 ## Look
 
-The clean, dense, professional look of the harnaissance web design (MIT), already ported to Ultron's web front-end (`src/ui`, tokens, sidebar). Reuse it with the licence and the credit. Works on a phone. Accessible: keyboard, contrast, focus, reduced motion.
+The clean, dense, professional look of the harnaissance web design (MIT), already ported to Ultron's web front-end (`src/ui`, tokens, sidebar). Its licence and the files that came from it are in `THIRD_PARTY/harnaissance/`, the only place with the credit. Works on a phone. Accessible: keyboard, contrast, focus, reduced motion.
 
 Every detail follows one pattern (decided 2026-12-22). Buttons, cards, fields, pills and menu items come from the shared parts in `src/ui`, with the same rounded corners, heights, spacing and hover, focus and disabled states on every page. A screen never styles its own button or picks its own corner: a missing part is added to `src/ui` first. `src/ui/consistency.test.ts` holds the part a machine can check.
 
@@ -61,6 +61,7 @@ Every detail follows one pattern (decided 2026-12-22). Buttons, cards, fields, p
 - Content is typed data in the repository, checked by the build: a missing field, a repeated id or a broken internal link fails it.
 - Few dependencies, each with a reason.
 - `scripts/check.sh` is the gate: types, lint, unit tests, content check, build and a browser smoke test. `docker compose up` serves the site on 127.0.0.1.
+- Free to reuse with credit (decided 2026-12-22): the code under MIT (`LICENSE`), the lessons and texts under CC BY 4.0 (`LICENSE-CONTENT.md`).
 - The repository and the site are public since 2026-12-22. Vercel builds the static site from each push, with the same security headers as nginx. Only the owner pushes.
 
 ## Never committed

@@ -1,4 +1,3 @@
-// Ported from harnaissance (MIT), web/src/ui/Card.tsx; changed: no metrics, tones, a card that is a link. Licence: THIRD_PARTY/harnaissance/LICENSE.
 import type { ComponentProps, HTMLAttributes } from "react";
 import { cx } from "./cx";
 import "./Card.css";

@@ -1,4 +1,3 @@
-// Ported from harnaissance (MIT), web/src/lib/utils.ts. Licence: THIRD_PARTY/harnaissance/LICENSE.
 import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
