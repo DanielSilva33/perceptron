@@ -2,7 +2,7 @@
 
 A personal site to learn AI in depth, as a roadmap of thirteen stages. What it is and its limits: [`docs/SPEC.md`](docs/SPEC.md).
 
-So far: the look, the addresses, the gate, the content model, the list of stages and the module that saves the progress. The last stage opened is saved; the pages have no control yet to mark, write a note, export or import. The other pages still show empty states, also where the data already has content.
+So far: the look, the addresses, the gate, the content model, the roadmap, the stage pages and the module that saves the progress. On a stage page he marks what is done and writes a note; there is no control yet to export or import. The library and the glossary still show empty states, so a term in a lesson shows its definition under the mouse and links to a glossary with nothing on it yet.
 
 ## Run
 
@@ -19,7 +19,7 @@ The smoke test needs a Playwright install and Chrome. Without them the gate fail
 
 What the gate does by itself, so new content does not have to edit it:
 
-- The smoke opens every stage in the menu, loads every image (lazy ones too), and expects the roadmap's empty state only while there are no stages. Stage pages that are still empty are counted in its summary, not failed.
+- The smoke runs its two screens side by side. It opens every stage in the menu, loads every image (lazy ones too), and expects the roadmap's empty state only while there are no stages. Stage pages that are still empty are counted in its summary, not failed.
 - It builds a second time in a folder with only what the `Dockerfile` copies and `.dockerignore` lets through, and the two sites must be equal. A new folder the build reads goes in both files.
 - A test that did not run (`skip`, `only`, `todo`, no body), a test with no assertion, and a rule switched off by a comment all fail it. Vitest finds every `*.test.*` and `*.spec.*` file, and `vitest` can be imported only in those.
 
@@ -27,9 +27,10 @@ What the gate does by itself, so new content does not have to edit it:
 
 - `src/text/`: every word the site shows. `pt.ts` is the only language; another one is a file of the type `Text`. ESLint refuses text written in a component.
 - `src/content/`: what the site teaches, as data. `types.ts` is the model, `stages/` has one file per stage, `glossary.ts` has the terms. `check.ts` finds the mistakes (a missing or empty field, a repeated id, a broken internal link, an outside link without the date it was checked, more than four essential items) and `content.test.ts` runs it in the gate. A link inside the site is written `[words](glossary:<id>)`, `[words](stage:<id>)` or `[words](lesson:<id>)`.
-- `src/lib/router.ts`: the addresses. `#/`, `#/library`, `#/glossary`, `#/stages/<id>`, and not found for the rest.
+- `src/lib/router.ts`: the addresses. `#/`, `#/library`, `#/glossary`, `#/stages/<id>`, `#/stages/<id>/<lesson>`, and not found for the rest.
 - `src/lib/progress.ts`: the saved progress, and the only file that touches the browser's storage. Marks, last place, notes, export, import, and the rule for when a stage is done.
-- `src/views/`: one file per page. `src/components/`: the frame (Shell, Sidebar, Page).
+- `src/lib/path.ts`: what the roadmap says of the whole path: the size of a stage, and where he goes on.
+- `src/views/`: one file per page. `src/components/`: the frame (Shell, Sidebar, Page), and the text of the content with its links (Prose).
 - `src/ui/`, `src/components/ui/`, `src/index.css`: the design system. Tokens in `ui/tokens.css`. Tailwind makes utilities only from the two `ui` folders; a page uses its own CSS file and the tokens.
 - `docker/`: nginx and the security headers.
 
@@ -41,7 +42,8 @@ What the gate does by itself, so new content does not have to edit it:
 - **`localhost:7740` redirects to `127.0.0.1:7740`.** Browser storage is per origin, so the two names would each keep their own progress. The dev server has another port, so it never touches the real progress.
 - **The progress never writes over what it cannot read.** A broken state is copied to `perceptron.progress.unreadable.<time>` before a new one takes its place; the state of a newer site is left alone. With the storage blocked or full, the site goes on in memory and says so on every page.
 - **An import replaces the progress, it does not merge.** It is the way back to a backup, so a mark undone since then must come back as the file has it.
-- **The last place is the last stage opened.** A look at the glossary or the roadmap does not move it.
+- **The last place is the lesson he scrolled to, or the stage when he only opened it.** A look at the glossary or the roadmap does not move it, and opening the same stage again does not lose the lesson. When that stage is done, the roadmap offers the next one with something to do.
+- **Extra content does not count.** The size, the count and the state of a stage are of what it takes to finish it.
 - **Dark only.** The light palette of the original was left out: no part of the site switches to it.
 
 ## Dependencies
