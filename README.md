@@ -17,7 +17,7 @@ Made by [Daniel Silva](https://github.com/DanielSilva33).
 
 What the site is and its limits: [`docs/SPEC.md`](docs/SPEC.md).
 
-So far: stages 0 and 1 whole, the look, the addresses, the gate, the content model, the roadmap, the stage pages and the module that saves the progress. On a stage page he marks what is done and writes a note; there is no control yet to export or import. The library lists every curated item with five filters. The glossary lists the terms with a search, and a term in a lesson opens it at that term.
+So far: stages 0 to 4 whole, the look, the addresses, the gate, the content model, the roadmap, the stage pages and the module that saves the progress. On a stage page he marks what is done and writes a note; there is no control yet to export or import. The library lists every curated item with five filters. The glossary lists the terms with a search, and a term in a lesson opens it at that term.
 
 ## Run
 
