@@ -201,7 +201,7 @@ export const textToNumbers: Stage = {
       standing: {
         known: "O número de tokens do mesmo texto muda com a língua e com o tokenizador, e isso muda o custo.",
         simplified: "A explicação pela frequência é a principal, não a única. A escrita de cada língua e o tamanho das palavras também contam.",
-        debated: "Como tornar isso mais justo. O mesmo estudo viu que ler caracteres ou bytes diminui a diferença, mas não acaba com ela: em alguns pares, ainda passa de 4 vezes.",
+        debated: "Como tornar isso mais justo. O mesmo estudo viu que ler caracteres ou bytes não acaba com a diferença: em alguns pares de línguas, ela ainda passa de 4 vezes.",
       },
       sources: [UNFAIRNESS, GPT4O, PRICING],
     },
