@@ -67,6 +67,14 @@ async function version(base) {
   return commit;
 }
 
+/** The licences go with what the site serves. No page links to them, so nothing else here would miss the file. */
+async function licences(base) {
+  const url = new URL("licenses.txt", base);
+  const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+  const said = res.ok ? await res.text() : "";
+  for (const one of ["Daniel Silva", "CC BY 4.0", "The Harnaissance contributors", "SIL OPEN FONT LICENSE"]) check(said.includes(one), `${url} answers ${res.status} and does not have "${one}"`);
+}
+
 /** A page of its own context that reports everything that must not happen. */
 async function open(browser, base, screen) {
   const ctx = await browser.newContext({ ...SCREENS[screen], reducedMotion: "reduce" });
@@ -394,6 +402,7 @@ try {
     base = `http://127.0.0.1:${server.httpServer.address().port}/`;
   }
   const commit = await version(base);
+  await licences(base);
   browser = await launch();
   // Each screen has its own storage, so they run side by side; both run to their end, whatever happens to the other.
   const runs = await Promise.allSettled(Object.entries({ desktop, phone }).map(async ([screen, walk]) => {

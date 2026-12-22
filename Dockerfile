@@ -3,6 +3,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 COPY tsconfig.json tsconfig.app.json tsconfig.node.json vite.config.ts index.html ./
+COPY LICENSE LICENSE-CONTENT.md ./
+COPY THIRD_PARTY THIRD_PARTY
 COPY public public
 COPY src src
 # The commit in /version.json; .git is not in the build context, so it is told.
