@@ -50,7 +50,9 @@ Built end to end by Ultron (board, sessions, gate, review), as its first real pr
 
 ## Look
 
-The clean, dense, professional look of Luciano's fronts: the harnaissance web design (MIT), already ported to Ultron in `~/www/ultron/web` (`src/ui`, tokens, sidebar). Reuse it with the licence and the credit. Works on a phone. Accessible: keyboard, contrast, focus, reduced motion.
+The clean, dense, professional look of Luciano's fronts: the harnaissance web design (MIT), already ported to Ultron's web front-end (`src/ui`, tokens, sidebar). Reuse it with the licence and the credit. Works on a phone. Accessible: keyboard, contrast, focus, reduced motion.
+
+Every detail follows one pattern (Daniel, 2026-12-22). Buttons, cards, fields, pills and menu items come from the shared parts in `src/ui`, with the same rounded corners, heights, spacing and hover, focus and disabled states on every page. A screen never styles its own button or picks its own corner: a missing part is added to `src/ui` first. `src/ui/consistency.test.ts` holds the part a machine can check.
 
 ## Technical limits
 

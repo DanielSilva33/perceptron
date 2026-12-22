@@ -1,0 +1,25 @@
+# The site on http://127.0.0.1:7740, this machine only. Static files, no volume: the progress lives in the browser.
+name: perceptron
+
+services:
+  web:
+    build: .
+    image: perceptron-web:dev
+    container_name: perceptron-web
+    ports:
+      - "127.0.0.1:7740:8080"
+    read_only: true
+    tmpfs:
+      - /tmp:size=8m,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    pids_limit: 32
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+      start_interval: 1s
+    restart: unless-stopped
