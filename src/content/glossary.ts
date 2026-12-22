@@ -3,7 +3,8 @@ import type { Term } from "./types";
 export const glossary: readonly Term[] = [
   { id: "ai", term: "Inteligência artificial (IA)", definition: "Área que faz programas executarem tarefas que costumamos associar à inteligência, com ou sem aprendizado." },
   { id: "machine-learning", term: "Aprendizado de máquina", definition: "Parte da IA em que o programa ajusta o próprio comportamento a partir de exemplos, em vez de seguir só regras escritas à mão." },
-  { id: "deep-learning", term: "Deep learning", definition: "[Aprendizado de máquina](glossary:machine-learning) feito com redes neurais de muitas camadas." },
+  { id: "deep-learning", term: "Deep learning", definition: "[Aprendizado de máquina](glossary:machine-learning) feito com [redes neurais](glossary:neural-network) de muitas camadas." },
+  { id: "neural-network", term: "Rede neural", definition: "Modelo feito de muitos [neurônios](glossary:neuron) artificiais ligados em [camadas](glossary:layer), em que o resultado de uma é a entrada da seguinte." },
   { id: "llm", term: "LLM (modelo de linguagem grande)", definition: "Rede neural grande, treinada com muito texto, em geral para prever o próximo [token](glossary:token)." },
   { id: "parameter", term: "Parâmetro", definition: "Número dentro do modelo que o treino ajusta e que, junto com os outros, define o comportamento dele." },
   { id: "token", term: "Token", definition: "Pedaço de texto, como uma palavra ou parte dela, que o modelo lê e escreve como uma unidade." },
@@ -15,6 +16,7 @@ export const glossary: readonly Term[] = [
   { id: "vector", term: "Vetor", definition: "Lista ordenada de números, que também pode ser vista como uma seta ou um ponto no espaço." },
   { id: "dot-product", term: "Produto escalar", definition: "Soma das multiplicações, posição por posição, de dois [vetores](glossary:vector), que indica quanto eles apontam para o mesmo lado." },
   { id: "matrix", term: "Matriz", definition: "Tabela de números que, multiplicada por um [vetor](glossary:vector), o transforma em outro." },
+  { id: "neuron", term: "Neurônio (artificial)", definition: "Unidade de uma rede neural que multiplica cada entrada por um [peso](glossary:weight), soma tudo com um [viés](glossary:bias) e, em geral, passa o resultado por uma função simples." },
   { id: "layer", term: "Camada", definition: "Parte de uma rede neural que recebe um [vetor](glossary:vector), faz a mesma conta com vários grupos de pesos e entrega outro vetor à parte seguinte." },
   { id: "weight", term: "Peso", definition: "[Parâmetro](glossary:parameter) que multiplica uma entrada e diz quanto ela conta no resultado." },
   { id: "bias", term: "Viés (de um neurônio)", definition: "[Parâmetro](glossary:parameter) somado ao resultado das multiplicações, que o desloca para cima ou para baixo." },

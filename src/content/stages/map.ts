@@ -5,7 +5,7 @@ const GOOGLE: OutsideLink = { title: "LLMs: What's a large language model?", aut
 const BRIEFLY: OutsideLink = { title: "Large Language Models explained briefly", author: "3Blue1Brown", url: "https://www.youtube.com/watch?v=LPZh9BOjkQs", checkedOn: "2026-12-22" };
 const USP: OutsideLink = { title: "Os desafios do ChatGPT ao ensino e à pesquisa", author: "Mauro Bellesa (IEA-USP)", url: "https://www.iea.usp.br/noticias/os-desafios-do-chatgpt-para-a-universidade", checkedOn: "2026-12-22" };
 const EXPLAINER: OutsideLink = { title: "Transformer Explainer: LLM Transformer Model Visually Explained", author: "Aeree Cho, Grace C. Kim, Alexander Karpekov e outros (Georgia Tech)", url: "https://poloclub.github.io/transformer-explainer/", checkedOn: "2026-12-22" };
-const TRACING: OutsideLink = { title: "Tracing the thoughts of a large language model", author: "Anthropic", url: "https://www.anthropic.com/research/tracing-thoughts-language-model", checkedOn: "2026-12-22" };
+const TRACING: OutsideLink = { title: "Tracing the thoughts of a large language model", author: "Anthropic (equipe de Interpretability)", url: "https://www.anthropic.com/research/tracing-thoughts-language-model", checkedOn: "2026-12-22" };
 const DEBATE: OutsideLink = { title: "The Debate Over Understanding in AI's Large Language Models", author: "Melanie Mitchell e David C. Krakauer", url: "https://arxiv.org/abs/2210.13966", checkedOn: "2026-12-22" };
 const GPT3: OutsideLink = { title: "Language Models are Few-Shot Learners", author: "Tom B. Brown, Benjamin Mann, Nick Ryder e outros", url: "https://arxiv.org/abs/2005.14165", checkedOn: "2026-12-22" };
 
@@ -28,7 +28,7 @@ export const map: Stage = {
           rows: [
             ["[IA](glossary:ai)", "Um programa que faz uma tarefa que associamos à inteligência", "Um motor de regras, escritas à mão, que barra compras suspeitas"],
             ["[Aprendizado de máquina](glossary:machine-learning)", "IA que tira a regra de exemplos", "Um classificador treinado com compras já marcadas como fraude ou não"],
-            ["[Deep learning](glossary:deep-learning)", "Aprendizado de máquina com redes neurais de muitas camadas", "Um modelo que lê a foto de um documento"],
+            ["[Deep learning](glossary:deep-learning)", "Aprendizado de máquina com [redes neurais](glossary:neural-network) de muitas camadas", "Um modelo que lê a foto de um documento"],
             ["[LLM](glossary:llm)", "Deep learning treinado com muito texto para prever o próximo [token](glossary:token)", "O modelo por trás de um chat"],
           ],
         },

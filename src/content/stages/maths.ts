@@ -5,7 +5,7 @@ const DOT_PRODUCTS: OutsideLink = { title: "Dot products and duality", author: "
 const NETWORK: OutsideLink = { title: "But what is a Neural Network?", author: "Grant Sanderson (3Blue1Brown); texto adaptado por Josh Pullen", url: "https://www.3blue1brown.com/lessons/neural-networks", checkedOn: "2026-12-22" };
 const DERIVATIVES: OutsideLink = { title: "The paradox of the derivative", author: "Grant Sanderson (3Blue1Brown); texto adaptado por Kurt Bruns", url: "https://www.3blue1brown.com/lessons/derivatives", checkedOn: "2026-12-22" };
 const DESCENT: OutsideLink = { title: "Gradient descent, how neural networks learn", author: "Grant Sanderson (3Blue1Brown); texto adaptado por Josh Pullen", url: "https://www.3blue1brown.com/lessons/gradient-descent", checkedOn: "2026-12-22" };
-const GPT: OutsideLink = { title: "Transformers, the tech behind LLMs", author: "Grant Sanderson (3Blue1Brown); texto adaptado por Justin Sun", url: "https://www.3blue1brown.com/lessons/gpt", checkedOn: "2026-12-22" };
+const GPT: OutsideLink = { title: "Transformers, the tech behind LLMs | Deep Learning Chapter 5", author: "Grant Sanderson (3Blue1Brown); texto adaptado por Justin Sun", url: "https://www.3blue1brown.com/lessons/gpt", checkedOn: "2026-12-22" };
 const EXPLAINER: OutsideLink = { title: "Transformer Explainer: LLM Transformer Model Visually Explained", author: "Aeree Cho, Grace C. Kim, Alexander Karpekov e outros (Georgia Tech)", url: "https://poloclub.github.io/transformer-explainer/", checkedOn: "2026-12-22" };
 const D2L_ALGEBRA: OutsideLink = { title: "1.3 Álgebra Linear", author: "Dive into Deep Learning (Smola, Zhang, Lipton e Li)", url: "https://pt.d2l.ai/chapter_preliminaries/linear-algebra.html", checkedOn: "2026-12-22" };
 const D2L_CALCULUS: OutsideLink = { title: "1.4 Cálculo", author: "Dive into Deep Learning (Smola, Zhang, Lipton e Li)", url: "https://pt.d2l.ai/chapter_preliminaries/calculus.html", checkedOn: "2026-12-22" };
@@ -37,7 +37,7 @@ export const maths: Stage = {
           arrows: [{ label: "maçã", from: [0, 0], to: [3, 2] }, { label: "morango", from: [0, 0], to: [4, 2] }, { label: "limão", from: [0, 0], to: [1, 4] }],
         },
         { kind: "text", text: "Essa lista é um [vetor](glossary:vector). O desenho e a lista são a mesma coisa vista de dois jeitos, e a força está em trocar de um para o outro: parecido passa a ser perto, e isso dá para calcular." },
-        { kind: "text", text: "Em uma rede neural, tudo o que entra vira vetor. No GPT-2 small, cada [token](glossary:token) é uma lista de 768 números; no GPT-3, de 12.288. Ninguém consegue desenhar um espaço assim, mas as contas são as mesmas de duas dimensões." },
+        { kind: "text", text: "Em uma [rede neural](glossary:neural-network), tudo o que entra vira vetor. No GPT-2 small, cada [token](glossary:token) é uma lista de 768 números; no GPT-3, de 12.288. Ninguém consegue desenhar um espaço assim, mas as contas são as mesmas de duas dimensões." },
         { kind: "text", text: "Para quem já trabalha com backend (pode pular): é um array de números de tamanho fixo, em que a posição importa. A novidade não é a estrutura, e sim tratá-la como um ponto no espaço." },
       ],
       standing: {
@@ -70,7 +70,7 @@ export const maths: Stage = {
             ["d = (−2, −1)", "2×(−2) + 1×(−1)", "−5", "Negativo: apontam para lados opostos"],
           ],
         },
-        { kind: "text", text: "É a conta que uma rede neural mais repete. Ela serve para perguntar “quanto isto combina com aquilo?”: a entrada com o que um neurônio procura, ou um token com outro." },
+        { kind: "text", text: "É a conta que uma rede neural mais repete. Ela serve para perguntar “quanto isto combina com aquilo?”: a entrada com o que um [neurônio](glossary:neuron) procura, ou um token com outro." },
         { kind: "text", text: "Para quem já trabalha com backend (pode pular): é um laço que acumula a[i] * b[i]. Uma busca por semelhança em um banco de vetores costuma usar esta conta ou uma parente próxima." },
       ],
       standing: {
@@ -92,7 +92,7 @@ export const maths: Stage = {
           head: ["Linha da matriz", "Vezes a entrada (2, 1)", "Saída"],
           rows: [["(1, 2)", "1×2 + 2×1", "4"], ["(−1, 2)", "(−1)×2 + 2×1", "0"], ["(−2, −1)", "(−2)×2 + (−1)×1", "−5"]],
         },
-        { kind: "text", text: "Entrou uma lista de dois números e saiu uma de três: (4, 0, −5). É isto que uma [camada](glossary:layer) faz: transforma um vetor em outro. Cada linha pertence a um neurônio, e os números da matriz são os [pesos](glossary:weight), que o treino ajusta." },
+        { kind: "text", text: "Entrou uma lista de dois números e saiu uma de três: (4, 0, −5). É isto que uma [camada](glossary:layer) faz: transforma um vetor em outro. Cada linha pertence a um [neurônio](glossary:neuron), e os números da matriz são os [pesos](glossary:weight), que o treino ajusta." },
         {
           kind: "diagram",
           caption: "Uma camada, do começo ao fim",
@@ -187,7 +187,7 @@ export const maths: Stage = {
           rows: [["quente", "2", "67%"], ["bom", "1", "24%"], ["frio", "0", "9%"]],
         },
         { kind: "text", text: "Falta uma palavra: condicional. A chance de “quente” não é fixa; ela depende do que veio antes. Depois de “O café está” é alta; depois de “O sorvete está”, é baixa. O que um LLM calcula é a probabilidade do próximo token, dado o texto até ali." },
-        { kind: "text", text: "Para quem já trabalha com backend (pode pular): é como normalizar pesos de um balanceador para que somem 100%. A diferença é que o softmax aceita notas negativas e aumenta a vantagem de quem está na frente." },
+        { kind: "text", text: "Para quem já trabalha com backend (pode pular): é como normalizar pesos de um balanceador para que somem 100%. A diferença é que o softmax aceita notas negativas, e o que conta é a distância entre as notas, não a proporção entre elas." },
       ],
       standing: {
         known: "O softmax sempre devolve números entre 0 e 1 que somam 1, e mantém a ordem das notas.",
