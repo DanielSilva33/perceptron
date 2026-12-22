@@ -1,0 +1,10 @@
+.glossary { max-width: 860px; }
+.glossary-count { margin: var(--sp-16) 0; color: var(--muted); }
+.glossary dl { margin: 0; }
+.glossary .term { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: var(--sp-20); margin-bottom: var(--sp-10); scroll-margin-top: var(--sp-24); }
+.term dt { font-weight: var(--weight-semibold); overflow-wrap: break-word; }
+.term dd { margin: 0; color: var(--text-soft); }
+@media (max-width: 760px) {
+  /* The bar with the menu stays on top. */
+  .glossary .term { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); scroll-margin-top: 72px; }
+}

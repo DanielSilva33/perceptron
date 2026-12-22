@@ -20,8 +20,6 @@
 
 .stage-list { list-style: none; margin: 0; padding: 0; }
 .stage .stage-list > .card { margin-bottom: var(--sp-10); }
-.stage .item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-20); align-items: center; }
-.item-facts { display: flex; flex-wrap: wrap; gap: var(--sp-6); margin-top: var(--sp-10); }
 .question { margin-bottom: var(--sp-12); font-size: var(--text-lg); font-weight: var(--weight-medium); }
 .question-actions, .stage-end { display: flex; flex-wrap: wrap; gap: var(--sp-10); }
 .stage-end { justify-content: space-between; margin-top: var(--sp-32); }
@@ -31,6 +29,5 @@
   .stage-head .progress, .stage-head > :last-child { grid-column: 1 / -1; }
   /* The bar with the menu stays on top. */
   .stage .card { scroll-margin-top: 72px; }
-  .standing, .stage .item { grid-template-columns: minmax(0, 1fr); }
-  .stage .item { justify-items: start; gap: var(--sp-14); }
+  .standing { grid-template-columns: minmax(0, 1fr); }
 }

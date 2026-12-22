@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { Stage } from "./content";
+import { glossary, type Stage, type Term } from "./content";
 import { Shell } from "./components/Shell";
 import { pageName } from "./lib/pageName";
 import { stepId } from "./lib/path";
@@ -11,7 +11,7 @@ import { NotFound } from "./views/NotFound";
 import { Roadmap } from "./views/Roadmap";
 import { StagePage } from "./views/StagePage";
 
-export function App({ stages }: { stages: readonly Stage[] }) {
+export function App({ stages, terms = glossary }: { stages: readonly Stage[]; terms?: readonly Term[] }) {
   const route = useRoute();
   const stage = route.name === "stage" ? stages.find((s) => s.id === route.id) : undefined;
   const studying = stage?.id;
@@ -32,8 +32,8 @@ export function App({ stages }: { stages: readonly Stage[] }) {
     <Shell route={route} page={pageName(route, stage)} stages={stages}>
       {route.name === "roadmap" && <Roadmap stages={stages} />}
       {route.name === "stage" && <StagePage stage={stage} at={lesson ? stepId({ kind: "lesson", id: lesson }) : part && stepId(part)} next={stage && stages[stages.indexOf(stage) + 1]} />}
-      {route.name === "library" && <Library />}
-      {route.name === "glossary" && <Glossary />}
+      {route.name === "library" && <Library stages={stages} />}
+      {route.name === "glossary" && <Glossary terms={terms} term={route.term} />}
       {route.name === "not_found" && <NotFound path={route.path} />}
     </Shell>
   );

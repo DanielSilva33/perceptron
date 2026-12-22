@@ -16,7 +16,7 @@ function target(kind: string, id: string): { href: string; title?: string } {
     return { href: stage ? href.lesson(stage.id, id) : href.roadmap };
   }
   const term = glossary.find((t) => t.id === id);
-  return { href: href.glossary, title: term && plain(term.definition) };
+  return { href: href.term(id), title: term && plain(term.definition) };
 }
 
 /** A text of the content, with its links. */

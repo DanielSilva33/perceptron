@@ -6,6 +6,10 @@ const minutes = (n: number) => {
   return n % 60 === 0 ? `${n / 60} h` : `${Math.floor(n / 60)} h ${n % 60} min`;
 };
 
+const itemType = { class: "Aula", video: "Vídeo", article: "Artigo", paper: "Paper" };
+const language = { pt: "Português", en: "Inglês" };
+const level = { beginner: "Iniciante", intermediate: "Intermediário", advanced: "Avançado" };
+
 export const pt = {
   brand: "Perceptron",
   brandHome: "Perceptron, ir para a trilha",
@@ -85,10 +89,12 @@ export const pt = {
     },
   },
   item: {
-    type: { class: "Aula", video: "Vídeo", article: "Artigo", paper: "Paper" },
-    language: { pt: "Português", en: "Inglês" },
-    level: { beginner: "Iniciante", intermediate: "Intermediário", advanced: "Avançado" },
+    type: itemType,
+    language,
+    level,
     access: { free: "Gratuito", partly_free: "Gratuito em parte" },
+    essential: "Essencial",
+    extra: "Extra",
   },
   library: {
     lead: "Aulas, vídeos, artigos e papers de todas as etapas, em uma lista só.",
@@ -96,12 +102,33 @@ export const pt = {
       title: "A biblioteca ainda está vazia",
       body: "Cada item das etapas aparece aqui, com filtro por etapa, tipo, idioma, nível e o que você já concluiu.",
     },
+    filters: "Filtros",
+    labels: { stage: "Etapa", type: "Tipo", language: "Idioma", level: "Nível", done: "Situação" },
+    /** The option of each filter that filters nothing. */
+    all: { stage: "Todas", type: "Todos", language: "Todos", level: "Todos", done: "Todas" },
+    values: { type: itemType, language, level, done: { no: "A fazer", yes: "Concluído" } },
+    count: (shown: number, total: number) => (shown === total ? plural(total, "item", "itens") : `${shown} de ${plural(total, "item", "itens")}`),
+    clear: "Limpar os filtros",
+    none: {
+      title: "Nenhum item com estes filtros",
+      one: "Tire um deles para voltar a ver itens:",
+      many: "Tirar só um deles não basta. Limpe os filtros e escolha de novo, um de cada vez.",
+      takeOff: (filter: string, value: string, count: number) => `Tirar ${filter}: ${value} (${plural(count, "item", "itens")})`,
+    },
   },
   glossary: {
     lead: "Os termos de IA, uma frase para cada um.",
     empty: {
       title: "Nenhum termo ainda",
       body: "Os termos entram aqui junto com as lições, que apontam para eles.",
+    },
+    search: "Buscar um termo",
+    example: "Ex.: token",
+    count: (shown: number, total: number) => (shown === total ? plural(total, "termo", "termos") : `${shown} de ${plural(total, "termo", "termos")}`),
+    none: {
+      title: (search: string) => `Nenhum termo com “${search}”`,
+      body: "Tente só uma parte da palavra ou o nome em inglês, ou limpe a busca para ver todos.",
+      clear: "Limpar a busca",
     },
   },
   notFound: {

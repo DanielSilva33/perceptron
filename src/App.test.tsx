@@ -20,7 +20,7 @@ afterEach(unmount);
 
 describe("App", () => {
   it("gives every address its page: heading, tab title and empty state", async () => {
-    const el = render(<App stages={[]} />);
+    const el = render(<App stages={[]} terms={[]} />);
     const seen: [string, string, string][] = [
       ["#/", text.nav.roadmap, text.roadmap.empty.title],
       ["#/library", text.nav.library, text.library.empty.title],

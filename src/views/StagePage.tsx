@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ContentCard } from "@/components/ContentCard";
+import { Done } from "@/components/Done";
+import { Outside } from "@/components/Outside";
 import { Page } from "@/components/Page";
 import { Blocks, plain, Prose } from "@/components/Prose";
 import { NewTag, StageStatus } from "@/components/StageStatus";
-import type { ContentItem, Exercise, Id, Lesson, OutsideLink, Question, Stage } from "@/content";
+import type { ContentItem, Exercise, Id, Lesson, Question, Stage } from "@/content";
 import { stageSize, stepId } from "@/lib/path";
 import { isNew, progress, stageProgress, useProgress, type Kind } from "@/lib/progress";
 import { href } from "@/lib/router";
 import { text } from "@/text";
-import { Button, ButtonLink, Card, Check, EmptyState, Pill, ProgressBar, TextArea } from "@/ui";
+import { Button, ButtonLink, Card, EmptyState, ProgressBar, TextArea } from "@/ui";
 import "./StagePage.css";
 
 /** One stage from top to bottom, or the way back when the address names none. A part with no content is left out.
@@ -127,15 +130,6 @@ function Section({ id, title, children }: { id: string; title: string; children:
   );
 }
 
-function Done({ kind, id, name, children }: { kind: Kind; id: Id; name: string; children: string }) {
-  const { state } = useProgress();
-  return <Check checked={state.done[kind].includes(id)} onChange={(done) => progress.setDone(kind, id, done)} name={text.stage.markOf(children, name)}>{children}</Check>;
-}
-
-function Outside({ link }: { link: OutsideLink }) {
-  return <a className="link" href={link.url} target="_blank" rel="noreferrer">{link.title}<span className="sr-only"> {text.newTab}</span></a>;
-}
-
 function LessonCard({ lesson: l, number, added }: { lesson: Lesson; number: number; added: boolean }) {
   return (
     <Card as="article" className="lesson" id={lessonId(l.id)} tabIndex={-1} aria-labelledby={`${lessonId(l.id)}-title`}>
@@ -169,23 +163,7 @@ function Items({ title, items, added }: { title: string; items: readonly Content
     <>
       <h3>{title}</h3>
       <ul className="stage-list">
-        {items.map((i) => (
-          <Card as="li" key={i.id} className="item" id={stepId({ kind: "item", id: i.id })} tabIndex={-1}>
-            <div>
-              <h4><Outside link={i} />{added?.(i.id) && <>{" "}<NewTag /></>}</h4>
-              <p className="muted">{i.author}</p>
-              <p><Prose>{i.why}</Prose></p>
-              <p className="item-facts">
-                <Pill>{text.item.type[i.type]}</Pill>
-                <Pill>{text.item.language[i.language]}</Pill>
-                <Pill>{text.item.level[i.level]}</Pill>
-                <Pill>{text.stage.minutes(i.minutes)}</Pill>
-                <Pill>{text.item.access[i.access]}</Pill>
-              </p>
-            </div>
-            <Done kind="item" id={i.id} name={i.title}>{text.stage.marks.item}</Done>
-          </Card>
-        ))}
+        {items.map((i) => <ContentCard key={i.id} item={i} added={added?.(i.id)} />)}
       </ul>
     </>
   );

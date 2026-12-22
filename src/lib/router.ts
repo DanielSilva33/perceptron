@@ -14,16 +14,19 @@ export type Route =
   | { name: "roadmap" }
   | { name: "stage"; id: string; lesson?: string; part?: Part }
   | { name: "library" }
-  | { name: "glossary" }
+  | { name: "glossary"; term?: string }
   | { name: "not_found"; path: string };
 
+// Only these two pages take a query: `useQuery` reads it. It is not in the route, so a filter does not open a new page.
+const LISTS = /^\/(library|glossary(?:\/([a-z0-9]+(?:-[a-z0-9]+)*))?)(?:\?.*)?$/;
 const STAGE = /^\/stages\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\/(?:(item|exercise|question):)?([a-z0-9]+(?:-[a-z0-9]+)*))?$/;
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#/, "") || "/";
   if (path === "/") return { name: "roadmap" };
-  if (path === "/library") return { name: "library" };
-  if (path === "/glossary") return { name: "glossary" };
+  const [, list, term] = LISTS.exec(path) ?? [];
+  if (list === "library") return { name: "library" };
+  if (list) return term ? { name: "glossary", term } : { name: "glossary" };
   const [, id, kind, at] = STAGE.exec(path) ?? [];
   if (!id) return { name: "not_found", path };
   if (!at) return { name: "stage", id };
@@ -34,6 +37,8 @@ export const href = {
   roadmap: "#/",
   library: "#/library",
   glossary: "#/glossary",
+  /** The glossary, at that term. */
+  term: (id: string) => `#/glossary/${id}`,
   stage: (id: string) => `#/stages/${id}`,
   /** The page of the stage, at that lesson. */
   lesson: (stage: string, lesson: string) => `#/stages/${stage}/${lesson}`,
@@ -44,6 +49,27 @@ export const href = {
 function subscribe(cb: () => void): () => void {
   window.addEventListener("hashchange", cb);
   return () => window.removeEventListener("hashchange", cb);
+}
+
+const queryOf = (hash: string) => new URLSearchParams(hash.split("?")[1] ?? "");
+
+/** What comes after the `?` in the address. */
+export const useQuery = () => queryOf(useSyncExternalStore(subscribe, () => window.location.hash));
+
+/**
+ * Puts these values in the address of the page he is on; an empty one goes out of it. It takes the place of the address
+ * in the history, so the way back is to the page before, not to each letter of a search.
+ */
+export function setQuery(values: Readonly<Record<string, string>>): void {
+  const [path = ""] = window.location.hash.split("?");
+  const query = queryOf(window.location.hash);
+  for (const [key, value] of Object.entries(values)) {
+    if (value) query.set(key, value);
+    else query.delete(key);
+  }
+  window.history.replaceState(window.history.state, "", query.size > 0 ? `${path}?${query}` : path);
+  // The browser says nothing of a replaced address.
+  window.dispatchEvent(new Event("hashchange"));
 }
 
 export function useRoute(): Route {

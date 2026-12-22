@@ -138,7 +138,7 @@ describe("StagePage", () => {
     expect([...el.querySelectorAll("main h2")].map(words)).toEqual([text.stage.why, text.stage.lessons, text.stage.items, text.stage.exercise, text.stage.questions, text.stage.note.title]);
     expect([...el.querySelectorAll(".item a")].map((a) => a.getAttribute("href"))).toEqual(["https://example.org/must", "https://example.org/extra"]);
     expect([...el.querySelectorAll(".stage-end a")].map((a) => a.getAttribute("href"))).toEqual([href.roadmap, href.stage("short")]);
-    expect(el.querySelector(".lesson .block a")?.getAttribute("href")).toBe(href.glossary);
+    expect(el.querySelector(".lesson .block a")?.getAttribute("href")).toBe(href.term("token"));
     await go(href.stage("short"));
     expect([...el.querySelectorAll("main h2")].map(words)).toEqual([text.stage.lessons, text.stage.note.title]);
   });
@@ -225,5 +225,116 @@ describe("StagePage", () => {
     expect(progress.get().state.last).toBe(href.stage("full"));
     cross("two");
     expect(progress.get().state.last).toBe(href.lesson("full", "two"));
+  });
+});
+
+const change = (el: Element | null, value: string) => act(() => {
+  const proto = el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(proto, "value")?.set?.call(el, value);
+  el?.dispatchEvent(new Event(el instanceof HTMLSelectElement ? "change" : "input", { bubbles: true }));
+});
+
+describe("Library", () => {
+  const LIBRARY = [
+    FULL,
+    stage({ id: "short", number: 1, title: "Curta", items: [{ ...item("film", true), type: "video", language: "pt", level: "advanced" }] }),
+  ];
+  const titles = (el: Element) => [...el.querySelectorAll(".item h2")].map((h) => words(h).replace(` ${text.newTab}`, ""));
+  const select = (el: Element, label: string) => [...el.querySelectorAll("label")].find((l) => words(l.querySelector(".field-label")) === label)?.querySelector("select") ?? null;
+  const button = (el: Element, name: string) => [...el.querySelectorAll("main button")].find((b) => words(b).startsWith(name));
+  const { labels } = text.library;
+
+  it("lists every item with its stage, and keeps each filter in the address", async () => {
+    const el = render(<App stages={LIBRARY} />);
+    await go(href.library);
+    expect(titles(el)).toEqual(["Item must", "Item extra", "Item film"]);
+    expect([...el.querySelectorAll('.item a[href^="#/stages/"]')].map(words)).toEqual(["0. Etapa cheia", "0. Etapa cheia", "1. Curta"]);
+    expect(button(el, text.library.clear)?.hasAttribute("disabled")).toBe(true);
+    const field = select(el, labels.language);
+    field?.focus();
+    change(field, "en");
+    expect(window.location.hash).toBe("#/library?language=en");
+    expect(titles(el)).toEqual(["Item must", "Item extra"]);
+    // A filter is not a new page: the focus stays where he is.
+    expect(document.activeElement).toBe(field);
+    change(select(el, labels.stage), "full");
+    expect(window.location.hash).toBe("#/library?language=en&stage=full");
+    expect(words(el.querySelector('main [role="status"]'))).toBe("2 de 3 itens");
+    change(select(el, labels.language), "");
+    expect(window.location.hash).toBe("#/library?stage=full");
+  });
+
+  it("opens with the filters of the address, and the menu opens it with none", async () => {
+    const el = render(<App stages={LIBRARY} />);
+    await go("#/library?stage=short&type=video&level=advanced&language=pt&done=no");
+    expect(titles(el)).toEqual(["Item film"]);
+    expect([...el.querySelectorAll("select")].map((s) => s.value)).toEqual(["short", "video", "pt", "advanced", "no"]);
+    await go(href.library);
+    expect(titles(el)).toHaveLength(3);
+  });
+
+  it("keeps an item he marks where it is until the filters change", async () => {
+    const el = render(<App stages={LIBRARY} />);
+    await go("#/library?done=no");
+    click(check(el, `${text.stage.marks.item}: Item must`));
+    expect(progress.get().state.done.item).toEqual(["must"]);
+    expect(titles(el)).toHaveLength(3);
+    change(select(el, labels.language), "en");
+    expect(titles(el)).toEqual(["Item extra"]);
+    change(select(el, labels.done), "yes");
+    expect(titles(el)).toEqual(["Item must"]);
+  });
+
+  it("says which filter to take off when nothing is left, and takes it off", async () => {
+    const el = render(<App stages={LIBRARY} />);
+    await go("#/library?stage=full&type=video");
+    expect(words(el.querySelector(".empty-state h2"))).toBe(text.library.none.title);
+    expect([...el.querySelectorAll(".empty-state button")].map(words)).toEqual(["Tirar Etapa: 0. Etapa cheia (1 item)", "Tirar Tipo: Vídeo (2 itens)"]);
+    click(button(el, "Tirar Tipo"));
+    expect(window.location.hash).toBe("#/library?stage=full");
+    expect(titles(el)).toEqual(["Item must", "Item extra"]);
+    expect(document.activeElement).toBe(el.querySelector('main [role="status"]'));
+
+    await go("#/library?stage=full&type=video&level=advanced&done=yes");
+    expect(words(el.querySelector(".empty-state p"))).toBe(text.library.none.many);
+    click(button(el, text.library.clear));
+    expect(window.location.hash).toBe(href.library);
+    expect(titles(el)).toHaveLength(3);
+  });
+});
+
+describe("Glossary", () => {
+  const TERMS = [{ id: "token", term: "Token", definition: "Pedaço de texto." }, { id: "llm", term: "LLM", definition: "Prevê o próximo [token](glossary:token)." }, { id: "ai", term: "IA", definition: "Área." }];
+  const names = (el: Element) => [...el.querySelectorAll("dt")].map(words);
+
+  it("opens at the term a lesson links to, among all of them in order", async () => {
+    const el = render(<App stages={STAGES} terms={TERMS} />);
+    await go(href.stage("full"));
+    await go(el.querySelector(".lesson .block a")?.getAttribute("href") ?? "");
+    expect(names(el)).toEqual(["IA", "LLM", "Token"]);
+    expect(document.activeElement).toBe(el.querySelector("#term-token"));
+    expect(el.querySelector("#term-llm dd a")?.getAttribute("href")).toBe(href.term("token"));
+    expect(el.querySelector('nav [aria-current="page"]')?.getAttribute("href")).toBe(href.glossary);
+    await go(href.term("gone"));
+    expect(names(el)).toHaveLength(3);
+  });
+
+  it("searches as he types, in the address, and says what to do when nothing is found", async () => {
+    const el = render(<App stages={STAGES} terms={TERMS} />);
+    await go(href.glossary);
+    const field = el.querySelector<HTMLInputElement>('input[type="search"]');
+    field?.focus();
+    change(field, "tok");
+    expect(window.location.hash).toBe("#/glossary?q=tok");
+    expect(names(el)).toEqual(["Token", "LLM"]);
+    expect(document.activeElement).toBe(field);
+    change(field, "não há");
+    expect(field?.value).toBe("não há");
+    expect(words(el.querySelector(".empty-state h2"))).toBe("Nenhum termo com “não há”");
+    expect(words(el.querySelector(".empty-state p"))).toBe(text.glossary.none.body);
+    click(el.querySelector(".empty-state button"));
+    expect(window.location.hash).toBe(href.glossary);
+    expect(names(el)).toHaveLength(3);
+    expect(document.activeElement).toBe(field);
   });
 });
