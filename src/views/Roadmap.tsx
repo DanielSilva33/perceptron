@@ -15,7 +15,10 @@ export function Roadmap({ stages }: { stages: readonly Stage[] }) {
         <ol className="roadmap-list">
           {stages.map((s) => (
             <li key={s.id}>
-              <Card><a href={href.stage(s.id)}>{s.number}. {s.title}</a></Card>
+              <Card>
+                <a href={href.stage(s.id)}>{s.number}. {s.title}</a>
+                <p className="muted">{s.question}</p>
+              </Card>
             </li>
           ))}
         </ol>

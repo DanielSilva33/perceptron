@@ -1,14 +1,14 @@
 // @vitest-environment happy-dom
 import { act } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import type { Stage } from "@/content";
 import { render, unmount } from "@/test/render";
+import { stage } from "@/test/stage";
 import { text } from "@/text";
 import { Sidebar } from "./Sidebar";
 
 afterEach(unmount);
 
-const STAGES: Stage[] = [{ id: "map", number: 0, title: "O mapa" }, { id: "maths", number: 1, title: "A matemática" }];
+const STAGES = [stage({ id: "map", number: 0, title: "O mapa" }), stage({ id: "maths", number: 1, title: "A matemática" })];
 const current = (el: Element) => [...el.querySelectorAll('[aria-current="page"]')].map((a) => a.getAttribute("href"));
 
 describe("Sidebar", () => {

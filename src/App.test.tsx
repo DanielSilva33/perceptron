@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { App } from "./App";
-import { stages, type Stage } from "./content";
+import { stages } from "./content";
 import { go, render, unmount } from "./test/render";
+import { stage } from "./test/stage";
 import { text } from "./text";
 
-const STAGES: Stage[] = [{ id: "map", number: 0, title: "O mapa" }, { id: "maths", number: 1, title: "A matemática" }];
+const STAGES = [stage({ id: "map", number: 0, title: "O mapa" }), stage({ id: "maths", number: 1, title: "A matemática" })];
 
 const words = (el: Element | null | undefined) => el?.textContent ?? "";
 
@@ -45,10 +46,12 @@ describe("App", () => {
     expect(links.map((a) => words(a.querySelector("span")))).toEqual(stages.map((s) => s.title));
   });
 
-  it("shows the stages on the roadmap in place of its empty state", () => {
-    const el = render(<App stages={STAGES} />);
+  it("lists every stage of the site on the roadmap, with its question, in place of the empty state", () => {
+    const el = render(<App stages={stages} />);
     expect(el.querySelector("main .empty-state")).toBeNull();
-    expect([...el.querySelectorAll(".roadmap-list a")].map((a) => a.getAttribute("href"))).toEqual(["#/stages/map", "#/stages/maths"]);
+    const rows = [...el.querySelectorAll(".roadmap-list li")];
+    expect(rows.map((r) => [r.querySelector("a")?.getAttribute("href"), words(r.querySelector("a")), words(r.querySelector("p"))]))
+      .toEqual(stages.map((s) => [`#/stages/${s.id}`, `${s.number}. ${s.title}`, s.question]));
   });
 
   it("moves the focus to a new page, and leaves it alone on the first one", async () => {

@@ -22,7 +22,7 @@ export const pt = {
   },
   stage: {
     empty: {
-      title: "Esta etapa ainda não tem conteúdo",
+      title: "Esta página ainda está em construção",
       body: "As lições, o material selecionado, o exercício e as perguntas entram aqui.",
     },
     missing: {

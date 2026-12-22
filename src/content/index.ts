@@ -1,10 +1,5 @@
-// What the site teaches, as data. Empty until the content model lands; the pages already read it from here.
-
-/** What the menu and the page titles need from a stage. `id` is its address: lower case, digits and hyphens. */
-export interface Stage {
-  id: string;
-  number: number;
-  title: string;
-}
-
-export const stages: readonly Stage[] = [];
+// What the site teaches, as data: one file per stage, and the glossary. The model is in types.ts; content.test.ts
+// fails the gate on a mistake.
+export type * from "./types";
+export { stages } from "./stages";
+export { glossary } from "./glossary";
