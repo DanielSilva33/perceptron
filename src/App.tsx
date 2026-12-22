@@ -14,16 +14,20 @@ export function App({ stages }: { stages: readonly Stage[] }) {
   const route = useRoute();
   const stage = route.name === "stage" ? stages.find((s) => s.id === route.id) : undefined;
   const studying = stage?.id;
+  const lesson = route.name === "stage" ? stage?.lessons.find((l) => l.id === route.lesson)?.id : undefined;
 
-  // The last place is where he studies. A look at the glossary, the library or the roadmap does not lose it.
+  // The last place is where he studies. A look at the glossary, the library or the roadmap does not lose it, and opening
+  // the same stage again does not lose the lesson. The stage page moves it from there, as he reads.
   useEffect(() => {
-    if (studying) progress.setLast(href.stage(studying));
-  }, [studying]);
+    if (!studying) return;
+    if (lesson) progress.setLast(href.lesson(studying, lesson));
+    else if (!progress.get().state.last?.startsWith(href.lesson(studying, ""))) progress.setLast(href.stage(studying));
+  }, [studying, lesson]);
 
   return (
     <Shell route={route} page={pageName(route, stage)} stages={stages}>
       {route.name === "roadmap" && <Roadmap stages={stages} />}
-      {route.name === "stage" && <StagePage stage={stage} />}
+      {route.name === "stage" && <StagePage stage={stage} lesson={lesson} next={stage && stages[stages.indexOf(stage) + 1]} />}
       {route.name === "library" && <Library />}
       {route.name === "glossary" && <Glossary />}
       {route.name === "not_found" && <NotFound path={route.path} />}

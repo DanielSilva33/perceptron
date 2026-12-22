@@ -10,10 +10,11 @@ describe("parseRoute", () => {
     expect(parseRoute(href.glossary)).toEqual({ name: "glossary" });
     expect(parseRoute(href.stage("0"))).toEqual({ name: "stage", id: "0" });
     expect(parseRoute(href.stage("text-to-numbers"))).toEqual({ name: "stage", id: "text-to-numbers" });
+    expect(parseRoute(href.lesson("map", "four-names"))).toEqual({ name: "stage", id: "map", lesson: "four-names" });
   });
 
   it("answers not found, and never throws, for anything else", () => {
-    for (const path of ["/nope", "/stages", "/stages/", "/stages/a/b", "/stages/A", "/stages/-a", "/stages/a%20b", "/stages/%E0%A4%A", "/library/", "main-content"]) {
+    for (const path of ["/nope", "/stages", "/stages/", "/stages/a/", "/stages/a/B", "/stages/a/b/c", "/stages/A", "/stages/-a", "/stages/a%20b", "/stages/%E0%A4%A", "/library/", "main-content"]) {
       expect(parseRoute(`#${path}`)).toEqual({ name: "not_found", path });
     }
   });

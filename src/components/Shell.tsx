@@ -23,6 +23,9 @@ export function Shell({ route, page, stages, children }: { route: Route; page: s
   useEffect(() => {
     if (shown.current === at) return;
     shown.current = at;
+    // A page that opens at a lesson has already put the focus there.
+    const focused = document.activeElement;
+    if (focused !== main.current && main.current?.contains(focused)) return;
     window.scrollTo(0, 0);
     main.current?.focus({ preventScroll: true });
   }, [at]);

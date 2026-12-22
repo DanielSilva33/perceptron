@@ -1,11 +1,19 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Page } from "@/components/Page";
-import type { Stage } from "@/content";
+import { Blocks, plain, Prose } from "@/components/Prose";
+import { StageStatus } from "@/components/StageStatus";
+import type { ContentItem, Exercise, Id, Lesson, OutsideLink, Question, Stage } from "@/content";
+import { stageSize } from "@/lib/path";
+import { progress, stageProgress, useProgress, type Kind } from "@/lib/progress";
 import { href } from "@/lib/router";
 import { text } from "@/text";
-import { ButtonLink, EmptyState } from "@/ui";
+import { Button, ButtonLink, Card, Check, EmptyState, Pill, ProgressBar, TextArea } from "@/ui";
+import "./StagePage.css";
 
-/** One stage, or the way back when the address names none. */
-export function StagePage({ stage }: { stage: Stage | undefined }) {
+/** One stage from top to bottom, or the way back when the address names none. A part with no content is left out. */
+export function StagePage({ stage, lesson, next }: { stage: Stage | undefined; lesson?: Id; next?: Stage }) {
+  const { state } = useProgress();
+  const body = useLessonInView(stage, lesson);
   const back = <ButtonLink href={href.roadmap}>{text.backToRoadmap}</ButtonLink>;
   if (!stage) {
     return (
@@ -14,9 +22,192 @@ export function StagePage({ stage }: { stage: Stage | undefined }) {
       </Page>
     );
   }
+  const { why, lessons, items, exercise, questions } = stage;
+  if (why === null && lessons.length + items.length + questions.length === 0 && !exercise) {
+    return (
+      <Page title={stage.title} lead={stage.question}>
+        <EmptyState title={text.stage.empty.title} action={back}><p>{text.stage.empty.body}</p></EmptyState>
+      </Page>
+    );
+  }
+  const done = stageProgress(stage, state);
+  const essential = items.filter((i) => i.essential);
+  const extra = items.filter((i) => !i.essential);
   return (
-    <Page title={stage.title}>
-      <EmptyState title={text.stage.empty.title} action={back}><p>{text.stage.empty.body}</p></EmptyState>
+    <Page title={stage.title} lead={stage.question}>
+      <div className="stage" ref={body}>
+        <div className="stage-head">
+          <StageStatus state={done.state} />
+          <span>{text.stage.size(stageSize(stage))}</span>
+          <ProgressBar {...done} label={text.stage.progress} />
+          <span>{text.stage.count(done.done, done.total)}</span>
+        </div>
+
+        {why !== null && <Section id="why" title={text.stage.why}><p className="stage-why"><Prose>{why}</Prose></p></Section>}
+
+        {lessons.length > 0 && (
+          <Section id="lessons" title={text.stage.lessons}>
+            {lessons.map((l, i) => <LessonCard key={l.id} lesson={l} number={i + 1} />)}
+          </Section>
+        )}
+
+        {items.length > 0 && (
+          <Section id="items" title={text.stage.items}>
+            {essential.length > 0 && <Items title={text.stage.essential} items={essential} />}
+            {extra.length > 0 && <Items title={text.stage.extra} items={extra} />}
+          </Section>
+        )}
+
+        {exercise && <Section id="exercise" title={text.stage.exercise}><ExerciseCard exercise={exercise} /></Section>}
+
+        {questions.length > 0 && (
+          <Section id="questions" title={text.stage.questions}>
+            <ol className="stage-list">{questions.map((q) => <QuestionCard key={q.id} question={q} />)}</ol>
+          </Section>
+        )}
+
+        <Section id="note" title={text.stage.note.title}>
+          <TextArea aria-labelledby="note" placeholder={text.stage.note.placeholder} value={state.notes[stage.id] ?? ""} onChange={(e) => progress.setNote(stage.id, e.target.value)} />
+        </Section>
+
+        <div className="stage-end">
+          {back}
+          {next && <ButtonLink href={href.stage(next.id)}>{text.stage.next(next.title)}</ButtonLink>}
+        </div>
+      </div>
     </Page>
+  );
+}
+
+const lessonId = (id: Id) => `lesson-${id}`;
+
+/**
+ * Opens the page at the lesson in the address, and keeps the lesson he is reading as the last place. The page as it
+ * opens says nothing about where he reads, so only what he scrolls to after that counts.
+ */
+function useLessonInView(stage: Stage | undefined, lesson: Id | undefined) {
+  const body = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const at = lesson && document.getElementById(lessonId(lesson));
+    if (at) {
+      at.scrollIntoView();
+      at.focus({ preventScroll: true });
+    }
+  }, [lesson]);
+
+  const stageId = stage?.id;
+  useEffect(() => {
+    if (!stageId) return;
+    let opened = false;
+    // A line near the top of the screen: the lesson that crosses it is the one he reads.
+    const seen = new IntersectionObserver((entries) => {
+      const reading = opened && entries.find((e) => e.isIntersecting);
+      opened = true;
+      if (reading) progress.setLast(href.lesson(stageId, reading.target.id.slice(lessonId("").length)));
+    }, { rootMargin: "-20% 0px -80% 0px" });
+    for (const el of body.current?.querySelectorAll(".lesson") ?? []) seen.observe(el);
+    return () => seen.disconnect();
+  }, [stageId]);
+  return body;
+}
+
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id}>
+      <h2 id={id}>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function Done({ kind, id, name, children }: { kind: Kind; id: Id; name: string; children: string }) {
+  const { state } = useProgress();
+  return <Check checked={state.done[kind].includes(id)} onChange={(done) => progress.setDone(kind, id, done)} name={text.stage.markOf(children, name)}>{children}</Check>;
+}
+
+function Outside({ link }: { link: OutsideLink }) {
+  return <a className="link" href={link.url} target="_blank" rel="noreferrer">{link.title}<span className="sr-only"> {text.newTab}</span></a>;
+}
+
+function LessonCard({ lesson: l, number }: { lesson: Lesson; number: number }) {
+  return (
+    <Card as="article" className="lesson" id={lessonId(l.id)} tabIndex={-1} aria-labelledby={`${lessonId(l.id)}-title`}>
+      <header>
+        <span>{text.stage.lessonNumber(number)} · {text.stage.minutes(l.minutes)}</span>
+        <h3 id={`${lessonId(l.id)}-title`}>{l.title}</h3>
+      </header>
+      <Blocks blocks={l.body} />
+      <dl className="standing">
+        {(["known", "simplified", "debated"] as const).map((k) => (
+          <div key={k}>
+            <dt>{text.stage.standing[k]}</dt>
+            <dd><Prose>{l.standing[k]}</Prose></dd>
+          </div>
+        ))}
+      </dl>
+      {l.sources.length > 0 && (
+        <div className="sources">
+          <h4>{text.stage.sources}</h4>
+          <ul>{l.sources.map((s) => <li key={s.url}><Outside link={s} /> · {s.author}</li>)}</ul>
+        </div>
+      )}
+      <Done kind="lesson" id={l.id} name={l.title}>{text.stage.marks.lesson}</Done>
+    </Card>
+  );
+}
+
+function Items({ title, items }: { title: string; items: readonly ContentItem[] }) {
+  return (
+    <>
+      <h3>{title}</h3>
+      <ul className="stage-list">
+        {items.map((i) => (
+          <Card as="li" key={i.id} className="item">
+            <div>
+              <h4><Outside link={i} /></h4>
+              <p className="muted">{i.author}</p>
+              <p><Prose>{i.why}</Prose></p>
+              <p className="item-facts">
+                <Pill>{text.item.type[i.type]}</Pill>
+                <Pill>{text.item.language[i.language]}</Pill>
+                <Pill>{text.item.level[i.level]}</Pill>
+                <Pill>{text.stage.minutes(i.minutes)}</Pill>
+                <Pill>{text.item.access[i.access]}</Pill>
+              </p>
+            </div>
+            <Done kind="item" id={i.id} name={i.title}>{text.stage.marks.item}</Done>
+          </Card>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function ExerciseCard({ exercise: e }: { exercise: Exercise }) {
+  return (
+    <Card as="article">
+      <header>
+        <span>{text.stage.minutes(e.minutes)}</span>
+        <h3>{e.title}</h3>
+      </header>
+      <Blocks blocks={e.task} />
+      <p className="block"><strong>{text.stage.doneWhen}</strong> <Prose>{e.doneWhen}</Prose></p>
+      <Done kind="exercise" id={e.id} name={e.title}>{text.stage.marks.exercise}</Done>
+    </Card>
+  );
+}
+
+function QuestionCard({ question: q }: { question: Question }) {
+  const [shown, setShown] = useState(false);
+  const answer = `answer-${q.id}`;
+  return (
+    <Card as="li">
+      <p className="question"><Prose>{q.question}</Prose></p>
+      <div id={answer} hidden={!shown}><p className="block"><Prose>{q.answer}</Prose></p></div>
+      <div className="question-actions">
+        <Button aria-expanded={shown} aria-controls={answer} onClick={() => setShown(!shown)}>{shown ? text.stage.hideAnswer : text.stage.showAnswer}</Button>
+        <Done kind="question" id={q.id} name={plain(q.question)}>{text.stage.marks.question}</Done>
+      </div>
+    </Card>
   );
 }

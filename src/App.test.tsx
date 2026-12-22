@@ -55,7 +55,7 @@ describe("App", () => {
     const el = render(<App stages={stages} />);
     expect(el.querySelector("main .empty-state")).toBeNull();
     const rows = [...el.querySelectorAll(".roadmap-list li")];
-    expect(rows.map((r) => [r.querySelector("a")?.getAttribute("href"), words(r.querySelector("a")), words(r.querySelector("p"))]))
+    expect(rows.map((r) => [r.querySelector("a")?.getAttribute("href"), words(r.querySelector("a h3")), words(r.querySelector("a p"))]))
       .toEqual(stages.map((s) => [`#/stages/${s.id}`, `${s.number}. ${s.title}`, s.question]));
   });
 

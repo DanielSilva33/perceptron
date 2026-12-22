@@ -1,0 +1,30 @@
+.block { margin: 0 0 var(--sp-16); max-width: 72ch; color: var(--text-soft); line-height: 1.65; }
+ul.block { padding-left: var(--sp-20); }
+ul.block li + li { margin-top: var(--sp-6); }
+.block.block-table, figure.block { max-width: none; }
+
+.block-table table { width: 100%; border-collapse: collapse; font-size: var(--text-base); line-height: 1.5; }
+.block-table th { padding: var(--sp-6) var(--sp-12) var(--sp-6) 0; text-align: left; color: var(--muted); font-size: var(--text-xs); font-weight: var(--weight-semibold); border-bottom: 1px solid var(--border-strong); }
+.block-table td { padding: var(--sp-10) var(--sp-12) var(--sp-10) 0; vertical-align: top; border-bottom: 1px solid var(--border); overflow-wrap: break-word; }
+.block-table td:first-child { color: var(--text); font-weight: var(--weight-medium); }
+
+figure.block figcaption { margin-bottom: var(--sp-10); color: var(--muted); font-size: var(--text-sm); }
+.diagram { display: flex; flex-direction: column; gap: var(--sp-28); margin: 0; padding: 0; list-style: none; }
+.diagram .card { position: relative; flex: 1 1 0; min-width: 0; margin: 0; padding: var(--sp-12) var(--sp-14); background: var(--surface-2); }
+.diagram strong, .diagram span { display: block; }
+.diagram strong { color: var(--text); font-weight: var(--weight-semibold); }
+.diagram span { font-size: var(--text-sm); line-height: 1.5; }
+/* The arrow to the next step, in the gap. A list already says the order, so it has no words for a screen reader. */
+.diagram .card:not(:last-child)::after { content: "↓" / ""; position: absolute; top: 100%; left: 0; right: 0; height: var(--sp-28); line-height: 28px; text-align: center; color: var(--accent); }
+
+@media (min-width: 761px) {
+  .diagram.in-line { flex-direction: row; }
+  .diagram.in-line .card:not(:last-child)::after { content: "→" / ""; top: 0; bottom: 0; left: 100%; right: auto; display: grid; place-items: center; width: var(--sp-28); height: auto; }
+}
+@media (max-width: 760px) {
+  .block-table table, .block-table tbody, .block-table tr, .block-table td { display: block; }
+  .block-table thead { display: none; }
+  .block-table tr { padding: var(--sp-10) 0; border-bottom: 1px solid var(--border); }
+  .block-table td { padding: var(--sp-4) 0; border: 0; }
+  .block-table td:not(:first-child)::before { content: attr(data-head); display: block; color: var(--muted); font-size: var(--text-xs); }
+}

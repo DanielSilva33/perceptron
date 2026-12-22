@@ -1,9 +1,17 @@
 // Every word the site shows, in Brazilian Portuguese. A second language is a file of the type `Text` beside this one.
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+const minutes = (n: number) => {
+  if (n < 60) return `${n} min`;
+  return n % 60 === 0 ? `${n / 60} h` : `${Math.floor(n / 60)} h ${n % 60} min`;
+};
+
 export const pt = {
   brand: "Perceptron",
   brandHome: "Perceptron, ir para a trilha",
   skipToContent: "Pular para o conteúdo",
   backToRoadmap: "Voltar para a trilha",
+  newTab: "(abre em outra aba)",
   menu: { open: "Menu", close: "Fechar" },
   nav: {
     primary: "Principal",
@@ -15,12 +23,42 @@ export const pt = {
   },
   roadmap: {
     lead: "Inteligência artificial por dentro, uma etapa de cada vez.",
+    total: "Seu progresso",
+    /** After the number of stages done. */
+    stagesDone: (total: number) => `de ${total} etapas concluídas`,
+    track: (done: number, total: number, steps: string) => `${done} de ${total} etapas concluídas, ${steps}`,
+    resume: { start: "Comece por aqui", resume: "Continue de onde parou", next: "Próxima etapa" },
     empty: {
       title: "A trilha ainda está vazia",
       body: "As etapas entram aqui em ordem, do mapa geral até construir um GPT pequeno. Cada uma mostra o objetivo, o tamanho e o seu progresso.",
     },
   },
   stage: {
+    states: { not_started: "Não iniciada", in_progress: "Em andamento", done: "Concluída" },
+    progress: "Progresso da etapa",
+    count: (done: number, total: number) => `${done} de ${plural(total, "passo concluído", "passos concluídos")}`,
+    size: ({ lessons, minutes: m }: { lessons: number; minutes: number }) =>
+      m === 0 ? "Em preparação" : lessons === 0 ? minutes(m) : `${plural(lessons, "lição", "lições")} · ${minutes(m)}`,
+    minutes,
+    numbered: (n: number, title: string) => `${n}. ${title}`,
+    lessonNumber: (n: number) => `Lição ${n}`,
+    lesson: (n: number, title: string) => `Lição ${n}: ${title}`,
+    why: "Por que importa",
+    lessons: "Lições",
+    items: "Conteúdo selecionado",
+    essential: "Essencial",
+    extra: "Extra, não conta para concluir a etapa",
+    exercise: "Mão na massa",
+    doneWhen: "Você terminou quando:",
+    questions: "Confira o que aprendeu",
+    showAnswer: "Ver a resposta",
+    hideAnswer: "Esconder a resposta",
+    standing: { known: "O que se sabe", simplified: "O que está simplificado", debated: "O que ainda se discute" },
+    sources: "Fontes",
+    note: { title: "Suas notas", placeholder: "O que você quer lembrar desta etapa. Fica salvo neste navegador." },
+    marks: { lesson: "Lição concluída", item: "Concluído", exercise: "Exercício concluído", question: "Pergunta concluída" },
+    markOf: (mark: string, name: string) => `${mark}: ${name}`,
+    next: (title: string) => `Próxima etapa: ${title}`,
     empty: {
       title: "Esta página ainda está em construção",
       body: "As lições, o material selecionado, o exercício e as perguntas entram aqui.",
@@ -30,6 +68,12 @@ export const pt = {
       heading: "Não existe etapa neste endereço",
       body: "O endereço pode ter mudado. A trilha mostra todas as etapas que existem.",
     },
+  },
+  item: {
+    type: { class: "Aula", video: "Vídeo", article: "Artigo", paper: "Paper" },
+    language: { pt: "Português", en: "Inglês" },
+    level: { beginner: "Iniciante", intermediate: "Intermediário", advanced: "Avançado" },
+    access: { free: "Gratuito", partly_free: "Gratuito em parte" },
   },
   library: {
     lead: "Aulas, vídeos, artigos e papers de todas as etapas, em uma lista só.",
