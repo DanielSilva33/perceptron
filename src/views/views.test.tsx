@@ -240,7 +240,7 @@ describe("Library", () => {
     stage({ id: "short", number: 1, title: "Curta", items: [{ ...item("film", true), type: "video", language: "pt", level: "advanced" }] }),
   ];
   const titles = (el: Element) => [...el.querySelectorAll(".item h2")].map((h) => words(h).replace(` ${text.newTab}`, ""));
-  const select = (el: Element, label: string) => [...el.querySelectorAll("label")].find((l) => words(l.querySelector(".field-label")) === label)?.querySelector("select") ?? null;
+  const select = (el: Element, label: string) => document.getElementById([...el.querySelectorAll<HTMLLabelElement>(".field-label")].find((l) => words(l) === label)?.htmlFor ?? "");
   const button = (el: Element, name: string) => [...el.querySelectorAll("main button")].find((b) => words(b).startsWith(name));
   const { labels } = text.library;
 

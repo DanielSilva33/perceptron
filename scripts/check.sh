@@ -4,8 +4,8 @@
 #   ULTRON_PLAYWRIGHT=<path to playwright> scripts/check.sh [--skip-npm-ci]
 #
 # --skip-npm-ci  reuse node_modules instead of a clean install
-# The smoke test needs Playwright and Chrome; without them the gate fails, it does not skip. PERCEPTRON_CHROME (a Chrome
-# to run) and PORT (for the site under test) are read by it; the default is this machine's Chrome and a free port.
+# The parts and smoke steps need Playwright and Chrome; without them the gate fails, it does not skip. PERCEPTRON_CHROME (a Chrome
+# to run) and PORT (for the site under test) are read by them; the default is this machine's Chrome and a free port.
 set -uo pipefail
 
 skip_ci=0
@@ -76,6 +76,7 @@ step lint npm run --silent lint
 step test npm run --silent test
 step build build
 step docker-context docker_context
+step parts npm run --silent parts
 # This site, not one that a SMOKE_URL left in the environment points at.
 step smoke env -u SMOKE_URL npm run --silent smoke
 

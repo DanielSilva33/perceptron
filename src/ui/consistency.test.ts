@@ -27,3 +27,13 @@ it("builds buttons and corners only in the shared parts", () => {
   expect(Object.keys(tsx).length).toBeGreaterThan(5);
   expect(own).toEqual([]);
 });
+
+it("leaves the states of a part and the look of a menu or a field to the shared parts", () => {
+  const pages = Object.entries(css).filter(([file]) => file.startsWith("../") && file !== "../index.css");
+  const own = pages.flatMap(([file, text]) =>
+    [...text.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/[^{}]*(?::hover|:active|:disabled|:focus-visible)[^{}]*\{|cursor\s*:|appearance\s*:/g)].map((m) => `${file}: ${m[0].trim()}`));
+  const raw = Object.entries(tsx).filter(([file, text]) => file.startsWith("../") && !file.startsWith("../components/ui/") && /<(?:input|select|textarea)\b|className="(?:[^"]* )?(?:card|pill|control|menu-item)[ "]/.test(text)).map(([file]) => file);
+  expect(pages.length).toBeGreaterThan(3);
+  expect(own).toEqual([]);
+  expect(raw).toEqual([]);
+});

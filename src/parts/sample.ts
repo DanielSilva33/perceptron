@@ -1,0 +1,34 @@
+// Made-up content for scripts/parts.mjs: the site itself never loads it. The links go to example.org on purpose.
+import type { ContentItem, Stage } from "@/content";
+import { ITEM_TYPES, LANGUAGES, LEVELS } from "@/content/types";
+
+const items = (stage: string, n: number): ContentItem[] => Array.from({ length: n }, (_, i) => ({
+  id: `${stage}-${i}`,
+  title: `Exemplo ${i + 1} de ${stage}`,
+  author: "Universidade de Exemplo",
+  url: "https://example.org/",
+  checkedOn: "2026-12-01",
+  type: ITEM_TYPES[i % ITEM_TYPES.length] ?? "class",
+  language: LANGUAGES[i % LANGUAGES.length] ?? "pt",
+  // No beginner paper: a pair of filters with nothing in it.
+  level: LEVELS[i % ITEM_TYPES.length === 3 ? 2 : i % 2] ?? "beginner",
+  minutes: 15 * (i + 1),
+  access: "free",
+  why: "Uma linha sobre por que este item vale o tempo dele.",
+  essential: i < 2,
+}));
+
+const stage = (id: string, number: number, title: string, n: number): Stage => ({
+  id, number, title, question: "Que pergunta esta etapa responde?", why: null, complete: false, lessons: [], items: items(id, n), exercise: null, questions: [],
+});
+
+export const SAMPLE: readonly Stage[] = [stage("one", 0, "Primeira etapa", 6), stage("two", 1, "Segunda etapa", 5), stage("three", 2, "Terceira etapa", 0)];
+
+/** The words of the page with the parts. */
+export const words = {
+  title: "Shared parts, side by side",
+  states: { rest: "Rest", hover: "Hover", focus: "Focus", on: "On", disabled: "Disabled" },
+  none: "–",
+  parts: { button: "Button", link: "ButtonLink", check: "Check", select: "Select", field: "TextField", area: "TextArea", menu: "MenuItem", cardLink: "CardLink", card: "Card", pill: "Pill", pillNew: "Pill, new" },
+  sample: "Exemplo",
+};

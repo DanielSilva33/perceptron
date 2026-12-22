@@ -4,7 +4,8 @@
 // the storage blocked every page still opens and says so. A card of the roadmap is one link, anywhere on it; no title in the
 // menu is cut; what he marks and the lesson where he stopped are on the roadmap after a load, and in the menu at once. A stage in
 // preparation shows no progress. What is new in a stage he had finished is tagged in the trail, the menu and the page until he marks
-// it, and the tag cuts no title. New stages need no change here.
+// it, and the tag cuts no title. A term in a lesson opens the glossary at it, and every control and card on a page has one size,
+// corner and spacing. New stages need no change here.
 //
 //   ULTRON_PLAYWRIGHT=<path to playwright> node scripts/smoke.mjs     serves dist/
 //   PORT=<port>                                                       serves it there; default: a free port
@@ -14,8 +15,9 @@
 //
 // Playwright is not a dependency: ULTRON_PLAYWRIGHT points at an install.
 import { mkdirSync } from "node:fs";
-import { createRequire } from "node:module";
 import { preview } from "vite";
+import { launch } from "./chromium.mjs";
+import { oddOnes } from "./look.mjs";
 import { securityHeaders } from "./security-headers.ts";
 
 const SHOTS = process.env.SHOT_DIR;
@@ -63,15 +65,6 @@ async function version(base) {
   const commit = res.ok ? (await res.json().catch(() => null))?.commit : null;
   check(typeof commit === "string" && /^([0-9a-f]{7,64}|unknown)$/.test(commit), `${url} answers ${res.status} and names no commit`);
   return commit;
-}
-
-function loadChromium() {
-  const from = process.env.ULTRON_PLAYWRIGHT || "playwright";
-  try {
-    return createRequire(import.meta.url)(from).chromium;
-  } catch {
-    throw new Error(`no Playwright at "${from}": set ULTRON_PLAYWRIGHT to an installed playwright package`);
-  }
 }
 
 /** A page of its own context that reports everything that must not happen. */
@@ -141,6 +134,7 @@ async function everyPage(page, base, screen, stages) {
     check((await page.title()) === `${p.h1} · Perceptron`, `${screen} ${p.hash}: the tab says "${await page.title()}"`);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     check(over <= 0, `${screen} ${p.hash}: ${over} px wider than the screen`);
+    for (const odd of await oddOnes(page)) fail(`${screen} ${p.hash}: ${odd}`);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/${screen}-${p.name}.png` });
   }
   return emptyStages;
@@ -316,6 +310,32 @@ async function news(page, base, stages) {
   await page.evaluate(() => globalThis.localStorage.clear());
 }
 
+/** A term in a lesson opens the glossary at that term; a search there finds it, and one that finds nothing has a way out. */
+async function terms(page, base, stages) {
+  for (const s of stages) {
+    await load(page, base + s.hash);
+    const link = page.locator('.lesson a[href^="#/glossary/"]').first();
+    if ((await link.count()) === 0) continue;
+    const id = (await link.getAttribute("href")).replace("#/glossary/", "");
+    await link.click();
+    await h1(page, "Glossário");
+    check(await focusIsOn(page, `#term-${id}`), `the link to the term ${id} does not open the glossary at it`);
+    const term = page.locator(`#term-${id}`);
+    check(await term.evaluate((e) => e.getBoundingClientRect().top >= 0 && e.getBoundingClientRect().bottom <= globalThis.innerHeight), `the term ${id} is out of the screen`);
+    const field = page.getByRole("searchbox");
+    await field.fill("");
+    await field.pressSequentially(await term.locator("dt").textContent());
+    check(await term.isVisible(), `a search for the term ${id} does not find it`);
+    await page.reload();
+    await term.waitFor();
+    await field.fill("zzzz");
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/${page.viewportSize().width}-no-term.png` });
+    await page.locator(".empty-state button").click();
+    check((await field.inputValue()) === "" && await term.isVisible(), "clearing a search does not bring the terms back");
+    return;
+  }
+}
+
 const NOTICE = "Seu progresso não está sendo salvo";
 
 /** The last stage opened is still known after a full load, and nobody is told of a problem there is not. */
@@ -342,7 +362,6 @@ async function blockedStorage(page, base, stages) {
 
 let server, browser, summary;
 try {
-  const chromium = loadChromium();
   if (SHOTS) mkdirSync(SHOTS, { recursive: true });
   let base = given();
   if (!base) {
@@ -352,8 +371,7 @@ try {
     base = `http://127.0.0.1:${server.httpServer.address().port}/`;
   }
   const commit = await version(base);
-  const chrome = process.env.PERCEPTRON_CHROME;
-  browser = await chromium.launch(chrome ? { executablePath: chrome } : { channel: "chrome" });
+  browser = await launch();
   // Each screen has its own storage, so they run side by side; both run to their end, whatever happens to the other.
   const runs = await Promise.allSettled(Object.entries({ desktop, phone }).map(async ([screen, walk]) => {
     const page = await open(browser, base, screen);
@@ -364,6 +382,7 @@ try {
     if (screen === "desktop") await menuTitles(page, base, stages);
     await study(page, base, stages);
     await news(page, base, stages);
+    await terms(page, base, stages);
     await saves(page, base, stages);
     await blockedStorage(page, base, stages);
     await page.context().close();

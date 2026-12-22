@@ -20,9 +20,6 @@
 /* Plain :hover, as the rest of the app's CSS (Tailwind v4 limits it to hover-capable devices). */
 @custom-variant hover (&:hover);
 
-/* The phone layout: 760px and narrower. */
-@custom-variant phone (@media (max-width: 760px));
-
 @theme inline {
   /* 4px, not 0.25rem: the scale is in px, like the tokens. */
   --spacing: 4px;

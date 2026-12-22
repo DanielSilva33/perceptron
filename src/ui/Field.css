@@ -9,6 +9,7 @@
 .select { position: relative; display: block; }
 .select > select { appearance: none; padding-right: var(--sp-32); text-overflow: ellipsis; }
 .select > svg { position: absolute; top: calc(50% - 6px); right: var(--control-x); fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.select:has(:disabled) > svg { opacity: var(--disabled); }
 /* A choice that is made stands out from the ones left open. */
 .select > select[data-set]:enabled { color: var(--accent-fg); background: var(--accent-bg); border-color: var(--accent-border); }
 .select > select[data-set]:enabled:hover { border-color: var(--accent-soft); }

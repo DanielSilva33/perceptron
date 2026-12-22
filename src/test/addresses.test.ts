@@ -4,8 +4,8 @@ import { addressProblems } from "./addresses";
 
 // Every file but the tests, which hold wrong addresses on purpose. A file of a new kind fails until the check can read it.
 const sources = import.meta.glob<string>(["/src/**/*", "!/src/**/*.{test,spec}.{ts,tsx}"], { query: "?raw", import: "default", eager: true });
-// main.tsx exports nothing and draws the site when it is loaded; its source is read like the others.
-const modules = import.meta.glob(["/src/**/*.{ts,tsx}", "!/src/**/*.{test,spec}.{ts,tsx}", "!/src/main.tsx"], { eager: true });
+// The two main.tsx export nothing and draw a page when they are loaded; their source is read like the others.
+const modules = import.meta.glob(["/src/**/*.{ts,tsx}", "!/src/**/*.{test,spec}.{ts,tsx}", "!/src/main.tsx", "!/src/parts/main.tsx"], { eager: true });
 
 const FILE = "/src/a.ts";
 const NOT_WHOLE = "does not stand whole and unescaped in the source";
@@ -24,6 +24,7 @@ describe("the outside addresses of src", () => {
       expect(Object.keys(modules[file] as object)).not.toEqual([]);
     }
     expect(sources["/src/main.tsx"]).toMatch(/\S/);
+    expect(sources["/src/parts/main.tsx"]).toMatch(/\S/);
     expect(sources["/src/index.css"]).toMatch(/\S/);
   });
 });
