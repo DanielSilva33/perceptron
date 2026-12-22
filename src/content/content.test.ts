@@ -138,6 +138,19 @@ describe("the content check", () => {
     }
   });
 
+  it("fails on a stage that says it is complete and is not", () => {
+    const said = (what: string) => `stage "map": says it is complete with ${what}`;
+    const items = [item("a", true), item("b"), item("c"), item("d")];
+    const questions = ["a", "b", "c"].map((id) => ({ id, question: "Sim?", answer: "Sim." }));
+    const whole = { "stages[0].complete": true, "stages[0].items": items, "stages[0].questions": questions };
+    expect(having(whole)).toEqual([]);
+    expect(having({ ...whole, "stages[0].items": items.slice(1) })).toEqual([said("0 essential items, at least 1"), said("3 items, at least 4")]);
+    expect(having({ ...whole, "stages[0].questions": questions.slice(1) })).toEqual([said("2 questions, at least 3")]);
+    expect(having({ ...whole, "stages[0].exercise": null })).toEqual([said("no exercise")]);
+    expect(having({ "stages[1].complete": true })).toContain('stage "maths": says it is complete with 0 lessons, at least 1');
+    expect(having({ "stages[0].complete": "yes" })).toEqual(["stages[0].complete: not true or false"]);
+  });
+
   it("fails on more than four essential items, eight items or five questions in a stage", () => {
     const items = (n: number, essential: boolean) => Array.from({ length: n }, (_, i) => item(`i${i}`, essential));
     const questions = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `q${i}`, question: "Sim?", answer: "Sim." }));

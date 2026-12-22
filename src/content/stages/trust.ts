@@ -10,4 +10,5 @@ export const trust: Stage = {
   items: [],
   exercise: null,
   questions: [],
+  complete: false,
 };

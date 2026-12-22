@@ -10,4 +10,5 @@ export const transformers: Stage = {
   items: [],
   exercise: null,
   questions: [],
+  complete: false,
 };

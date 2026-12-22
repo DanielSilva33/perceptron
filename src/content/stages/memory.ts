@@ -10,4 +10,5 @@ export const memory: Stage = {
   items: [],
   exercise: null,
   questions: [],
+  complete: false,
 };

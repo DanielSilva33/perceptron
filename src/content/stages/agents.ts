@@ -10,4 +10,5 @@ export const agents: Stage = {
   items: [],
   exercise: null,
   questions: [],
+  complete: false,
 };

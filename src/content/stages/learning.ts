@@ -10,4 +10,5 @@ export const learning: Stage = {
   items: [],
   exercise: null,
   questions: [],
+  complete: false,
 };

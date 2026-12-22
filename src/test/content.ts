@@ -16,5 +16,5 @@ const question: Question = { id: "q", question: "Por quê?", answer: "Porque sim
 /** A stage with every part: two lessons, an essential and an extra item, an exercise and a question. */
 export const FULL = stage({
   id: "full", number: 0, title: "Etapa cheia", why: "Importa.",
-  lessons: [lesson("one"), lesson("two")], items: [item("extra", false), item("must", true)], exercise, questions: [question],
+  lessons: [lesson("one"), lesson("two")], items: [item("extra", false), item("must", true)], exercise, questions: [question], complete: true,
 });

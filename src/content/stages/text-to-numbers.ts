@@ -10,4 +10,5 @@ export const textToNumbers: Stage = {
   items: [],
   exercise: null,
   questions: [],
+  complete: false,
 };

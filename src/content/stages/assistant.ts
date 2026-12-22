@@ -10,4 +10,5 @@ export const assistant: Stage = {
   items: [],
   exercise: null,
   questions: [],
+  complete: false,
 };

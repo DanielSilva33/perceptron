@@ -10,4 +10,5 @@ export const neuralNetworks: Stage = {
   items: [],
   exercise: null,
   questions: [],
+  complete: false,
 };

@@ -45,7 +45,7 @@ export interface Lesson {
   body: readonly Block[];
   /** How sure the lesson is of what it says. */
   standing: { known: Prose; simplified: Prose; debated: Prose };
-  /** Behind every number and every claim about a model. Empty when the lesson makes none. */
+  /** Behind every number and every claim about a model. Empty when it has none yet, and the page says so. */
   sources: readonly OutsideLink[];
 }
 
@@ -93,6 +93,8 @@ export interface Stage {
   items: readonly ContentItem[];
   exercise: Exercise | null;
   questions: readonly Question[];
+  /** False while any of it is still to be written: the stage is then never done, however much he marks. */
+  complete: boolean;
 }
 
 export interface Term {

@@ -48,4 +48,5 @@ export const map: Stage = {
   items: [],
   exercise: null,
   questions: [],
+  complete: false,
 };

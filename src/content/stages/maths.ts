@@ -10,4 +10,5 @@ export const maths: Stage = {
   items: [],
   exercise: null,
   questions: [],
+  complete: false,
 };
