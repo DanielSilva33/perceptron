@@ -1,5 +1,5 @@
 // From ultron/web, src/lib/router.ts; changed: this site's routes, a stage id is checked and not decoded.
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 // Hash routing: any static server can serve the site, with no rewrite rules. The addresses are in English on
 // purpose: they are saved with the progress, so they must not change with the language.
@@ -51,7 +51,8 @@ function subscribe(cb: () => void): () => void {
   return () => window.removeEventListener("hashchange", cb);
 }
 
-const queryOf = (hash: string) => new URLSearchParams(hash.split("?")[1] ?? "");
+/** From the first `?` on: one more is part of a value. */
+const queryOf = (hash: string) => new URLSearchParams(hash.includes("?") ? hash.slice(hash.indexOf("?")) : "");
 
 /** What comes after the `?` in the address. */
 export const useQuery = () => queryOf(useSyncExternalStore(subscribe, () => window.location.hash));
@@ -70,6 +71,24 @@ export function setQuery(values: Readonly<Record<string, string>>): void {
   window.history.replaceState(window.history.state, "", query.size > 0 ? `${path}?${query}` : path);
   // The browser says nothing of a replaced address.
   window.dispatchEvent(new Event("hashchange"));
+}
+
+/**
+ * A number that changes when he goes to the page he is already on: the same link again, or one that differs only in the
+ * query. The route is the same, so nothing else tells the page. The browser fires `popstate` for that, even when the
+ * address does not change at all, and does not for what `setQuery` writes.
+ */
+export function useSamePageVisits(): number {
+  const [visits, setVisits] = useState(0);
+  const at = JSON.stringify(useRoute());
+  useEffect(() => {
+    const visit = () => {
+      if (JSON.stringify(parseRoute(window.location.hash)) === at) setVisits((n) => n + 1);
+    };
+    window.addEventListener("popstate", visit);
+    return () => window.removeEventListener("popstate", visit);
+  }, [at]);
+  return visits;
 }
 
 export function useRoute(): Route {

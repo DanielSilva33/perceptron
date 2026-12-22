@@ -3,7 +3,7 @@ import { Page } from "@/components/Page";
 import { plain, Prose } from "@/components/Prose";
 import type { Id, Term } from "@/content";
 import { findTerms } from "@/lib/glossary";
-import { setQuery, useQuery } from "@/lib/router";
+import { setQuery, useQuery, useSamePageVisits } from "@/lib/router";
 import { text } from "@/text";
 import { Button, Card, EmptyState, TextField } from "@/ui";
 import "./Glossary.css";
@@ -15,12 +15,14 @@ const termId = (id: Id) => `term-${id}`;
 export function Glossary({ terms, term }: { terms: readonly Term[]; term?: Id }) {
   const search = useQuery().get("q") ?? "";
   const field = useRef<HTMLInputElement>(null);
+  // A term's link in the list may be to the term already in the address, after a search or a scroll away from it.
+  const visits = useSamePageVisits();
   useEffect(() => {
     const at = term && document.getElementById(termId(term));
     if (!at) return;
     at.scrollIntoView();
     at.focus({ preventScroll: true });
-  }, [term]);
+  }, [term, visits]);
 
   if (terms.length === 0) {
     return (

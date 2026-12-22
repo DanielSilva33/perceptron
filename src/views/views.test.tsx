@@ -319,6 +319,33 @@ describe("Glossary", () => {
     expect(names(el)).toHaveLength(3);
   });
 
+  it("goes to the term again from a link to the one already in the address, and not while he types", async () => {
+    const el = render(<App stages={STAGES} terms={TERMS} />);
+    // The browser fires popstate for a link on the same page; happy-dom does not. The smoke clicks a real one.
+    const follow = (hash: string) => act(async () => {
+      window.location.hash = hash;
+      window.dispatchEvent(new PopStateEvent("popstate"));
+      window.dispatchEvent(new Event("hashchange"));
+    });
+    await follow(href.term("token"));
+    const field = el.querySelector<HTMLInputElement>('input[type="search"]');
+    field?.focus();
+    change(field, "llm");
+    expect([window.location.hash, document.activeElement]).toEqual(["#/glossary/token?q=llm", field]);
+    await follow(href.term("token"));
+    expect(names(el)).toHaveLength(3);
+    expect(document.activeElement).toBe(el.querySelector("#term-token"));
+    field?.focus();
+    await follow(href.term("token"));
+    expect(document.activeElement).toBe(el.querySelector("#term-token"));
+  });
+
+  it("takes all that follows the first question mark as the search", async () => {
+    const el = render(<App stages={STAGES} terms={TERMS} />);
+    await go("#/glossary?q=a?b");
+    expect(el.querySelector<HTMLInputElement>('input[type="search"]')?.value).toBe("a?b");
+  });
+
   it("searches as he types, in the address, and says what to do when nothing is found", async () => {
     const el = render(<App stages={STAGES} terms={TERMS} />);
     await go(href.glossary);
