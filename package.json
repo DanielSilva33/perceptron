@@ -9,7 +9,7 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint . --max-warnings 0",
-    "test": "vitest run",
+    "test": "vitest run --reporter=default --reporter=./scripts/every-test-ran.mjs",
     "smoke": "node scripts/smoke.mjs",
     "check": "scripts/check.sh"
   },

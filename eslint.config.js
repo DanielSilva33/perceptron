@@ -4,7 +4,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 
 const NO_INLINE_STYLE = {
   selector: "JSXAttribute[name.name='style'] > JSXExpressionContainer > ObjectExpression",
-  message: "No inline styles: the CSP refuses them. Use design tokens and classes; dynamic geometry goes in SVG attributes.",
+  message: "No inline styles: the look lives in the CSS files. Use design tokens and classes; dynamic geometry goes in SVG attributes.",
 };
 
 // Site text lives in src/text, so a second language is one more file.
@@ -19,6 +19,12 @@ const NO_TEXT = [
   `JSXAttribute[name.name=/^(aria-label|aria-description|title|alt|placeholder)$/] TemplateElement[value.raw=/[A-Za-zÀ-ÿ]/]`,
 ].map((selector) => ({ selector, message: TEXT }));
 
+// scripts/every-test-ran.mjs is the net under this one: it sees what no rule on the source can.
+const NO_SKIP = {
+  selector: "MemberExpression[property.name=/^(only|skip|skipIf|runIf|todo|fails)$/]:has(Identifier[name=/^(it|test|describe|suite)$/])",
+  message: "Every test runs in the gate: fix it or delete it.",
+};
+
 export default tseslint.config(
   { ignores: ["dist", "node_modules"] },
   {
@@ -32,8 +38,8 @@ export default tseslint.config(
     },
   },
   {
-    files: ["**/*.test.tsx"],
-    rules: { "no-restricted-syntax": ["error", NO_INLINE_STYLE] },
+    files: ["**/*.test.{ts,tsx}"],
+    rules: { "no-restricted-syntax": ["error", NO_INLINE_STYLE, NO_SKIP] },
   },
   {
     files: ["scripts/**/*.mjs"],
