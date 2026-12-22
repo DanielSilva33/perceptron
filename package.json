@@ -2,6 +2,9 @@
   "name": "perceptron",
   "private": true,
   "version": "0.0.0",
+  "description": "A free site, in Brazilian Portuguese, to learn in depth how AI works, as a roadmap of fourteen stages",
+  "author": "Daniel Silva (https://github.com/DanielSilva33)",
+  "homepage": "https://perceptron-teal.vercel.app",
   "type": "module",
   "engines": { "node": "24.x" },
   "scripts": {
