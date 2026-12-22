@@ -23,7 +23,7 @@ What the gate does by itself, so new content does not have to edit it:
 
 - The smoke runs its two screens side by side. It opens every stage in the menu, loads every image (lazy ones too), and expects the roadmap's empty state only while there are no stages. Stage pages that are still empty are counted in its summary, not failed.
 - It builds a second time in a folder with only what the `Dockerfile` copies and `.dockerignore` lets through, and the two sites must be equal. A new folder the build reads goes in both files.
-- It measures the shared parts in the browser (`scripts/parts.mjs`): one height, corner and spacing, and one look for hover, focus and disabled. The smoke measures the size, corner and spacing again on every page. A part or a page that differs fails.
+- It measures the shared parts in the browser (`scripts/parts.mjs`): one height, corner and spacing, and one look for hover, focus and disabled. The smoke measures the size, corner and spacing of controls, cards and pills again on every page. A part or a page that differs fails.
 - A test that did not run (`skip`, `only`, `todo`, no body), a test with no assertion, and a rule switched off by a comment all fail it. Vitest finds every `*.test.*` and `*.spec.*` file, and `vitest` can be imported only in those.
 - Every outside address in `src` must open what its source shows. `src/test/addresses.ts` reads every file but the tests, and what the modules export, and refuses an address that is not whole and unescaped in its file, is not https, holds a user, a port or a character outside plain ASCII, or has a host that looks like another. So write each address as one plain string, never with `+` or `${}`. A new kind of file in `src` fails until the check can read it.
 

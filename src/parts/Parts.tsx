@@ -10,7 +10,8 @@ const w = words.sample;
 const nothing = () => {};
 const ICON = "M3.5 3.5h9v9h-9z";
 
-/** Every shared part in every state it has. Hover and focus are the browser's own: scripts/parts.mjs turns them on. */
+/** Every shared part in every state it has. Hover and focus are the browser's own: scripts/parts.mjs turns them on.
+ * A card that is no link takes the focus when an address opens the page at it. */
 const PARTS: Record<keyof typeof words.parts, { has: readonly State[]; draw: (on: boolean, disabled: boolean) => ReactNode }> = {
   button: { has: ["rest", "hover", "focus", "disabled"], draw: (_, disabled) => <Button disabled={disabled}>{w}</Button> },
   link: { has: ["rest", "hover", "focus"], draw: () => <ButtonLink href="#">{w}</ButtonLink> },
@@ -20,7 +21,7 @@ const PARTS: Record<keyof typeof words.parts, { has: readonly State[]; draw: (on
   area: { has: ["rest", "hover", "focus", "disabled"], draw: (_, disabled) => <TextArea aria-label={w} placeholder={w} disabled={disabled} /> },
   menu: { has: ["rest", "hover", "focus", "on"], draw: (on) => <MenuItem href="#" current={on} icon={ICON}>{w}</MenuItem> },
   cardLink: { has: ["rest", "hover", "focus", "on"], draw: (on) => <CardLink href="#" tone={on ? "accent" : undefined}>{w}</CardLink> },
-  card: { has: ["rest", "on"], draw: (on) => <Card tone={on ? "accent" : undefined}>{w}</Card> },
+  card: { has: ["rest", "focus", "on"], draw: (on) => <Card tabIndex={-1} tone={on ? "accent" : undefined}>{w}</Card> },
   pill: { has: ["rest", "on"], draw: (on) => <Pill tone={on ? "accent" : undefined}>{w}</Pill> },
   pillNew: { has: ["rest"], draw: () => <Pill tone="new">{w}</Pill> },
 };

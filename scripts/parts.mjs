@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { build, preview } from "vite";
 import { launch } from "./chromium.mjs";
-import { CONTROLS, oddOnes } from "./look.mjs";
+import { CARDS, CONTROLS, oddOnes, PILLS } from "./look.mjs";
 
 const SHOTS = process.env.SHOT_DIR;
 let failures = 0;
@@ -34,27 +34,28 @@ async function force(page) {
     for (const nodeId of nodeIds) await cdp.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses });
   };
   await on(`[data-state="hover"] :is(${CONTROLS}, .card-link)`, ["hover"]);
-  await on('[data-state="focus"] :is(button, a, input, select, textarea)', ["focus", "focus-visible"]);
+  await on('[data-state="focus"] :is(button, a, input, select, textarea, .card)', ["focus", "focus-visible"]);
 }
 
 /** What each part looks like in one state, by the part's name. */
-const looks = (page, state, props) => page.evaluate(([s, controls, names]) => Object.fromEntries(
+const looks = (page, state, props) => page.evaluate(([s, parts, names]) => Object.fromEntries(
   [...document.querySelectorAll(`[data-state="${s}"]`)].flatMap((cell) => {
-    const e = cell.querySelector(`${controls}, .card-link`);
+    const e = cell.querySelector(parts);
     const style = e && globalThis.getComputedStyle(e);
     return e ? [[cell.dataset.part, names.map((p) => style.getPropertyValue(p)).join(" ")]] : [];
   }),
-), [state, CONTROLS, props]);
+), [state, `${CONTROLS}, ${CARDS}`, props]);
 
 async function sideBySide(page, base) {
   await page.goto(base);
   await page.locator(".parts").waitFor();
   await force(page);
+  for (const kind of [CONTROLS, CARDS, PILLS]) check((await page.locator(kind).count()) > 1, `nothing to compare at ${kind}`);
   for (const odd of await oddOnes(page)) check(false, odd);
   const rest = await looks(page, "rest", ["background-color", "border-top-color"]);
   for (const [state, least, props] of [
     ["hover", 8, ["background-color", "border-top-color"]],
-    ["focus", 8, ["outline-style", "outline-width", "outline-color", "outline-offset"]],
+    ["focus", 9, ["outline-style", "outline-width", "outline-color", "outline-offset"]],
     ["disabled", 5, ["opacity", "cursor", "background-color", "border-top-color"]],
   ]) {
     const got = await looks(page, state, props);
