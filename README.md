@@ -1,0 +1,52 @@
+# Perceptron
+
+A personal site to learn AI in depth, as a roadmap of thirteen stages. What it is and its limits: [`docs/SPEC.md`](docs/SPEC.md).
+
+This is the skeleton: the look, the addresses and the gate. The pages show empty states until the content arrives.
+
+## Run
+
+| Command | What |
+|---|---|
+| `docker compose up --build` | the site on <http://127.0.0.1:7740>, this machine only |
+| `npm ci && npm run dev` | dev server (Node 24) |
+| `ULTRON_PLAYWRIGHT=<path to playwright> scripts/check.sh` | the gate: clean install, types, lint, unit tests, build, browser smoke. Prints each step's exit code, exits non-zero if any failed. `--skip-npm-ci` reuses `node_modules` |
+| `SMOKE_URL=http://127.0.0.1:7740/ npm run smoke` | the same smoke against the running container |
+
+The smoke test needs a Playwright install and Chrome. Without them the gate fails: a check that did not run is not a pass. `SHOT_DIR=<dir>` saves screenshots.
+
+## Layout
+
+- `src/text/`: every word the site shows. `pt.ts` is the only language; another one is a file of the type `Text`. ESLint refuses text written in a component.
+- `src/content/`: what the site teaches, as data. The menu and the stage pages already read `stages` from here.
+- `src/lib/router.ts`: the addresses. `#/`, `#/library`, `#/glossary`, `#/stages/<id>`, and not found for the rest.
+- `src/views/`: one file per page. `src/components/`: the frame (Shell, Sidebar, Page).
+- `src/ui/`, `src/components/ui/`, `src/index.css`: the design system. Tokens in `ui/tokens.css`. Tailwind makes utilities only from the two `ui` folders; a page uses its own CSS file and the tokens.
+- `docker/`: nginx and the security headers.
+
+## Decisions
+
+- **Hash addresses, no router package.** Any static server works with no rewrite rules, for forty lines of code. The cost: a server log never shows which page was opened.
+- **Addresses are in English.** They will be saved with the progress, so they cannot change with the language of the site.
+- **The CSP allows nothing but the site's own files**: no inline script or style, and no request from a script at all (`connect-src 'none'`). So "no call to an outside service" is enforced by the browser. The cost: no embedded video, and a library that injects styles will not work. nginx and the smoke test read the same file, `docker/security-headers.conf`.
+- **`localhost:7740` redirects to `127.0.0.1:7740`.** Browser storage is per origin, so the two names would each keep their own progress. The dev server has another port, so it never touches the real progress.
+- **Dark only.** The light palette of the original was left out: no part of the site switches to it.
+
+## Dependencies
+
+| Package | Why |
+|---|---|
+| `react`, `react-dom` | UI |
+| `@fontsource/ibm-plex-mono` | the font for code, served by the site: no font CDN (OFL-1.1) |
+| `class-variance-authority`, `clsx`, `tailwind-merge` | variants and class merging in the ported components |
+| dev: `vite`, `@vitejs/plugin-react`, `typescript` | build and types. TypeScript stays on 6.0: typescript-eslint supports nothing newer yet |
+| dev: `tailwindcss`, `@tailwindcss/vite` | utilities for the ported components |
+| dev: `vitest`, `happy-dom` | unit tests, with a DOM for the components |
+| dev: `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks` | lint |
+| dev: `@types/*` | types |
+
+Playwright is not one of them: it is large and only the gate uses it, so the gate takes the path of an existing install.
+
+## Credits
+
+The look (`src/ui/`, `src/components/ui/`, `src/components/Sidebar.*`, `src/index.css`, `src/lib/utils.ts`) is ported from [harnaissance](https://github.com/lucianodiisouza/harnaissance) by its contributors, MIT licence: [`THIRD_PARTY/harnaissance/LICENSE`](THIRD_PARTY/harnaissance/LICENSE). It came by way of Ultron's web UI. Each ported file names its origin and what changed at its top.
