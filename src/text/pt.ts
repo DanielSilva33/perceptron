@@ -16,6 +16,11 @@ export const pt = {
   skipToContent: "Pular para o conteúdo",
   backToRoadmap: "Voltar para a trilha",
   newTab: "(abre em outra aba)",
+  footer: {
+    code: "© 2026 Daniel Silva. Código sob a licença MIT",
+    content: "Textos sob CC BY 4.0",
+    repository: "Repositório no GitHub",
+  },
   menu: { open: "Menu", close: "Fechar" },
   nav: {
     primary: "Principal",

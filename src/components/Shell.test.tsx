@@ -24,6 +24,19 @@ afterEach(() => {
 });
 
 describe("Shell", () => {
+  it("ends every page with the licence and the repository, and no link to the licence texts", async () => {
+    const el = render(<Site />);
+    for (const hash of ["#/", "#/library"]) {
+      await go(hash);
+      const foot = el.querySelector("footer");
+      expect(foot?.textContent).toContain(text.footer.code);
+      expect([...(foot?.querySelectorAll("a") ?? [])].map((a) => a.href)).toEqual([
+        "https://creativecommons.org/licenses/by/4.0/deed.pt-br",
+        "https://github.com/DanielSilva33/perceptron",
+      ]);
+    }
+  });
+
   it("keeps the menu when a page breaks, says what broke, and shows the next page", async () => {
     const el = render(<Site />);
     await go("#/library");

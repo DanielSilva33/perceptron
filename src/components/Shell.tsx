@@ -7,6 +7,7 @@ import { useProgress } from "@/lib/progress";
 import { text } from "@/text";
 import { Notice } from "@/ui";
 import { ErrorBoundary } from "./ErrorBoundary";
+import { Footer } from "./Footer";
 import { Sidebar } from "./Sidebar";
 
 export function Shell({ route, page, stages, children }: { route: Route; page: string; stages: readonly Stage[]; children: ReactNode }) {
@@ -39,6 +40,7 @@ export function Shell({ route, page, stages, children }: { route: Route; page: s
         {/* Keyed: a new address gets a new page, even after one that broke. */}
         <ErrorBoundary key={at}>{children}</ErrorBoundary>
       </main>
+      <Footer />
     </div>
   );
 }

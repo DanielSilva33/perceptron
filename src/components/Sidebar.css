@@ -1,7 +1,5 @@
-/* Ported from harnaissance (MIT), web/src/Sidebar.css and styles.css (the app frame); changed: the page scrolls and the
-   sidebar sticks, the phone gets a bar and a menu. Licence: THIRD_PARTY/harnaissance/LICENSE. */
-.app { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100dvh; }
-.ds.side { position: sticky; top: 0; display: flex; flex-direction: column; height: 100dvh; padding: var(--sp-18) var(--sp-12); border-right: 1px solid var(--divider); background: var(--side); overflow-y: auto; }
+.app { display: grid; grid-template-columns: 232px minmax(0, 1fr); grid-template-rows: 1fr auto; min-height: 100dvh; }
+.ds.side { grid-row: 1 / span 2; position: sticky; top: 0; display: flex; flex-direction: column; height: 100dvh; padding: var(--sp-18) var(--sp-12); border-right: 1px solid var(--divider); background: var(--side); overflow-y: auto; }
 .side-bar { display: flex; align-items: center; gap: var(--sp-8); padding: var(--sp-2) var(--control-x) var(--sp-18); }
 .brand { flex: 1; font-weight: var(--weight-bold); letter-spacing: -0.04em; font-size: var(--text-2xl); }
 .side-page, .side-bar > .side-toggle { display: none; }
@@ -12,8 +10,8 @@
 .side-empty { margin: 0; padding: var(--sp-4) var(--control-x); color: var(--muted); font-size: var(--text-xs); }
 
 @media (max-width: 760px) {
-  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
-  .ds.side { z-index: var(--z-overlay); display: block; height: auto; padding: 0; border-right: 0; border-bottom: 1px solid var(--divider); overflow: visible; }
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
+  .ds.side { grid-row: auto; z-index: var(--z-overlay); display: block; height: auto; padding: 0; border-right: 0; border-bottom: 1px solid var(--divider); overflow: visible; }
   .side-bar { min-height: 52px; padding: var(--sp-4) var(--sp-16); }
   .brand { flex: none; }
   .side-page { display: block; flex: 1; min-width: 0; line-height: 1.35; overflow-wrap: break-word; color: var(--muted); font-size: var(--text-base); }
