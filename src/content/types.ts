@@ -35,7 +35,23 @@ export type Block =
   | { kind: "list"; items: readonly Prose[] }
   | { kind: "table"; head: readonly string[]; rows: readonly (readonly Prose[])[] }
   /** Steps drawn in a line, each leading to the next. */
-  | { kind: "diagram"; caption: string; steps: readonly { title: string; text: Prose }[] };
+  | { kind: "diagram"; caption: string; steps: readonly { title: string; text: Prose }[] }
+  /** Arrows and lines on two axes, for an idea that is a shape. */
+  | {
+    kind: "plot";
+    caption: string;
+    /** What the drawing shows, for who cannot see it. */
+    description: string;
+    /** The names of the axes. */
+    x: string;
+    y: string;
+    /** One unit is as long on both axes, so an angle is drawn as it is. */
+    sameScale: boolean;
+    lines: readonly { label: string; points: readonly Point[] }[];
+    arrows: readonly { label: string; from: Point; to: Point }[];
+  };
+
+export type Point = readonly [x: number, y: number];
 
 /** One idea, in plain words. */
 export interface Lesson {

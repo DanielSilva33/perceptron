@@ -33,6 +33,7 @@ const prose = words(true);
 const id = rule((v) => typeof v === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v), "not an id (lower case, digits and hyphens)");
 const minutes = rule((v) => Number.isInteger(v) && Number(v) > 0, "not a whole number of minutes");
 const flag = rule((v) => typeof v === "boolean", "not true or false");
+const point = rule((v) => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite), "not a point (two numbers)");
 const oneOf = (values: readonly string[]) => rule((v) => values.includes(v as string), `not one of ${values.join(", ")}`);
 const url = rule((v) => typeof v === "string" && /^https?:\/\/[^\s/]\S*$/.test(v) && URL.canParse(v), "not a web address");
 
@@ -69,6 +70,16 @@ const blocks: { [K in Block["kind"]]: Check } = {
     return rows.flatMap((r, i) => (r.length === head.length ? [] : [`${path}.rows[${i}]: ${r.length} cells under ${head.length} headings`]));
   },
   diagram: shape<BlockOf<"diagram">>({ caption: line, steps: list(shape<BlockOf<"diagram">["steps"][number]>({ title: line, text: prose }), 2) }),
+  plot: (v, path) => {
+    const found = shape<BlockOf<"plot">>({
+      caption: line, description: line, x: line, y: line, sameScale: flag,
+      lines: list(shape<BlockOf<"plot">["lines"][number]>({ label: line, points: list(point, 2) })),
+      arrows: list(shape<BlockOf<"plot">["arrows"][number]>({ label: line, from: point, to: point })),
+    })(v, path);
+    if (found.length > 0) return found;
+    const { lines, arrows } = v as BlockOf<"plot">;
+    return lines.length + arrows.length > 0 ? [] : [`${path}: a plot with nothing drawn`];
+  },
 };
 const block: Check = (v, path) => {
   const kind = (v as { kind?: unknown } | null | undefined)?.kind;

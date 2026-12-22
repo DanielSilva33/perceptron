@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { glossary, stages, type Block, type Prose as ProseText } from "@/content";
 import { href } from "@/lib/router";
 import { Card, cx } from "@/ui";
+import { Plot } from "./Plot";
 import "./Prose.css";
 
 const LINK = /\[([^[\]]*)\]\((glossary|stage|lesson):([^()]*)\)/g;
@@ -72,5 +73,7 @@ function BlockView({ block: b }: { block: Block }) {
           </ol>
         </figure>
       );
+    case "plot":
+      return <Plot plot={b} />;
   }
 }

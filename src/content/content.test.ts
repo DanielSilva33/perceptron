@@ -21,6 +21,7 @@ const good = (): Content => ({
           { kind: "list", items: ["Um [token](glossary:token)."] },
           { kind: "table", head: ["A", "B"], rows: [["1", "2"]] },
           { kind: "diagram", caption: "Fluxo", steps: [{ title: "A", text: "a" }, { title: "B", text: "b" }] },
+          { kind: "plot", caption: "Desenho", description: "Uma reta e uma seta.", x: "x", y: "y", sameScale: true, lines: [{ label: "reta", points: [[0, 0], [1, 2]] }], arrows: [{ label: "a", from: [0, 0], to: [2, 1] }] },
         ],
         standing: { known: "Isto.", simplified: "Aquilo.", debated: "Nada." },
         sources: [{ title: "Paper", author: "Autora", url: "https://example.org/p", checkedOn: "2026-12-22" }],
@@ -95,7 +96,10 @@ describe("the content check", () => {
     expect(having({ "stages[0].title": " " })).toEqual(["stages[0].title: empty, or not text"]);
     expect(having({ "stages[0].id": "O Mapa" })).toEqual(["stages[0].id: not an id (lower case, digits and hyphens)"]);
     expect(having({ [body]: [] })).toEqual([`${body}: 0 in the list, at least 1`]);
-    expect(having({ [`${body}[0]`]: { kind: "film" } })).toEqual([`${body}[0].kind: not one of text, list, table, diagram`]);
+    expect(having({ [`${body}[0]`]: { kind: "film" } })).toEqual([`${body}[0].kind: not one of text, list, table, diagram, plot`]);
+    for (const bad of [[1], [1, "2"], [1, Number.NaN], "1,2"]) expect(having({ [`${body}[4].arrows[0].to`]: bad })).toEqual([`${body}[4].arrows[0].to: not a point (two numbers)`]);
+    expect(having({ [`${body}[4].lines[0].points`]: [[0, 0]] })).toEqual([`${body}[4].lines[0].points: 1 in the list, at least 2`]);
+    expect(having({ [`${body}[4].lines`]: [], [`${body}[4].arrows`]: [] })).toEqual([`${body}[4]: a plot with nothing drawn`]);
     expect(having({ [`${body}[2].rows`]: [["1"]] })).toEqual([`${body}[2].rows[0]: 1 cells under 2 headings`]);
     expect(having({ [`${one}.level`]: "easy" })).toEqual([`${one}.level: not one of beginner, intermediate, advanced`]);
     expect(having({ [`${one}.minutes`]: 0 })).toEqual([`${one}.minutes: not a whole number of minutes`]);
