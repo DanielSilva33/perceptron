@@ -1,6 +1,21 @@
 # Perceptron
 
-A personal site to learn AI in depth, as a roadmap of fourteen stages. What it is and its limits: [`docs/SPEC.md`](docs/SPEC.md).
+A free site to learn in depth how artificial intelligence works: how a model is built, how it learns, how it answers and writes code, and how to use one well. It is a roadmap of fourteen stages, from "what is an LLM" to a small GPT built from scratch, written for a backend engineer who is new to the theory. The site is in Brazilian Portuguese.
+
+**Open it: <https://perceptron-teal.vercel.app>.** There is no account and no analytics. What you mark as done and the notes you write stay in your browser. The site is still being written: most stages are in preparation.
+
+Made by [Daniel Silva](https://github.com/DanielSilva33).
+
+## What you may reuse
+
+- **The site**: read it, use it and link to it freely.
+- **The code and the texts**: © Daniel Silva. The repository is public to be read, but it has no open source licence, so ask the author before you reuse them.
+- **The look** is ported from [harnaissance](https://github.com/lucianodiisouza/harnaissance), under the MIT licence: the original is free to reuse on those terms. See [Credits](#credits).
+- **The classes, videos, articles and papers** it links to belong to their authors, each on its own terms.
+
+## State
+
+What the site is and its limits: [`docs/SPEC.md`](docs/SPEC.md).
 
 So far: the look, the addresses, the gate, the content model, the roadmap, the stage pages and the module that saves the progress. On a stage page he marks what is done and writes a note; there is no control yet to export or import. The library lists every curated item with five filters, and shows its empty state while no stage has an item. The glossary lists the terms with a search, and a term in a lesson opens it at that term.
 
