@@ -46,18 +46,21 @@ tree() {
 	fi
 }
 
-# From nothing, so that a failed build leaves no old site for the smoke test to pass on. In a folder with only what the
-# Dockerfile copies, so the site tested is the one `docker compose up --build` serves.
-build() {
-	rm -rf dist
+# From nothing, so that a failed build leaves no old site for the smoke test to pass on.
+build() { rm -rf dist && npm run --silent build; }
+
+# The same build in a folder with only what the Dockerfile copies must give the same site, byte for byte. If not, the
+# build reads a file that `docker compose up --build` would not have. Needs no Docker.
+docker_context() {
 	local box rc
 	box=$(mktemp -d) && box=$(cd "$box" && pwd -P) || return 1
 	node scripts/docker-context.mjs "$box" &&
 		mkdir "$box/node_modules" && ln -s "$PWD"/node_modules/* "$PWD/node_modules/.bin" "$box/node_modules/" &&
-		(cd "$box" && npm run --silent build) &&
-		mv "$box/dist" dist
+		(cd "$box" && npm run --silent build -- --logLevel warn) &&
+		diff -rq "$box/dist" dist
 	rc=$?
 	rm -rf "$box"
+	((rc == 0)) || echo "docker-context: the build needs a file that the Dockerfile does not copy or .dockerignore keeps out" >&2
 	return $rc
 }
 
@@ -72,6 +75,7 @@ step typecheck npm run --silent typecheck
 step lint npm run --silent lint
 step test npm run --silent test
 step build build
+step docker-context docker_context
 # This site, not one that a SMOKE_URL left in the environment points at.
 step smoke env -u SMOKE_URL npm run --silent smoke
 

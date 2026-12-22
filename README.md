@@ -10,7 +10,7 @@ This is the skeleton: the look, the addresses and the gate. The pages show empty
 |---|---|
 | `docker compose up --build` | the site on <http://127.0.0.1:7740>, this machine only |
 | `npm ci && npm run dev` | dev server (Node 24) |
-| `ULTRON_PLAYWRIGHT=<path to playwright> scripts/check.sh` | the gate: clean install, types, lint, unit tests, build, browser smoke. Prints each step's exit code, exits non-zero if any failed, and says which commit it checked. `--skip-npm-ci` reuses `node_modules` |
+| `ULTRON_PLAYWRIGHT=<path to playwright> scripts/check.sh` | the gate: clean install, types, lint, unit tests, build, the same build from only what Docker copies, browser smoke. Prints each step's exit code, exits non-zero if any failed, and says which commit it checked. `--skip-npm-ci` reuses `node_modules` |
 | `SMOKE_URL=http://127.0.0.1:7740/ npm run smoke` | the same smoke against the running container |
 
 The smoke test needs a Playwright install and Chrome. Without them the gate fails: a check that did not run is not a pass. `PERCEPTRON_CHROME=<path>` runs another Chrome, `PORT=<port>` serves the site under test there instead of on a free port, `SHOT_DIR=<dir>` saves screenshots.
@@ -18,7 +18,7 @@ The smoke test needs a Playwright install and Chrome. Without them the gate fail
 What the gate does by itself, so new content does not have to edit it:
 
 - The smoke opens every stage in the menu, and expects the empty states only while there are none.
-- The build runs in a folder with only what the `Dockerfile` copies and `.dockerignore` lets through. A new folder the build reads goes in both files, or the gate fails as `docker compose up` would.
+- It builds a second time in a folder with only what the `Dockerfile` copies and `.dockerignore` lets through, and the two sites must be equal. A new folder the build reads goes in both files.
 - A test that did not run (`skip`, `only`, `todo`, no body) fails it.
 
 ## Layout

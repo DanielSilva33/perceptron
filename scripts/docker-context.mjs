@@ -1,5 +1,5 @@
 // Lays out in <dir> what the build stage of the Dockerfile gets: the paths it copies, minus what .dockerignore keeps
-// out. The gate builds there, so a build input the Dockerfile forgets fails the gate too, with no Docker.
+// out. scripts/check.sh builds there and compares, so a build input the Dockerfile forgets fails the gate.
 //
 //   node scripts/docker-context.mjs <dir>
 //
