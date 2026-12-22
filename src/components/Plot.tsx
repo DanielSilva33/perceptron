@@ -44,7 +44,7 @@ export function Plot({ plot: { caption, description, x, y, sameScale, lines, arr
           return (
             <g key={i} className={cx("plot-line", i > 0 && "plot-second")}>
               <polyline points={points.map(at).map((p) => `${p.x},${p.y}`).join(" ")} />
-              <text x={end.x - 10} y={end.y + 4} textAnchor="end">{label}</text>
+              <text x={end.x + (end.x > WIDE / 2 ? -10 : 10)} y={end.y + 4} textAnchor={end.x > WIDE / 2 ? "end" : "start"}>{label}</text>
             </g>
           );
         })}
@@ -54,7 +54,7 @@ export function Plot({ plot: { caption, description, x, y, sameScale, lines, arr
           return (
             <g key={i} className="plot-arrow">
               <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} markerEnd={tip} />
-              <text x={b.x + (back ? -6 : 6)} y={b.y + (b.y > a.y ? 12 : -4)} textAnchor={back ? "end" : "start"}>{label}</text>
+              <text x={b.x + (back ? -6 : 6)} y={b.y + (back && b.y > a.y ? 12 : -5)} textAnchor={back ? "end" : "start"}>{label}</text>
             </g>
           );
         })}
