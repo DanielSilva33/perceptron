@@ -17,7 +17,7 @@ Made by [Daniel Silva](https://github.com/DanielSilva33).
 
 What the site is and its limits: [`docs/SPEC.md`](docs/SPEC.md).
 
-So far: the look, the addresses, the gate, the content model, the roadmap, the stage pages and the module that saves the progress. On a stage page he marks what is done and writes a note; there is no control yet to export or import. The library lists every curated item with five filters, and shows its empty state while no stage has an item. The glossary lists the terms with a search, and a term in a lesson opens it at that term.
+So far: stages 0 and 1 whole, the look, the addresses, the gate, the content model, the roadmap, the stage pages and the module that saves the progress. On a stage page he marks what is done and writes a note; there is no control yet to export or import. The library lists every curated item with five filters. The glossary lists the terms with a search, and a term in a lesson opens it at that term.
 
 ## Run
 
@@ -51,7 +51,7 @@ After a push, `/version.json` gives the commit that is live, and `SMOKE_URL=http
 ## Layout
 
 - `src/text/`: every word the site shows. `pt.ts` is the only language; another one is a file of the type `Text`. ESLint refuses text written in a component.
-- `src/content/`: what the site teaches, as data. `types.ts` is the model, `stages/` has one file per stage, `glossary.ts` has the terms. `check.ts` finds the mistakes (a missing or empty field, a repeated id, a broken internal link, an outside link without the date it was checked, more than four essential items, a stage marked `complete` that lacks a part) and `content.test.ts` runs it in the gate. A link inside the site is written `[words](glossary:<id>)`, `[words](stage:<id>)` or `[words](lesson:<id>)`.
+- `src/content/`: what the site teaches, as data. `types.ts` is the model, `stages/` has one file per stage, `glossary.ts` has the terms. `check.ts` finds the mistakes (a missing or empty field, a repeated id, a broken internal link, an outside link without the date it was checked, more than four essential items, a stage marked `complete` that lacks a part) and `content.test.ts` runs it in the gate. A lesson is made of text, lists, tables, steps in a line (`diagram`) and arrows and lines on two axes (`plot`, drawn by `src/components/Plot.tsx`). A link inside the site is written `[words](glossary:<id>)`, `[words](stage:<id>)` or `[words](lesson:<id>)`.
 - `src/lib/router.ts`: the addresses. `#/`, `#/library`, `#/glossary`, `#/glossary/<term>`, `#/stages/<id>`, `#/stages/<id>/<lesson>`, `#/stages/<id>/<item, exercise or question>:<its id>`, and not found for the rest. The filters of the library (`?stage=&type=&language=&level=&done=`) and the search of the glossary (`?q=`) come after them.
 - `src/lib/progress.ts`: the saved progress, and the only file that touches the browser's storage. Marks, what each stage had when he finished it, last place, notes, export, import, and the rules for when a stage is done and what in it is new.
 - `src/lib/path.ts`: what the roadmap says of the whole path: the size of a stage, and where he goes on.
