@@ -41,7 +41,7 @@ describe("App", () => {
     const el = render(<App stages={STAGES} />);
     await go("#/stages/maths");
     expect(words(el.querySelector("h1"))).toBe("A matemática");
-    expect(words(el.querySelector(".empty-state h2"))).toBe(text.stage.empty.title);
+    expect(words(el.querySelector(".empty-state h2"))).toBe(text.stage.preparing);
   });
 
   it("lists every stage of the site in the menu, each linking to its page", () => {

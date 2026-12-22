@@ -26,23 +26,37 @@ export const pt = {
     total: "Seu progresso",
     /** After the number of stages done. */
     stagesDone: (total: number) => `de ${total} etapas concluídas`,
-    track: (done: number, total: number, steps: string) => `${done} de ${total} etapas concluídas, ${steps}`,
-    resume: { start: "Comece por aqui", resume: "Continue de onde parou", next: "Próxima etapa" },
+    track: (done: number, total: number, steps: string | null) => `${done} de ${total} etapas concluídas${steps === null ? "" : `, ${steps}`}`,
+    resume: { start: "Comece por aqui", resume: "Continue de onde parou", next: "Próximo passo" },
+    /** In place of where he goes on, when nothing is left to do. */
+    rest: {
+      done: { title: "Trilha concluída", body: "Você terminou todas as etapas." },
+      preparing: { title: "Nada para fazer por enquanto", body: "O resto da trilha está em preparação." },
+    },
     empty: {
       title: "A trilha ainda está vazia",
       body: "As etapas entram aqui em ordem, do mapa geral até construir um GPT pequeno. Cada uma mostra o objetivo, o tamanho e o seu progresso.",
     },
   },
   stage: {
+    preparing: "Em preparação",
     states: { not_started: "Não iniciada", in_progress: "Em andamento", done: "Concluída" },
     progress: "Progresso da etapa",
-    count: (done: number, total: number) => `${done} de ${plural(total, "passo concluído", "passos concluídos")}`,
+    /** Of what is written; `complete` says if that is all there will be. */
+    count: (done: number, total: number, complete: boolean) =>
+      `${done} de ${plural(total, "passo concluído", "passos concluídos")}${complete ? "" : ", o resto está em preparação"}`,
     size: ({ lessons, minutes: m }: { lessons: number; minutes: number }) =>
-      m === 0 ? "Em preparação" : lessons === 0 ? minutes(m) : `${plural(lessons, "lição", "lições")} · ${minutes(m)}`,
+      lessons === 0 ? minutes(m) : `${plural(lessons, "lição", "lições")} · ${minutes(m)}`,
     minutes,
     numbered: (n: number, title: string) => `${n}. ${title}`,
     lessonNumber: (n: number) => `Lição ${n}`,
-    lesson: (n: number, title: string) => `Lição ${n}: ${title}`,
+    /** A thing to do, named out of its page. */
+    step: {
+      lesson: (title: string, n: number) => `Lição ${n}: ${title}`,
+      item: (title: string) => `Conteúdo: ${title}`,
+      exercise: (title: string) => `Exercício: ${title}`,
+      question: (title: string) => `Pergunta: ${title}`,
+    },
     why: "Por que importa",
     lessons: "Lições",
     items: "Conteúdo selecionado",
@@ -55,12 +69,12 @@ export const pt = {
     hideAnswer: "Esconder a resposta",
     standing: { known: "O que se sabe", simplified: "O que está simplificado", debated: "O que ainda se discute" },
     sources: "Fontes",
+    noSources: "Esta lição ainda não tem fontes.",
     note: { title: "Suas notas", placeholder: "O que você quer lembrar desta etapa. Fica salvo neste navegador." },
     marks: { lesson: "Lição concluída", item: "Concluído", exercise: "Exercício concluído", question: "Pergunta concluída" },
     markOf: (mark: string, name: string) => `${mark}: ${name}`,
     next: (title: string) => `Próxima etapa: ${title}`,
     empty: {
-      title: "Esta página ainda está em construção",
       body: "As lições, o material selecionado, o exercício e as perguntas entram aqui.",
     },
     missing: {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FULL, lesson } from "@/test/content";
 import { stage } from "@/test/stage";
-import { resume, stageSize } from "./path";
+import { resume, stageSize, stepId } from "./path";
 import type { State } from "./progress";
 import { href } from "./router";
 
@@ -13,7 +13,7 @@ const state = (last: string | null, done: Partial<State["done"]> = {}): State =>
   ({ version: 1, last, notes: {}, done: { lesson: [], item: [], exercise: [], question: [], ...done } });
 const seen = (s: State, stages = STAGES) => {
   const r = resume(stages, s);
-  return r && [r.kind, r.stage.id, r.lesson?.id ?? null];
+  return r && [r.kind, r.stage.id, stepId(r.step)];
 };
 
 describe("stageSize", () => {
@@ -24,29 +24,42 @@ describe("stageSize", () => {
 });
 
 describe("resume", () => {
-  it("starts at the first stage that is not done", () => {
-    expect(seen(state(null))).toEqual(["start", "full", "one"]);
-    expect(seen(state(null, ALL_FULL))).toEqual(["start", "after", "three"]);
-    expect(seen(state(null), [empty])).toEqual(["start", "empty", null]);
-    expect(seen(state(null), [])).toBeNull();
+  it("starts at the first thing to do", () => {
+    expect(seen(state(null))).toEqual(["start", "full", "lesson-one"]);
+    expect(seen(state(null, ALL_FULL))).toEqual(["start", "after", "lesson-three"]);
+    expect(seen(state(null), [empty, after])).toEqual(["start", "after", "lesson-three"]);
   });
 
   it("goes back to the lesson where he stopped, or to the first one not done", () => {
-    expect(seen(state(href.lesson("full", "two")))).toEqual(["resume", "full", "two"]);
-    expect(seen(state(href.stage("full")))).toEqual(["resume", "full", "one"]);
-    expect(seen(state(href.stage("full"), { lesson: ["one"] }))).toEqual(["resume", "full", "two"]);
-    expect(seen(state(href.stage("empty")))).toEqual(["resume", "empty", null]);
+    expect(seen(state(href.lesson("full", "two")))).toEqual(["resume", "full", "lesson-two"]);
+    expect(seen(state(href.stage("full")))).toEqual(["resume", "full", "lesson-one"]);
+    expect(seen(state(href.stage("full"), { lesson: ["one"] }))).toEqual(["resume", "full", "lesson-two"]);
+  });
+
+  it("goes on from a lesson that is done, through every step, and then to what he left behind", () => {
+    const at = (done: Partial<State["done"]>) => seen(state(href.lesson("full", "two"), done));
+    expect(seen(state(href.lesson("full", "one"), { lesson: ["one"] }))).toEqual(["resume", "full", "lesson-two"]);
+    expect(at({ lesson: ["two"] })).toEqual(["resume", "full", "item-must"]);
+    expect(at({ lesson: ["two"], item: ["must"] })).toEqual(["resume", "full", "exercise-ex"]);
+    expect(at({ lesson: ["two"], item: ["must"], exercise: ["ex"] })).toEqual(["resume", "full", "question-q"]);
+    expect(at({ ...ALL_FULL, lesson: ["two"] })).toEqual(["resume", "full", "lesson-one"]);
   });
 
   it("survives a stage or a lesson that is gone", () => {
-    expect(seen(state(href.stage("gone")))).toEqual(["start", "full", "one"]);
-    expect(seen(state(href.lesson("full", "gone")))).toEqual(["resume", "full", "one"]);
-    expect(seen(state("#/what"))).toEqual(["start", "full", "one"]);
+    expect(seen(state(href.stage("gone")))).toEqual(["start", "full", "lesson-one"]);
+    expect(seen(state(href.lesson("full", "gone")))).toEqual(["resume", "full", "lesson-one"]);
+    expect(seen(state("#/what"))).toEqual(["start", "full", "lesson-one"]);
   });
 
-  it("goes to the next stage with something to do when the last one is done, and stays when none has", () => {
-    expect(seen(state(href.lesson("full", "two"), ALL_FULL))).toEqual(["next", "after", "three"]);
-    expect(seen(state(href.stage("after"), { lesson: ["three"] }))).toEqual(["next", "full", "one"]);
-    expect(seen(state(href.lesson("full", "two"), { ...ALL_FULL, lesson: ["one", "two", "three"] }))).toEqual(["resume", "full", "two"]);
+  it("leaves a stage with nothing left to do, complete or not, or with nothing written", () => {
+    expect(seen(state(href.lesson("full", "two"), ALL_FULL))).toEqual(["next", "after", "lesson-three"]);
+    expect(seen(state(href.stage("after"), { lesson: ["three"] }))).toEqual(["next", "full", "lesson-one"]);
+    expect(seen(state(href.stage("empty")))).toEqual(["next", "full", "lesson-one"]);
+  });
+
+  it("goes nowhere when all that is written is done", () => {
+    expect(seen(state(href.lesson("full", "two"), { ...ALL_FULL, lesson: ["one", "two", "three"] }))).toBeNull();
+    expect(seen(state(null), [empty])).toBeNull();
+    expect(seen(state(null), [])).toBeNull();
   });
 });

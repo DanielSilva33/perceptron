@@ -6,5 +6,5 @@ export { Card, CardLink } from "./Card";
 export { EmptyState } from "./Empty";
 export { Check, TextArea } from "./Field";
 export { Notice } from "./Notice";
-export { Pill } from "./Pill";
+export { Pill, StateIcon } from "./Pill";
 export { ProgressBar, ProgressMark, ProgressTrack } from "./Progress";

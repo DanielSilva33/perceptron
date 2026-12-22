@@ -1,10 +1,12 @@
 // Ported from harnaissance (MIT), web/src/Sidebar.tsx, by way of ultron/web; changed: this site's pages, stages in place of
-// projects, no footer, a menu on a phone. Licence: THIRD_PARTY/harnaissance/LICENSE.
+// projects, with their state, no footer, a menu on a phone. Licence: THIRD_PARTY/harnaissance/LICENSE.
 import { useRef, useState, type MouseEvent } from "react";
 import type { Stage } from "@/content";
+import { stageProgress, useProgress } from "@/lib/progress";
 import { href, type Route } from "@/lib/router";
 import { text } from "@/text";
 import { cx } from "@/ui";
+import { StageStatusIcon } from "./StageStatus";
 import "./Sidebar.css";
 
 const NAV = [
@@ -13,8 +15,9 @@ const NAV = [
   { key: "glossary", icon: "M8 4C6.5 3 4.7 2.7 2.5 2.7v9.6c2.2 0 4 .3 5.5 1.3 1.5-1 3.3-1.3 5.5-1.3V2.7C11.3 2.7 9.5 3 8 4zM8 4v9.6" },
 ] as const;
 
-/** The pages, then the stages. On a phone, a bar with the page's name and a menu. */
+/** The pages, then the stages with the state of each. On a phone, a bar with the page's name and a menu. */
 export function Sidebar({ route, page, stages }: { route: Route; page: string; stages: readonly Stage[] }) {
+  const { state } = useProgress();
   const at = JSON.stringify(route);
   // Open for one page only, so any navigation closes it.
   const [openAt, setOpenAt] = useState<string | null>(null);
@@ -67,7 +70,8 @@ export function Sidebar({ route, page, stages }: { route: Route; page: string; s
             return (
               <a key={s.id} href={href.stage(s.id)} className={cx("side-item", on && "on")} aria-current={on ? "page" : undefined}>
                 <i className="side-avatar">{s.number}</i>
-                <span>{s.title}</span>
+                <span>{s.title}</span>{" "}
+                <StageStatusIcon state={stageProgress(s, state).state} />
               </a>
             );
           })}

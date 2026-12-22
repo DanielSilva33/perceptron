@@ -3,17 +3,18 @@ import { Page } from "@/components/Page";
 import { Blocks, plain, Prose } from "@/components/Prose";
 import { StageStatus } from "@/components/StageStatus";
 import type { ContentItem, Exercise, Id, Lesson, OutsideLink, Question, Stage } from "@/content";
-import { stageSize } from "@/lib/path";
+import { stageSize, stepId } from "@/lib/path";
 import { progress, stageProgress, useProgress, type Kind } from "@/lib/progress";
 import { href } from "@/lib/router";
 import { text } from "@/text";
 import { Button, ButtonLink, Card, Check, EmptyState, Pill, ProgressBar, TextArea } from "@/ui";
 import "./StagePage.css";
 
-/** One stage from top to bottom, or the way back when the address names none. A part with no content is left out. */
-export function StagePage({ stage, lesson, next }: { stage: Stage | undefined; lesson?: Id; next?: Stage }) {
+/** One stage from top to bottom, or the way back when the address names none. A part with no content is left out.
+ * `at` is the id of the step it opens at. */
+export function StagePage({ stage, at, next }: { stage: Stage | undefined; at?: string; next?: Stage }) {
   const { state } = useProgress();
-  const body = useLessonInView(stage, lesson);
+  const body = usePlace(stage, at);
   const back = <ButtonLink href={href.roadmap}>{text.backToRoadmap}</ButtonLink>;
   if (!stage) {
     return (
@@ -26,21 +27,25 @@ export function StagePage({ stage, lesson, next }: { stage: Stage | undefined; l
   if (why === null && lessons.length + items.length + questions.length === 0 && !exercise) {
     return (
       <Page title={stage.title} lead={stage.question}>
-        <EmptyState title={text.stage.empty.title} action={back}><p>{text.stage.empty.body}</p></EmptyState>
+        <EmptyState title={text.stage.preparing} action={back}><p>{text.stage.empty.body}</p></EmptyState>
       </Page>
     );
   }
-  const done = stageProgress(stage, state);
+  const { done, total, full, state: status } = stageProgress(stage, state);
   const essential = items.filter((i) => i.essential);
   const extra = items.filter((i) => !i.essential);
   return (
     <Page title={stage.title} lead={stage.question}>
       <div className="stage" ref={body}>
         <div className="stage-head">
-          <StageStatus state={done.state} />
-          <span>{text.stage.size(stageSize(stage))}</span>
-          <ProgressBar {...done} label={text.stage.progress} />
-          <span>{text.stage.count(done.done, done.total)}</span>
+          <StageStatus state={status} />
+          {status !== "preparing" && (
+            <>
+              <span>{text.stage.size(stageSize(stage))}</span>
+              <ProgressBar done={done} total={full} label={text.stage.progress} />
+              <span>{text.stage.count(done, total, stage.complete)}</span>
+            </>
+          )}
         </div>
 
         {why !== null && <Section id="why" title={text.stage.why}><p className="stage-why"><Prose>{why}</Prose></p></Section>}
@@ -79,21 +84,21 @@ export function StagePage({ stage, lesson, next }: { stage: Stage | undefined; l
   );
 }
 
-const lessonId = (id: Id) => `lesson-${id}`;
+const lessonId = (id: Id) => stepId({ kind: "lesson", id });
 
 /**
- * Opens the page at the lesson in the address, and keeps the lesson he is reading as the last place. The page as it
+ * Opens the page at the step in the address, and keeps the lesson he is reading as the last place. The page as it
  * opens says nothing about where he reads, so only what he scrolls to after that counts.
  */
-function useLessonInView(stage: Stage | undefined, lesson: Id | undefined) {
+function usePlace(stage: Stage | undefined, at: string | undefined) {
   const body = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const at = lesson && document.getElementById(lessonId(lesson));
-    if (at) {
-      at.scrollIntoView();
-      at.focus({ preventScroll: true });
+    const step = at && document.getElementById(at);
+    if (step) {
+      step.scrollIntoView();
+      step.focus({ preventScroll: true });
     }
-  }, [lesson]);
+  }, [at]);
 
   const stageId = stage?.id;
   useEffect(() => {
@@ -145,12 +150,12 @@ function LessonCard({ lesson: l, number }: { lesson: Lesson; number: number }) {
           </div>
         ))}
       </dl>
-      {l.sources.length > 0 && (
-        <div className="sources">
-          <h4>{text.stage.sources}</h4>
-          <ul>{l.sources.map((s) => <li key={s.url}><Outside link={s} /> · {s.author}</li>)}</ul>
-        </div>
-      )}
+      <div className="sources">
+        <h4>{text.stage.sources}</h4>
+        {l.sources.length > 0
+          ? <ul>{l.sources.map((s) => <li key={s.url}><Outside link={s} /> · {s.author}</li>)}</ul>
+          : <p>{text.stage.noSources}</p>}
+      </div>
       <Done kind="lesson" id={l.id} name={l.title}>{text.stage.marks.lesson}</Done>
     </Card>
   );
@@ -162,7 +167,7 @@ function Items({ title, items }: { title: string; items: readonly ContentItem[] 
       <h3>{title}</h3>
       <ul className="stage-list">
         {items.map((i) => (
-          <Card as="li" key={i.id} className="item">
+          <Card as="li" key={i.id} className="item" id={stepId({ kind: "item", id: i.id })} tabIndex={-1}>
             <div>
               <h4><Outside link={i} /></h4>
               <p className="muted">{i.author}</p>
@@ -185,7 +190,7 @@ function Items({ title, items }: { title: string; items: readonly ContentItem[] 
 
 function ExerciseCard({ exercise: e }: { exercise: Exercise }) {
   return (
-    <Card as="article">
+    <Card as="article" id={stepId({ kind: "exercise", id: e.id })} tabIndex={-1}>
       <header>
         <span>{text.stage.minutes(e.minutes)}</span>
         <h3>{e.title}</h3>
@@ -201,7 +206,7 @@ function QuestionCard({ question: q }: { question: Question }) {
   const [shown, setShown] = useState(false);
   const answer = `answer-${q.id}`;
   return (
-    <Card as="li">
+    <Card as="li" id={stepId({ kind: "question", id: q.id })} tabIndex={-1}>
       <p className="question"><Prose>{q.question}</Prose></p>
       <div id={answer} hidden={!shown}><p className="block"><Prose>{q.answer}</Prose></p></div>
       <div className="question-actions">

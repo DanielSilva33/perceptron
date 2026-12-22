@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import type { Stage } from "./content";
 import { Shell } from "./components/Shell";
 import { pageName } from "./lib/pageName";
+import { stepId } from "./lib/path";
 import { progress } from "./lib/progress";
 import { href, useRoute } from "./lib/router";
 import { Glossary } from "./views/Glossary";
@@ -15,6 +16,7 @@ export function App({ stages }: { stages: readonly Stage[] }) {
   const stage = route.name === "stage" ? stages.find((s) => s.id === route.id) : undefined;
   const studying = stage?.id;
   const lesson = route.name === "stage" ? stage?.lessons.find((l) => l.id === route.lesson)?.id : undefined;
+  const part = route.name === "stage" ? route.part : undefined;
 
   // The last place is where he studies. A look at the glossary, the library or the roadmap does not lose it, and opening
   // the same stage again does not lose the lesson. The stage page moves it from there, as he reads.
@@ -27,7 +29,7 @@ export function App({ stages }: { stages: readonly Stage[] }) {
   return (
     <Shell route={route} page={pageName(route, stage)} stages={stages}>
       {route.name === "roadmap" && <Roadmap stages={stages} />}
-      {route.name === "stage" && <StagePage stage={stage} lesson={lesson} next={stage && stages[stages.indexOf(stage) + 1]} />}
+      {route.name === "stage" && <StagePage stage={stage} at={lesson ? stepId({ kind: "lesson", id: lesson }) : part && stepId(part)} next={stage && stages[stages.indexOf(stage) + 1]} />}
       {route.name === "library" && <Library />}
       {route.name === "glossary" && <Glossary />}
       {route.name === "not_found" && <NotFound path={route.path} />}

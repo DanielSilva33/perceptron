@@ -1,11 +1,17 @@
 // @vitest-environment happy-dom
 import { act } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { progress } from "@/lib/progress";
+import { lesson } from "@/test/content";
 import { render, unmount } from "@/test/render";
 import { stage } from "@/test/stage";
 import { text } from "@/text";
 import { Sidebar } from "./Sidebar";
 
+beforeEach(() => {
+  window.localStorage.clear();
+  progress.refresh();
+});
 afterEach(unmount);
 
 const STAGES = [stage({ id: "map", number: 0, title: "O mapa" }), stage({ id: "maths", number: 1, title: "A matemática" })];
@@ -21,10 +27,34 @@ describe("Sidebar", () => {
 
   it("lists the stages in order and marks the open one", () => {
     const el = render(<Sidebar route={{ name: "stage", id: "maths" }} page="A matemática" stages={STAGES} />);
-    expect([...el.querySelectorAll(".side-stages a")].map((a) => a.textContent)).toEqual(["0O mapa", "1A matemática"]);
+    expect([...el.querySelectorAll(".side-stages a")].map((a) => [a.querySelector("i")?.textContent, a.querySelector("span")?.textContent])).toEqual([["0", "O mapa"], ["1", "A matemática"]]);
     expect(el.querySelector(".side-empty")).toBeNull();
     expect(current(el)).toEqual(["#/stages/maths"]);
     expect(el.querySelector(".side-page")?.textContent).toBe("A matemática");
+  });
+
+  it("shows the state of each stage by a word and a shape, and changes with a mark", () => {
+    const two = { lessons: [lesson("one"), lesson("two")] };
+    const el = render(<Sidebar route={{ name: "roadmap" }} page="Trilha" stages={[
+      stage({ id: "whole", number: 0, title: "Inteira", ...two, complete: true }),
+      stage({ id: "part", number: 1, title: "Em parte", ...two }),
+      stage({ id: "empty", number: 2, title: "Vazia" }),
+    ]} />);
+    const seen = () => [...el.querySelectorAll(".stage-status-icon")].map((s) => s.textContent);
+    const shapes = () => [...el.querySelectorAll(".stage-status-icon")].map((s) => s.querySelector("svg")?.innerHTML);
+    const { not_started, in_progress, done } = text.stage.states;
+    expect(seen()).toEqual([not_started, not_started, text.stage.preparing]);
+    const before = shapes();
+    act(() => progress.setDone("lesson", "one", true));
+    expect(seen()).toEqual([in_progress, in_progress, text.stage.preparing]);
+    const half = shapes();
+    act(() => progress.setDone("lesson", "two", true));
+    expect(seen()).toEqual([done, in_progress, text.stage.preparing]);
+    expect(new Set([before[0], half[0], shapes()[0]]).size).toBe(3);
+    // Nothing to mark, so no state: no icon either.
+    expect(shapes()[2]).toBeUndefined();
+    act(() => progress.setDone("lesson", "two", false));
+    expect(seen()).toEqual([in_progress, in_progress, text.stage.preparing]);
   });
 
   it("opens the phone menu, and closes it on Escape with the focus back on its button", () => {

@@ -79,33 +79,44 @@ describe("stageProgress", () => {
     items: [id<ContentItem>("x", { essential: true }), id<ContentItem>("extra", { essential: false })],
     exercise: id<Exercise>("x"),
     questions: [id<Question>("x"), id<Question>("y")],
+    complete: true,
   });
 
   it("is done only when every lesson, essential item, exercise and question is", () => {
     const p = createProgress(fakeStorage().open);
     const now = () => stageProgress(full, p.get().state);
-    expect(now()).toEqual({ done: 0, total: 5, state: "not_started" });
+    expect(now()).toEqual({ done: 0, total: 5, full: 5, state: "not_started" });
     // The same id in two kinds is two things.
     const steps: [Kind, string][] = [["lesson", "x"], ["item", "x"], ["exercise", "x"], ["question", "x"]];
     steps.forEach(([kind, one], i) => {
       p.setDone(kind, one, true);
-      expect(now()).toEqual({ done: i + 1, total: 5, state: "in_progress" });
+      expect(now()).toEqual({ done: i + 1, total: 5, full: 5, state: "in_progress" });
     });
     p.setDone("question", "y", true);
-    expect(now()).toEqual({ done: 5, total: 5, state: "done" });
+    expect(now()).toEqual({ done: 5, total: 5, full: 5, state: "done" });
     p.setDone("item", "x", false);
-    expect(now()).toEqual({ done: 4, total: 5, state: "in_progress" });
+    expect(now()).toEqual({ done: 4, total: 5, full: 5, state: "in_progress" });
   });
 
   it("does not count extra content or marks of another stage", () => {
     const p = createProgress(fakeStorage().open);
     p.setDone("item", "extra", true);
     p.setDone("lesson", "elsewhere", true);
-    expect(stageProgress(full, p.get().state)).toEqual({ done: 0, total: 5, state: "not_started" });
+    expect(stageProgress(full, p.get().state)).toEqual({ done: 0, total: 5, full: 5, state: "not_started" });
   });
 
   it("never calls a stage with no content done", () => {
-    expect(stageProgress(stage({ id: "trust", number: 11, title: "Confiança" }), NOTHING as never)).toEqual({ done: 0, total: 0, state: "not_started" });
+    expect(stageProgress(stage({ id: "trust", number: 11, title: "Confiança" }), NOTHING as never)).toEqual({ done: 0, total: 0, full: 1, state: "preparing" });
+    expect(stageProgress(stage({ id: "trust", number: 11, title: "Confiança", complete: true }), NOTHING as never).state).toBe("preparing");
+  });
+
+  it("never calls a stage done while its content is not complete, however much is marked", () => {
+    const p = createProgress(fakeStorage().open);
+    const part = { ...full, complete: false };
+    expect(stageProgress(part, p.get().state)).toEqual({ done: 0, total: 5, full: 6, state: "not_started" });
+    for (const [kind, one] of [["lesson", "x"], ["item", "x"], ["item", "extra"], ["exercise", "x"], ["question", "x"], ["question", "y"]] as const) p.setDone(kind, one, true);
+    expect(stageProgress(part, p.get().state)).toEqual({ done: 5, total: 5, full: 6, state: "in_progress" });
+    expect(stageProgress(full, p.get().state).state).toBe("done");
   });
 });
 

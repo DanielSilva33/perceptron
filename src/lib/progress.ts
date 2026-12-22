@@ -1,7 +1,7 @@
 // The saved progress: what is done, the last place and the notes. Only this file knows where and how it is saved, so a
 // backend can replace the browser's storage later.
 import { useSyncExternalStore } from "react";
-import type { Id, Stage } from "@/content";
+import type { Id, Prose, Stage } from "@/content";
 
 /** Goes up when the shape of State changes; `parse` then turns the older shape into the new one. */
 const VERSION = 1;
@@ -177,22 +177,40 @@ if (typeof window !== "undefined") {
 
 export const useProgress = () => useSyncExternalStore(progress.subscribe, progress.get);
 
-export interface StageProgress {
-  done: number;
-  total: number;
-  state: "not_started" | "in_progress" | "done";
+/** One thing he marks on the way to finish a stage. */
+export interface Step {
+  kind: Kind;
+  id: Id;
+  title: Prose;
 }
 
-/** A stage is done when its lessons, essential content, exercise and questions are. Extra content does not count. */
-export function stageProgress(stage: Stage, { done }: State): StageProgress {
-  const parts: [Kind, readonly { id: Id }[]][] = [
-    ["lesson", stage.lessons],
-    ["item", stage.items.filter((i) => i.essential)],
-    ["exercise", stage.exercise ? [stage.exercise] : []],
-    ["question", stage.questions],
+/** What it takes to finish a stage, in the order of its page. Extra content is not in it. */
+export function stageSteps(stage: Stage): Step[] {
+  return [
+    ...stage.lessons.map(({ id, title }): Step => ({ kind: "lesson", id, title })),
+    ...stage.items.filter((i) => i.essential).map(({ id, title }): Step => ({ kind: "item", id, title })),
+    ...(stage.exercise ? [stage.exercise] : []).map(({ id, title }): Step => ({ kind: "exercise", id, title })),
+    ...stage.questions.map(({ id, question }): Step => ({ kind: "question", id, title: question })),
   ];
-  const marks = parts.flatMap(([kind, all]) => all.map(({ id }) => done[kind].includes(id)));
-  const count = marks.filter(Boolean).length;
-  // Nothing done comes first: a stage with no content yet is not a finished one.
-  return { done: count, total: marks.length, state: count === 0 ? "not_started" : count < marks.length ? "in_progress" : "done" };
+}
+
+export const isDone = ({ kind, id }: Step, { done }: State) => done[kind].includes(id);
+
+export interface StageProgress {
+  done: number;
+  /** The steps written so far. */
+  total: number;
+  /** What a full bar stands for: more than `total` while the stage is not complete, so its bar is never full. */
+  full: number;
+  /** `preparing`: there is nothing to mark yet, so there is no progress to show. */
+  state: "preparing" | "not_started" | "in_progress" | "done";
+}
+
+/** A stage is done when its content is complete and every step of it is marked. */
+export function stageProgress(stage: Stage, state: State): StageProgress {
+  const steps = stageSteps(stage);
+  const total = steps.length;
+  const done = steps.filter((s) => isDone(s, state)).length;
+  const full = stage.complete ? total : total + 1;
+  return { done, total, full, state: total === 0 ? "preparing" : done === 0 ? "not_started" : done < full ? "in_progress" : "done" };
 }
