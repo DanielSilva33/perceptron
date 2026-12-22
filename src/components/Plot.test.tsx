@@ -19,9 +19,15 @@ it("draws a right angle as a right angle, with y upwards", () => {
   expect(el.querySelector("svg")?.getAttribute("aria-label")).toBe("Duas setas em ângulo reto.");
 });
 
-it("keeps all it draws inside, also when every point is on one axis", () => {
-  const el = render(<Plot plot={{ ...base, sameScale: false, arrows: [{ label: "a", from: [500, 0], to: [-3, 0] }], lines: [{ label: "l", points: [[0, 0], [9, 0]] }] }} />);
+it.each([
+  ["on the x axis", [500, 0], [-3, 0], [9, 0]],
+  ["on the y axis", [0, 500], [0, -3], [0, 9]],
+  ["off both axes", [500, -40], [-3, 700], [9, 9]],
+] as const)("keeps all it draws inside, with the points %s", (_, from, to, end) => {
+  const el = render(<Plot plot={{ ...base, sameScale: false, arrows: [{ label: "a", from, to }], lines: [{ label: "l", points: [[0, 0], end] }] }} />);
   const drawn = [...ends(el).flat(), ...(el.querySelector("polyline")?.getAttribute("points") ?? "").split(/[ ,]/).map(Number)];
   expect(drawn).toHaveLength(8);
-  expect(drawn.every((n) => n >= 0 && n <= 420)).toBe(true);
+  expect(el.querySelector("svg")?.getAttribute("viewBox")).toBe("0 0 420 260");
+  // x and y take turns, and each has its own limit.
+  expect(drawn.filter((n, i) => !(n >= 0 && n <= (i % 2 === 0 ? 420 : 260)))).toEqual([]);
 });
