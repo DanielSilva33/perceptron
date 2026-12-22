@@ -94,10 +94,26 @@ async function menuStages(page, base) {
   });
 }
 
+/** Every image is fetched now, not when it scrolls into view: a missing one far down the page must fail the run too. */
+async function fetchEveryImage(page) {
+  const broken = await page.evaluate(() => Promise.all([...document.images].map((i) => {
+    i.loading = "eager";
+    return i.decode().then(() => null, () => i.src);
+  })));
+  for (const src of broken.filter(Boolean)) fail(`${page.url()}: the image ${src} does not load`);
+}
+
+/** Returns how many stage pages still show their empty state: content lands in parts, so that is a count, not a failure. */
 async function everyPage(page, base, screen, stages) {
+  let emptyStages = 0;
   for (const p of [...PAGES, ...stages]) {
     await load(page, base + p.hash);
     await h1(page, p.h1);
+    await fetchEveryImage(page);
+    const empties = await page.locator("main .empty-state").count();
+    // The roadmap says it is empty only while there are no stages.
+    if (p.name === "roadmap" && stages.length > 0) check(empties === 0, `${screen} ${p.hash}: the roadmap lists ${stages.length} stages and still shows its empty state`);
+    if (p.name.startsWith("stage-") && empties > 0) emptyStages++;
     if (p.h2) await heading(page, 2, p.h2);
     if (p.empty && stages.length === 0) await heading(page, 2, p.empty);
     check((await page.title()) === `${p.h1} · Perceptron`, `${screen} ${p.hash}: the tab says "${await page.title()}"`);
@@ -105,6 +121,7 @@ async function everyPage(page, base, screen, stages) {
     check(over <= 0, `${screen} ${p.hash}: ${over} px wider than the screen`);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/${screen}-${p.name}.png` });
   }
+  return emptyStages;
 }
 
 const focusIsOn = (page, selector) => page.evaluate((s) => document.activeElement?.matches(s) ?? false, selector);
@@ -170,10 +187,10 @@ try {
   for (const [screen, walk] of Object.entries({ desktop, phone })) {
     const page = await open(browser, base, screen);
     const stages = await menuStages(page, base);
-    await everyPage(page, base, screen, stages);
+    const emptyStages = await everyPage(page, base, screen, stages);
     await walk(page, base, stages);
     await page.context().close();
-    summary = `${PAGES.length} pages and ${stages.length} stages at ${Object.keys(SCREENS).length} widths, ${base}`;
+    summary = `${PAGES.length} pages and ${stages.length} stages (${emptyStages} still empty) at ${Object.keys(SCREENS).length} widths, ${base}`;
   }
 } catch (e) {
   fail(e instanceof Error ? e.message : String(e));

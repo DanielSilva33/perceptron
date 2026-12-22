@@ -13,7 +13,7 @@ export function App({ stages }: { stages: readonly Stage[] }) {
   const stage = route.name === "stage" ? stages.find((s) => s.id === route.id) : undefined;
   return (
     <Shell route={route} page={pageName(route, stage)} stages={stages}>
-      {route.name === "roadmap" && <Roadmap />}
+      {route.name === "roadmap" && <Roadmap stages={stages} />}
       {route.name === "stage" && <StagePage stage={stage} />}
       {route.name === "library" && <Library />}
       {route.name === "glossary" && <Glossary />}

@@ -45,6 +45,12 @@ describe("App", () => {
     expect(links.map((a) => words(a.querySelector("span")))).toEqual(stages.map((s) => s.title));
   });
 
+  it("shows the stages on the roadmap in place of its empty state", () => {
+    const el = render(<App stages={STAGES} />);
+    expect(el.querySelector("main .empty-state")).toBeNull();
+    expect([...el.querySelectorAll(".roadmap-list a")].map((a) => a.getAttribute("href"))).toEqual(["#/stages/map", "#/stages/maths"]);
+  });
+
   it("moves the focus to a new page, and leaves it alone on the first one", async () => {
     const el = render(<App stages={[]} />);
     expect(document.activeElement).toBe(document.body);

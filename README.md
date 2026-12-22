@@ -17,9 +17,9 @@ The smoke test needs a Playwright install and Chrome. Without them the gate fail
 
 What the gate does by itself, so new content does not have to edit it:
 
-- The smoke opens every stage in the menu, and expects the empty states only while there are none.
+- The smoke opens every stage in the menu, loads every image (lazy ones too), and expects the roadmap's empty state only while there are no stages. Stage pages that are still empty are counted in its summary, not failed.
 - It builds a second time in a folder with only what the `Dockerfile` copies and `.dockerignore` lets through, and the two sites must be equal. A new folder the build reads goes in both files.
-- A test that did not run (`skip`, `only`, `todo`, no body) fails it.
+- A test that did not run (`skip`, `only`, `todo`, no body), a test with no assertion, and a rule switched off by a comment all fail it. Vitest finds every `*.test.*` and `*.spec.*` file, and `vitest` can be imported only in those.
 
 ## Layout
 
