@@ -48,6 +48,6 @@ export default tseslint.config(
   {
     files: ["scripts/**/*.mjs"],
     extends: [js.configs.recommended],
-    languageOptions: { globals: { process: "readonly", console: "readonly", URL: "readonly", document: "readonly" } },
+    languageOptions: { globals: { process: "readonly", console: "readonly", URL: "readonly", fetch: "readonly", AbortSignal: "readonly", document: "readonly" } },
   },
 );

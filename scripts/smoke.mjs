@@ -9,18 +9,17 @@
 //   ULTRON_PLAYWRIGHT=<path to playwright> node scripts/smoke.mjs     serves dist/
 //   PORT=<port>                                                       serves it there; default: a free port
 //   PERCEPTRON_CHROME=<path to a Chrome or Chromium>                  drives that one; default: the Chrome installed
-//   SMOKE_URL=http://127.0.0.1:7740/ ...                              checks a running container instead
+//   SMOKE_URL=http://127.0.0.1:7740/ ...                              checks a running site instead, at any http or https address
 //   SHOT_DIR=<dir>                                                    also saves screenshots
 //
 // Playwright is not a dependency: ULTRON_PLAYWRIGHT points at an install.
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { preview } from "vite";
+import { securityHeaders } from "./security-headers.ts";
 
 const SHOTS = process.env.SHOT_DIR;
-const HEADERS = Object.fromEntries(
-  [...readFileSync(new URL("../docker/security-headers.conf", import.meta.url), "utf8").matchAll(/^add_header (\S+) "(.*)" always;$/gm)].map((m) => [m[1], m[2]]),
-);
+const HEADERS = securityHeaders();
 // The pages that are always there. `h2` always shows; `empty` only until there are stages.
 const PAGES = [
   { hash: "#/", name: "roadmap", h1: "Trilha", empty: "A trilha ainda está vazia" },
@@ -45,6 +44,25 @@ function port() {
   const p = Number(process.env.PORT || 0);
   if (!Number.isInteger(p) || p < 0 || p > 65535) throw new Error(`PORT is "${process.env.PORT}", not a port`);
   return p;
+}
+
+/** The site under test, from SMOKE_URL: null without one. The pages are hashes on it, so it cannot bring its own. */
+function given() {
+  const said = process.env.SMOKE_URL;
+  if (!said) return null;
+  const url = URL.canParse(said) ? new URL(said) : null;
+  if (!url || !/^https?:$/.test(url.protocol)) throw new Error(`SMOKE_URL is "${said}", not an http or https address`);
+  url.hash = "";
+  return url.href;
+}
+
+/** The commit the site says it was built from. Asked from here: the CSP lets no page ask. */
+async function version(base) {
+  const url = new URL("version.json", base);
+  const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+  const commit = res.ok ? (await res.json().catch(() => null))?.commit : null;
+  check(typeof commit === "string" && /^([0-9a-f]{7,64}|unknown)$/.test(commit), `${url} answers ${res.status} and names no commit`);
+  return commit;
 }
 
 function loadChromium() {
@@ -133,7 +151,7 @@ const focusIsOn = (page, selector) => page.evaluate((s) => document.activeElemen
 async function desktop(page, base, stages) {
   const res = await page.goto(base);
   const got = await res.allHeaders();
-  check(Object.keys(HEADERS).length >= 6, "docker/security-headers.conf lost a header, or this test cannot read it");
+  check(Object.keys(HEADERS).length >= 6, "docker/security-headers.conf lost a header");
   for (const [name, value] of Object.entries(HEADERS)) check(got[name.toLowerCase()] === value, `header ${name} is ${got[name.toLowerCase()]}`);
 
   await page.keyboard.press("Tab");
@@ -326,13 +344,14 @@ let server, browser, summary;
 try {
   const chromium = loadChromium();
   if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-  let base = process.env.SMOKE_URL;
+  let base = given();
   if (!base) {
     // Port 0: the system picks a free one, so two gates can run at once. mpa: a file that is not there is a 404, as in
     // nginx; the default answers it with the site's own page.
     server = await preview({ appType: "mpa", logLevel: "error", preview: { host: "127.0.0.1", port: port(), strictPort: true, headers: HEADERS } });
     base = `http://127.0.0.1:${server.httpServer.address().port}/`;
   }
+  const commit = await version(base);
   const chrome = process.env.PERCEPTRON_CHROME;
   browser = await chromium.launch(chrome ? { executablePath: chrome } : { channel: "chrome" });
   // Each screen has its own storage, so they run side by side; both run to their end, whatever happens to the other.
@@ -348,7 +367,7 @@ try {
     await saves(page, base, stages);
     await blockedStorage(page, base, stages);
     await page.context().close();
-    summary = `${PAGES.length} pages and ${stages.length} stages (${emptyStages} still empty) at ${Object.keys(SCREENS).length} widths, ${base}`;
+    summary = `${PAGES.length} pages and ${stages.length} stages (${emptyStages} still empty) at ${Object.keys(SCREENS).length} widths, ${base} built from ${commit}`;
   }));
   for (const r of runs) if (r.status === "rejected") fail(r.reason instanceof Error ? r.reason.message : String(r.reason));
 } catch (e) {
