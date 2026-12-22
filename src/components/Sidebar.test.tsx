@@ -37,4 +37,14 @@ describe("Sidebar", () => {
     expect(button?.getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(button);
   });
+
+  it("gives the focus to the menu button when the page tapped is the one already open", () => {
+    const el = render(<Sidebar route={{ name: "roadmap" }} page="Trilha" stages={[]} />);
+    const button = el.querySelector<HTMLButtonElement>(".side-toggle");
+    const open = el.querySelector<HTMLAnchorElement>('[aria-current="page"]');
+    act(() => button?.click());
+    act(() => { open?.focus(); open?.click(); });
+    expect(button?.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(button);
+  });
 });

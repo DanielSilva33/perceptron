@@ -14,7 +14,7 @@ export function App({ stages }: { stages: readonly Stage[] }) {
   return (
     <Shell route={route} page={pageName(route, stage)} stages={stages}>
       {route.name === "roadmap" && <Roadmap />}
-      {route.name === "stage" && <StagePage key={route.id} stage={stage} />}
+      {route.name === "stage" && <StagePage stage={stage} />}
       {route.name === "library" && <Library />}
       {route.name === "glossary" && <Glossary />}
       {route.name === "not_found" && <NotFound path={route.path} />}

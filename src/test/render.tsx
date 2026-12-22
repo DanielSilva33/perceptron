@@ -1,4 +1,4 @@
-// From ultron/web, src/test/render.tsx; changed: no adapter.
+// From ultron/web, src/test/render.tsx; changed: no adapter; goes to an address.
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
@@ -15,6 +15,11 @@ export function render(node: ReactNode): HTMLElement {
   root = r;
   return el;
 }
+
+export const go = (hash: string) => act(async () => {
+  window.location.hash = hash;
+  window.dispatchEvent(new Event("hashchange"));
+});
 
 export function unmount(): void {
   act(() => root?.unmount());

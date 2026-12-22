@@ -1,6 +1,6 @@
 // Ported from harnaissance (MIT), web/src/Sidebar.tsx, by way of ultron/web; changed: this site's pages, stages in place of
 // projects, no footer, a menu on a phone. Licence: THIRD_PARTY/harnaissance/LICENSE.
-import { useRef, useState } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import type { Stage } from "@/content";
 import { href, type Route } from "@/lib/router";
 import { text } from "@/text";
@@ -21,6 +21,13 @@ export function Sidebar({ route, page, stages }: { route: Route; page: string; s
   const open = openAt === at;
   const toggle = useRef<HTMLButtonElement>(null);
   const close = () => setOpenAt(null);
+  // Closing hides the link tapped. A new page takes the focus (Shell); on the page already open, the button does.
+  const onLink = (e: MouseEvent) => {
+    const link = (e.target as Element).closest("a");
+    if (!link) return;
+    close();
+    if (open && link.getAttribute("aria-current") === "page") toggle.current?.focus();
+  };
 
   return (
     <aside
@@ -40,7 +47,7 @@ export function Sidebar({ route, page, stages }: { route: Route; page: string; s
           {open ? text.menu.close : text.menu.open}
         </button>
       </div>
-      <div id="side-body" className="side-body" onClick={(e) => (e.target as Element).closest("a") && close()}>
+      <div id="side-body" className="side-body" onClick={onLink}>
         <nav className="side-band" aria-label={text.nav.primary}>
           {NAV.map((n) => {
             const on = route.name === n.key;

@@ -1,8 +1,10 @@
-// From ultron/web, src/components/Shell.tsx; changed: names the tab, and a new page starts at its top with the focus on it.
+// From ultron/web, src/components/Shell.tsx; changed: names the tab, a new page starts at its top with the focus on it,
+// and a page that breaks leaves the menu up.
 import { useEffect, useRef, type ReactNode } from "react";
 import type { Stage } from "@/content";
 import type { Route } from "@/lib/router";
 import { text } from "@/text";
+import { ErrorBoundary } from "./ErrorBoundary";
 import { Sidebar } from "./Sidebar";
 
 export function Shell({ route, page, stages, children }: { route: Route; page: string; stages: readonly Stage[]; children: ReactNode }) {
@@ -26,7 +28,10 @@ export function Shell({ route, page, stages, children }: { route: Route; page: s
     <div className="app">
       <a className="skip-link" href="#main-content" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>{text.skipToContent}</a>
       <Sidebar route={route} page={page} stages={stages} />
-      <main ref={main} id="main-content" tabIndex={-1} className="main">{children}</main>
+      <main ref={main} id="main-content" tabIndex={-1} className="main">
+        {/* Keyed: a new address gets a new page, even after one that broke. */}
+        <ErrorBoundary key={at}>{children}</ErrorBoundary>
+      </main>
     </div>
   );
 }

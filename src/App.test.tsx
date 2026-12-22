@@ -1,17 +1,12 @@
 // @vitest-environment happy-dom
-import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { App } from "./App";
 import type { Stage } from "./content";
-import { render, unmount } from "./test/render";
+import { go, render, unmount } from "./test/render";
 import { text } from "./text";
 
 const STAGES: Stage[] = [{ id: "map", number: 0, title: "O mapa" }, { id: "maths", number: 1, title: "A matemática" }];
 
-const go = (hash: string) => act(async () => {
-  window.location.hash = hash;
-  window.dispatchEvent(new Event("hashchange"));
-});
 const words = (el: Element | null | undefined) => el?.textContent ?? "";
 
 beforeEach(() => { window.location.hash = ""; });
