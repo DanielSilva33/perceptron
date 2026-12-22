@@ -140,6 +140,11 @@ async function everyPage(page, base, screen, stages) {
   return emptyStages;
 }
 
+/** What is on the thing with the focus. After a key, every page must show the same ring. */
+const ring = (page) => page.evaluate(() => {
+  const { outlineStyle, outlineWidth, outlineColor, outlineOffset } = globalThis.getComputedStyle(document.activeElement);
+  return [outlineStyle, outlineWidth, outlineColor, outlineOffset].join(" ");
+});
 const focusIsOn = (page, selector) => page.evaluate((s) => document.activeElement?.matches(s) ?? false, selector);
 
 async function desktop(page, base, stages) {
@@ -261,9 +266,11 @@ async function study(page, base, stages) {
     const go = page.locator(".roadmap-continue");
     const said = await go.textContent();
     check(said.includes(s.h1) && said.includes(title), `the continue card says "${said}", not ${s.h1} and ${title}`);
-    await go.click();
+    await go.focus();
+    await page.keyboard.press("Enter");
     await h1(page, s.h1);
     check(await focusIsOn(page, ".lesson"), "the continue card does not open the page at the lesson");
+    check((await ring(page)).startsWith("solid 2px"), `the lesson he opens with the keyboard has the ring ${await ring(page)}`);
     const top = await lesson.evaluate((e) => e.getBoundingClientRect().top - (globalThis.innerWidth <= 760 ? document.querySelector(".side").getBoundingClientRect().bottom : 0));
     check(top >= 0 && top < 100, `the lesson opens ${top} px from the top of the page`);
 
@@ -299,6 +306,7 @@ async function news(page, base, stages) {
     await load(page, base + s.hash);
     const card = page.locator(".stage .card:has(.pill-new)");
     check((await card.count()) > 0 && await page.locator(".stage-head .pill-new").isVisible(), `${s.hash}: the page does not tag what is new`);
+    for (const odd of await oddOnes(page)) fail(`${s.hash}, with what is new: ${odd}`);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/${page.viewportSize().width}-new-${s.name}.png` });
     for (let left = await card.count(); left > 0; left--) await card.first().getByRole("checkbox").check();
     check((await page.locator(".pill-new").count()) === (await page.locator(".menu-item .pill-new").count()), `${s.hash}: all is marked and the page still has a tag`);
@@ -317,8 +325,10 @@ async function terms(page, base, stages) {
     const link = page.locator('.lesson a[href^="#/glossary/"]').first();
     if ((await link.count()) === 0) continue;
     const id = (await link.getAttribute("href")).replace("#/glossary/", "");
-    await link.click();
+    await link.focus();
+    await page.keyboard.press("Enter");
     await h1(page, "Glossário");
+    check((await ring(page)).startsWith("solid 2px"), `the term he opens with the keyboard has the ring ${await ring(page)}`);
     check(await focusIsOn(page, `#term-${id}`), `the link to the term ${id} does not open the glossary at it`);
     const term = page.locator(`#term-${id}`);
     check(await term.evaluate((e) => e.getBoundingClientRect().top >= 0 && e.getBoundingClientRect().bottom <= globalThis.innerHeight), `the term ${id} is out of the screen`);
@@ -328,12 +338,25 @@ async function terms(page, base, stages) {
     check(await term.isVisible(), `a search for the term ${id} does not find it`);
     await page.reload();
     await term.waitFor();
+    // The same link again, as another term has it: first with a search in the address, then with nothing new in it.
+    for (const why of ["after a search", "with the address the same"]) {
+      await field.focus();
+      await page.evaluate((hash) => {
+        const a = document.body.appendChild(document.createElement("a"));
+        a.href = hash;
+        a.click();
+        a.remove();
+      }, `#/glossary/${id}`);
+      await page.waitForFunction((at) => document.activeElement?.id === at, `term-${id}`, { timeout: 2000 })
+        .catch(() => fail(`a link to the term ${id}, already in the address, does not go to it ${why}`));
+    }
     await field.fill("zzzz");
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/${page.viewportSize().width}-no-term.png` });
     await page.locator(".empty-state button").click();
     check((await field.inputValue()) === "" && await term.isVisible(), "clearing a search does not bring the terms back");
     return;
   }
+  check(stages.length === 0, "no lesson has a link to a term, so nothing tried one");
 }
 
 const NOTICE = "Seu progresso não está sendo salvo";
