@@ -1,6 +1,6 @@
 # Perceptron: product spec
 
-A personal site where its owner learns artificial intelligence in depth: how a model is built, how it learns, how it answers and writes code, how tokens, memory and agents work, and how to use a model well every day. One reader, a senior backend engineer who is new to AI theory.
+A public site where its owner, and anyone who finds it, learns artificial intelligence in depth: how a model is built, how it learns, how it answers and writes code, how tokens, memory and agents work, and how to use a model well every day. It is written for one reader, a senior backend engineer who is new to AI theory: "he" below is that reader, and every visitor gets the same site.
 
 Built end to end by Ultron (board, sessions, gate, review), as its first real project.
 
@@ -20,7 +20,7 @@ Built end to end by Ultron (board, sessions, gate, review), as its first real pr
 
 - He marks a lesson, a content item, the exercise and each question as done, and can undo it. A stage is done when all it has today is marked: its lessons, essential content, exercise and questions. When something is added to a stage he had finished, it is in progress again with the real count, and the tag "Novo" is on the stage and on each new thing until he marks it (decided 2026-12-22). A stage he never finished has no tag. A stage with nothing to mark yet shows only that it is in preparation.
 - The site keeps the last place he was, and one free-text note per stage.
-- Saved in the browser (localStorage) with a version number, behind one module, so a backend can replace it later. Export and import of a JSON file is the backup. A file that is broken or from a newer version changes nothing and says why.
+- Saved in the browser (localStorage) with a version number, behind one module, so a backend can replace it later. It stays in each browser: no server receives it, and each browser and address has its own. Export and import of a JSON file is the backup, and the way to move it to another browser. A file that is broken or from a newer version changes nothing and says why.
 
 ## Stages
 
@@ -61,7 +61,17 @@ Every detail follows one pattern (decided 2026-12-22). Buttons, cards, fields, p
 - Content is typed data in the repository, checked by the build: a missing field, a repeated id or a broken internal link fails it.
 - Few dependencies, each with a reason.
 - `scripts/check.sh` is the gate: types, lint, unit tests, content check, build and a browser smoke test. `docker compose up` serves the site on 127.0.0.1.
-- The repository and the site are public since 2026-12-22. Vercel builds the static site from each push, with the same security headers as nginx. Only the owner pushes. No personal data, machine path or secret in any file.
+- The repository and the site are public since 2026-12-22. Vercel builds the static site from each push, with the same security headers as nginx. Only the owner pushes.
+
+## Never committed
+
+The repository is on the internet with its whole history, so what is pushed is public for good: deleting it later does not take it back. `scripts/public.test.ts` finds home folders, e-mail addresses and common keys; the writer and the reviewer look for the rest.
+
+- A secret: a password, a token, a private key, an `.env` file.
+- Personal data of anyone: an e-mail address, a phone number, a private conversation. The author's name and GitHub address are the exception.
+- A path on someone's machine, or anything private from another project.
+- An exported progress file, or notes from one. Tests use invented data.
+- Text, images or code of others without the right to share them. What is reused comes with its licence and credit.
 
 ## Out of scope for now
 
