@@ -13,6 +13,8 @@ export default defineConfig({
   // The preload polyfill calls fetch(), which `connect-src 'none'` refuses; every ES2023 browser preloads natively.
   // No inlining: a small asset would become a `data:` address, which `img-src 'self'` and `font-src 'self'` refuse.
   build: { outDir: "dist", assetsInlineLimit: 0, sourcemap: false, target: "es2023", modulePreload: { polyfill: false } },
+  // No `include`: the default finds every *.test.* and *.spec.* file, so a test cannot sit where nothing runs it.
   // allowOnly: Vitest accepts `.only` outside a CI, and the gate runs outside one.
-  test: { css: true, environment: "node", include: ["src/**/*.test.{ts,tsx}"], allowOnly: false },
+  // requireAssertions: a test that asserts nothing proves nothing.
+  test: { css: true, environment: "node", allowOnly: false, expect: { requireAssertions: true } },
 });

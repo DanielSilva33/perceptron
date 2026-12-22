@@ -3,7 +3,7 @@ import tseslint from "typescript-eslint";
 import reactHooks from "eslint-plugin-react-hooks";
 
 const NO_INLINE_STYLE = {
-  selector: "JSXAttribute[name.name='style'] > JSXExpressionContainer > ObjectExpression",
+  selector: "JSXAttribute[name.name='style']",
   message: "No inline styles: the look lives in the CSS files. Use design tokens and classes; dynamic geometry goes in SVG attributes.",
 };
 
@@ -27,6 +27,8 @@ const NO_SKIP = {
 
 export default tseslint.config(
   { ignores: ["dist", "node_modules"] },
+  // A comment cannot switch a rule off: it warns, and `--max-warnings 0` makes the warning a failure.
+  { linterOptions: { noInlineConfig: true } },
   {
     files: ["**/*.{ts,tsx}"],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
@@ -35,11 +37,13 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
       "no-restricted-syntax": ["error", NO_INLINE_STYLE, ...NO_TEXT],
+      // A test that lives in a file that is not a test file never runs.
+      "no-restricted-imports": ["error", { paths: [{ name: "vitest", message: "Import vitest only in a *.test.* or *.spec.* file: the gate runs no other." }] }],
     },
   },
   {
-    files: ["**/*.test.{ts,tsx}"],
-    rules: { "no-restricted-syntax": ["error", NO_INLINE_STYLE, NO_SKIP] },
+    files: ["**/*.{test,spec}.{ts,tsx}"],
+    rules: { "no-restricted-syntax": ["error", NO_INLINE_STYLE, NO_SKIP], "no-restricted-imports": "off" },
   },
   {
     files: ["scripts/**/*.mjs"],
