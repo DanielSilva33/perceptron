@@ -16,7 +16,7 @@
 .side-item.on { color: var(--text); background: var(--surface-2); box-shadow: var(--shadow-inset); }
 .side-icon { flex: none; color: var(--subtle); fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
 .side-item:hover .side-icon, .side-item.on .side-icon { color: var(--text); }
-.side-avatar { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-soft); font: var(--weight-semibold) 11px/1 var(--sans); }
+.side-avatar { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: var(--radius-xs); background: var(--surface-2); border: 1px solid var(--border); color: var(--text-soft); font: var(--weight-semibold) 11px/1 var(--sans); }
 .side-item.on .side-avatar { background: var(--text); color: var(--side); border-color: var(--text); }
 
 @media (max-width: 760px) {

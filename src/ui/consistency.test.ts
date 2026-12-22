@@ -1,0 +1,24 @@
+import { expect, it } from "vitest";
+
+const css = import.meta.glob<string>("../**/*.css", { query: "?raw", import: "default", eager: true });
+const tsx = import.meta.glob<string>(["../**/*.tsx", "!../**/*.test.tsx"], { query: "?raw", import: "default", eager: true });
+
+it("takes every corner from the radius tokens", () => {
+  const own = Object.entries(css).flatMap(([file, text]) =>
+    [...text.matchAll(/border(?:-[a-z]+)*-radius:\s*([^;}]+)/g)]
+      .filter((m) => !(m[1] ?? "").trim().split(/\s+/).every((v) => /^(var\(--radius-[a-z]+\)|0|inherit)$/.test(v)))
+      .map((m) => `${file}: ${m[0]}`),
+  );
+  expect(Object.keys(css).length).toBeGreaterThan(3);
+  expect(own).toEqual([]);
+});
+
+it("builds buttons and corners only in the shared parts", () => {
+  // The phone menu's toggle is the one button that is not an action on content.
+  const allowed = ["../components/ui/button.tsx", "../components/Sidebar.tsx"];
+  const own = Object.entries(tsx)
+    .filter(([file, text]) => (!allowed.includes(file) && /<button\b/.test(text)) || /rounded-\[/.test(text))
+    .map(([file]) => file);
+  expect(Object.keys(tsx).length).toBeGreaterThan(5);
+  expect(own).toEqual([]);
+});
