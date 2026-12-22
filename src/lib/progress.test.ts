@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { ContentItem, Exercise, Lesson, Question } from "@/content";
+import { stages, type ContentItem, type Exercise, type Lesson, type Question } from "@/content";
 import { stage } from "@/test/stage";
 import { createProgress, KEY, stageProgress, type Kind } from "./progress";
+import { parseRoute } from "./router";
 
 /** A storage in memory that can be full or blocked. */
 function fakeStorage(saved?: string) {
@@ -106,8 +107,8 @@ describe("stageProgress", () => {
   });
 
   it("never calls a stage with no content done", () => {
-    expect(stageProgress(stage({ id: "trust", number: 11, title: "Confiança" }), NOTHING as never)).toEqual({ done: 0, total: 0, full: 1, state: "preparing" });
-    expect(stageProgress(stage({ id: "trust", number: 11, title: "Confiança", complete: true }), NOTHING as never).state).toBe("preparing");
+    expect(stageProgress(stage({ id: "trust", number: 12, title: "Confiança" }), NOTHING as never)).toEqual({ done: 0, total: 0, full: 1, state: "preparing" });
+    expect(stageProgress(stage({ id: "trust", number: 12, title: "Confiança", complete: true }), NOTHING as never).state).toBe("preparing");
   });
 
   it("never calls a stage done while its content is not complete, however much is marked", () => {
@@ -117,6 +118,28 @@ describe("stageProgress", () => {
     for (const [kind, one] of [["lesson", "x"], ["item", "x"], ["item", "extra"], ["exercise", "x"], ["question", "x"], ["question", "y"]] as const) p.setDone(kind, one, true);
     expect(stageProgress(part, p.get().state)).toEqual({ done: 5, total: 5, full: 6, state: "in_progress" });
     expect(stageProgress(full, p.get().state).state).toBe("done");
+  });
+});
+
+describe("progress saved when the site had thirteen stages", () => {
+  // The stages' ids as they were then, with their titles. An id is what a note and the last place are saved under.
+  const THEN = {
+    map: "O mapa", maths: "A matemática necessária", learning: "Como a máquina aprende", "neural-networks": "Redes neurais",
+    "text-to-numbers": "O texto vira números", transformers: "Transformers", training: "O treino em escala",
+    assistant: "De autocompletar a assistente", answering: "Como ele responde", memory: "Memória e conhecimento",
+    agents: "Agentes e código", trust: "Confiança", build: "Construir",
+  };
+  const saved = JSON.stringify({ ...NOTHING, done: { ...NOTHING.done, lesson: ["four-names"] }, last: "#/stages/agents", notes: THEN });
+
+  it("still belongs to the same stages, and the new one starts with nothing", () => {
+    const { state, problem } = createProgress(fakeStorage(saved).open).get();
+    expect(problem).toBeNull();
+    const withNote = stages.filter((s) => state.notes[s.id] !== undefined);
+    expect(withNote.map((s) => [s.id, s.title])).toEqual(Object.entries(THEN));
+    expect(withNote.map((s) => state.notes[s.id])).toEqual(withNote.map((s) => s.title));
+    expect(stages.filter((s) => !withNote.includes(s)).map((s) => [s.number, s.id])).toEqual([[10, "everyday"]]);
+    expect(parseRoute(state.last ?? "")).toEqual({ name: "stage", id: "agents" });
+    expect(stages.filter((s) => stageProgress(s, state).done > 0).map((s) => s.id)).toEqual(["map"]);
   });
 });
 

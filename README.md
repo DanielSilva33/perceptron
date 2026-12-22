@@ -1,6 +1,6 @@
 # Perceptron
 
-A personal site to learn AI in depth, as a roadmap of thirteen stages. What it is and its limits: [`docs/SPEC.md`](docs/SPEC.md).
+A personal site to learn AI in depth, as a roadmap of fourteen stages. What it is and its limits: [`docs/SPEC.md`](docs/SPEC.md).
 
 So far: the look, the addresses, the gate, the content model, the roadmap, the stage pages and the module that saves the progress. On a stage page he marks what is done and writes a note; there is no control yet to export or import. The library and the glossary still show empty states, so a term in a lesson shows its definition under the mouse and links to a glossary with nothing on it yet.
 

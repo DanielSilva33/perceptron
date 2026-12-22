@@ -1,12 +1,12 @@
 # Perceptron: product spec
 
-A personal site where Daniel learns artificial intelligence in depth: how a model is built, how it learns, how it answers and writes code, how tokens, memory and agents work. One reader, a senior backend engineer who is new to AI theory.
+A personal site where Daniel learns artificial intelligence in depth: how a model is built, how it learns, how it answers and writes code, how tokens, memory and agents work, and how to use a model well every day. One reader, a senior backend engineer who is new to AI theory.
 
 Built end to end by Ultron (board, sessions, gate, review), as its first real project.
 
 ## What he sees
 
-1. **Roadmap (home).** The stages in order, each with its goal in one line, its size, its progress and its state (not started, in progress, done). A "continue where you stopped" card on top.
+1. **Roadmap (home).** The fourteen stages, 0 to 13, in order, each with its goal in one line, its size, its progress and its state (not started, in progress, done). A "continue where you stopped" card on top.
 2. **Stage page.** In this order:
    - *Why it matters*: two or three sentences, tied to backend work he knows.
    - *Lessons*: short texts, one idea each, plain words, straight to the point. A diagram or a small table when it explains better than text.
@@ -36,9 +36,10 @@ Built end to end by Ultron (board, sessions, gate, review), as its first real pr
 | 7 | From autocomplete to assistant | What do fine-tuning, RLHF, constitutional AI and reasoning training change? |
 | 8 | How it answers you | What are sampling, the context window, the KV cache and hallucination? |
 | 9 | Memory and knowledge | What does a model remember, and what do RAG and vector search add? |
-| 10 | Agents and code | How do tool use, MCP, agent loops and coding agents work? |
-| 11 | Trust | How do we evaluate, secure and look inside a model? |
-| 12 | Build it | A small GPT from scratch, a RAG and an agent with evals. |
+| 10 | Using it well every day | How to ask, what context to give, which model to choose, and how to measure quality, cost and time? |
+| 11 | Agents and code | How do tool use, MCP, agent loops and coding agents work? |
+| 12 | Trust | How do we evaluate, secure and look inside a model? |
+| 13 | Build it | A small GPT from scratch, a RAG and an agent with evals. |
 
 ## Content rules
 
@@ -68,4 +69,4 @@ Accounts, sync between devices, publishing on the internet, an AI chat inside th
 
 ## First version is ready when
 
-The roadmap, every stage page, the library and the progress work on his Mac and on a phone width; stages 0 to 4 have full content with checked links, and stages 5 to 12 show their goal and curated content.
+The roadmap, every stage page, the library and the progress work on his Mac and on a phone width; stages 0 to 4 have full content with checked links, and stages 5 to 13 show their goal and curated content.

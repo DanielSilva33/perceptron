@@ -9,6 +9,7 @@ import { training } from "./training";
 import { assistant } from "./assistant";
 import { answering } from "./answering";
 import { memory } from "./memory";
+import { everyday } from "./everyday";
 import { agents } from "./agents";
 import { trust } from "./trust";
 import { build } from "./build";
@@ -25,6 +26,7 @@ export const stages: readonly Stage[] = [
   assistant,
   answering,
   memory,
+  everyday,
   agents,
   trust,
   build,
