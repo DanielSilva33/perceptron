@@ -1,6 +1,7 @@
 // Smoke: the built site in a real Chrome, at desktop and phone width. Every address, and every stage the menu lists,
 // shows its page with no console error, no missing or refused file, no request to another host and nothing wider than
-// the screen; the keyboard reaches the content and the phone menu opens and closes. New stages need no change here.
+// the screen; the keyboard reaches the content and the phone menu opens and closes. The last stage opened is saved, and with
+// the storage blocked every page still opens and says so. New stages need no change here.
 //
 //   ULTRON_PLAYWRIGHT=<path to playwright> node scripts/smoke.mjs     serves dist/
 //   PORT=<port>                                                       serves it there; default: a free port
@@ -171,6 +172,30 @@ async function phone(page, base) {
   check(!(await body.isVisible()), "the phone menu stays open after a navigation");
 }
 
+const NOTICE = "Seu progresso não está sendo salvo";
+
+/** The last stage opened is still known after a full load, and nobody is told of a problem there is not. */
+async function saves(page, base, stages) {
+  const last = stages.at(-1);
+  if (last) await load(page, base + last.hash);
+  await load(page, base);
+  const saved = await page.evaluate(() => JSON.parse(globalThis.localStorage.getItem("perceptron.progress") ?? "null"));
+  check((saved?.last ?? null) === (last?.hash ?? null), `the last place saved is ${saved?.last}, not ${last?.hash}`);
+  check((await page.getByText(NOTICE).count()) === 0, "the site says the progress is not saved, and it is");
+}
+
+async function blockedStorage(page, base, stages) {
+  await page.addInitScript(() => Object.defineProperty(globalThis, "localStorage", { get() { throw new globalThis.DOMException("denied", "SecurityError"); } }));
+  for (const p of [...PAGES, ...stages]) {
+    await load(page, base + p.hash);
+    await h1(page, p.h1);
+    check(await page.getByText(NOTICE).isVisible(), `${p.hash}: the storage is blocked and the page does not say so`);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    check(over <= 0, `${p.hash}: ${over} px wider than the screen with the storage blocked`);
+  }
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${page.viewportSize().width}-blocked.png` });
+}
+
 let server, browser, summary;
 try {
   const chromium = loadChromium();
@@ -189,6 +214,8 @@ try {
     const stages = await menuStages(page, base);
     const emptyStages = await everyPage(page, base, screen, stages);
     await walk(page, base, stages);
+    await saves(page, base, stages);
+    await blockedStorage(page, base, stages);
     await page.context().close();
     summary = `${PAGES.length} pages and ${stages.length} stages (${emptyStages} still empty) at ${Object.keys(SCREENS).length} widths, ${base}`;
   }
