@@ -2,7 +2,7 @@
 
 A personal site to learn AI in depth, as a roadmap of thirteen stages. What it is and its limits: [`docs/SPEC.md`](docs/SPEC.md).
 
-So far: the look, the addresses, the gate, the content model and the list of stages. The other pages still show empty states, also where the data already has content.
+So far: the look, the addresses, the gate, the content model, the list of stages and the module that saves the progress. The last stage opened is saved; the pages have no control yet to mark, write a note, export or import. The other pages still show empty states, also where the data already has content.
 
 ## Run
 
@@ -28,6 +28,7 @@ What the gate does by itself, so new content does not have to edit it:
 - `src/text/`: every word the site shows. `pt.ts` is the only language; another one is a file of the type `Text`. ESLint refuses text written in a component.
 - `src/content/`: what the site teaches, as data. `types.ts` is the model, `stages/` has one file per stage, `glossary.ts` has the terms. `check.ts` finds the mistakes (a missing or empty field, a repeated id, a broken internal link, an outside link without the date it was checked, more than four essential items) and `content.test.ts` runs it in the gate. A link inside the site is written `[words](glossary:<id>)`, `[words](stage:<id>)` or `[words](lesson:<id>)`.
 - `src/lib/router.ts`: the addresses. `#/`, `#/library`, `#/glossary`, `#/stages/<id>`, and not found for the rest.
+- `src/lib/progress.ts`: the saved progress, and the only file that touches the browser's storage. Marks, last place, notes, export, import, and the rule for when a stage is done.
 - `src/views/`: one file per page. `src/components/`: the frame (Shell, Sidebar, Page).
 - `src/ui/`, `src/components/ui/`, `src/index.css`: the design system. Tokens in `ui/tokens.css`. Tailwind makes utilities only from the two `ui` folders; a page uses its own CSS file and the tokens.
 - `docker/`: nginx and the security headers.
@@ -38,6 +39,9 @@ What the gate does by itself, so new content does not have to edit it:
 - **Addresses are in English.** They will be saved with the progress, so they cannot change with the language of the site.
 - **The CSP allows nothing but the site's own files**: no inline script or style, and no request from a script at all (`connect-src 'none'`). So "no call to an outside service" is enforced by the browser. The cost: no embedded video, and a library that injects styles will not work. nginx and the smoke test read the same file, `docker/security-headers.conf`.
 - **`localhost:7740` redirects to `127.0.0.1:7740`.** Browser storage is per origin, so the two names would each keep their own progress. The dev server has another port, so it never touches the real progress.
+- **The progress never writes over what it cannot read.** A broken state is copied to `perceptron.progress.unreadable.<time>` before a new one takes its place; the state of a newer site is left alone. With the storage blocked or full, the site goes on in memory and says so on every page.
+- **An import replaces the progress, it does not merge.** It is the way back to a backup, so a mark undone since then must come back as the file has it.
+- **The last place is the last stage opened.** A look at the glossary or the roadmap does not move it.
 - **Dark only.** The light palette of the original was left out: no part of the site switches to it.
 
 ## Dependencies
