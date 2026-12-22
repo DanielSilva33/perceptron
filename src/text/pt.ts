@@ -30,8 +30,8 @@ export const pt = {
     resume: { start: "Comece por aqui", resume: "Continue de onde parou", next: "Próximo passo" },
     /** In place of where he goes on, when nothing is left to do. */
     rest: {
-      done: { title: "Trilha concluída", body: "Você terminou todas as etapas." },
-      preparing: { title: "Nada para fazer por enquanto", body: "O resto da trilha está em preparação." },
+      done: { title: "Você concluiu tudo o que há hoje", body: "Quando entrar conteúdo na trilha, o próximo passo aparece aqui." },
+      preparing: { title: "Nada para fazer por enquanto", body: "A trilha está em preparação." },
     },
     empty: {
       title: "A trilha ainda está vazia",
@@ -42,9 +42,10 @@ export const pt = {
     preparing: "Em preparação",
     states: { not_started: "Não iniciada", in_progress: "Em andamento", done: "Concluída" },
     progress: "Progresso da etapa",
-    /** Of what is written; `complete` says if that is all there will be. */
-    count: (done: number, total: number, complete: boolean) =>
-      `${done} de ${plural(total, "passo concluído", "passos concluídos")}${complete ? "" : ", o resto está em preparação"}`,
+    /** The tag on what was added after he finished the stage. */
+    isNew: "Novo",
+    /** Of what the stage has today. */
+    count: (done: number, total: number) => `${done} de ${plural(total, "passo concluído", "passos concluídos")}`,
     size: ({ lessons, minutes: m }: { lessons: number; minutes: number }) =>
       lessons === 0 ? minutes(m) : `${plural(lessons, "lição", "lições")} · ${minutes(m)}`,
     minutes,

@@ -44,7 +44,7 @@ describe("Roadmap", () => {
     ]);
     // The states differ in shape too, not only in colour and in words.
     expect(rows.map((r) => r.querySelector(".progress-mark")?.getAttribute("data-state"))).toEqual(["part", "full", "empty"]);
-    expect(el.querySelector(".progress-track")?.getAttribute("aria-label")).toBe("1 de 3 etapas concluídas, 2 de 6 passos concluídos, o resto está em preparação");
+    expect(el.querySelector(".progress-track")?.getAttribute("aria-label")).toBe("1 de 3 etapas concluídas, 2 de 6 passos concluídos");
   });
 
   it("says only that a stage with no content is in preparation", () => {
@@ -57,19 +57,17 @@ describe("Roadmap", () => {
     expect(words(el.querySelector(".roadmap-rest"))).toContain(text.roadmap.rest.preparing.title);
   });
 
-  it("never looks finished while a stage has content to come, and says so", () => {
+  it("shows a stage as finished when all it has today is marked, and says all is done without naming a stage", () => {
     act(() => progress.setDone("lesson", "three", true));
     const part = stage({ id: "part", number: 0, title: "Em parte", lessons: [lesson("three")] });
-    const el = render(<App stages={[part]} />);
+    const el = render(<App stages={[part, stage({ id: "empty", number: 1, title: "Vazia" })]} />);
     const row = el.querySelector(".roadmap-list > li");
-    expect([row?.getAttribute("data-state"), words(row?.querySelector(".pill")), words(row?.querySelector(".stage-count"))])
-      .toEqual(["in_progress", "Em andamento", "1 de 1 passo concluído, o resto está em preparação"]);
-    expect(row?.querySelector(".progress-mark")?.getAttribute("data-state")).toBe("part");
-    for (const bar of el.querySelectorAll("progress")) expect(bar.value).toBeLessThan(bar.max);
-    expect(el.querySelector("progress[data-done]")).toBeNull();
-    expect(words(el.querySelector(".roadmap-rest"))).toContain(text.roadmap.rest.preparing.title);
-    unmount();
-    expect(words(render(<App stages={[{ ...part, complete: true }]} />).querySelector(".roadmap-rest"))).toContain(text.roadmap.rest.done.title);
+    expect([row?.getAttribute("data-state"), words(row?.querySelector(".stage-status")), words(row?.querySelector(".stage-count"))]).toEqual(["done", "Concluída", "1 de 1 passo concluído"]);
+    expect(row?.querySelector(".progress-mark")?.getAttribute("data-state")).toBe("full");
+    expect([row?.querySelector("progress")?.value, row?.querySelector("progress")?.max]).toEqual([1, 1]);
+    expect(el.querySelector(".roadmap-continue")).toBeNull();
+    const { title, body } = text.roadmap.rest.done;
+    expect(words(el.querySelector(".roadmap-rest"))).toBe(title + body);
   });
 
   it("goes on to the next thing to do, and opens the page there", async () => {
@@ -100,6 +98,36 @@ describe("Roadmap", () => {
     await go(href.roadmap);
     expect(card()?.getAttribute("href")).toBe(href.lesson("full", "two"));
     for (const part of [text.roadmap.resume.resume, "0. Etapa cheia", "Lição 2: Título two"]) expect(words(card())).toContain(part);
+  });
+});
+
+describe("what is added to a stage he had finished", () => {
+  const { lessons, items, exercise, questions } = FULL;
+  const before = { ...FULL, lessons: lessons.slice(0, 1), items: [], exercise: null, questions: [] };
+  const never = stage({ id: "short", number: 1, title: "Curta", lessons: [lesson("three")] });
+  const tags = (el: Element, where: string) => [...el.querySelectorAll(where)].filter((e) => e.querySelector(".pill-new")).map((e) => e.id || e.getAttribute("href"));
+
+  it("is tagged in the trail, the menu, the page and on each new thing, until he marks it", async () => {
+    render(<App stages={[before, never]} />);
+    act(() => progress.setDone("lesson", "one", true));
+    unmount();
+    const el = render(<App stages={[{ ...FULL, lessons, items, exercise, questions }, { ...never, lessons: [lesson("three"), lesson("four")] }]} />);
+    const row = el.querySelector(".roadmap-list > li");
+    expect([words(row?.querySelector(".stage-status")), words(row?.querySelector(".stage-count"))]).toEqual(["Em andamento Novo", "1 de 5 passos concluídos"]);
+    expect([tags(el, ".stage-card"), tags(el, ".side-item")]).toEqual([[href.stage("full")], [href.stage("full")]]);
+
+    await go(href.stage("full"));
+    expect(words(el.querySelector(".stage-head .stage-status"))).toBe("Em andamento Novo");
+    const { marks } = text.stage;
+    const left = ["lesson-two", "item-must", "exercise-ex", "question-q"];
+    for (const name of [`${marks.lesson}: Título two`, `${marks.item}: Item must`, `${marks.exercise}: Fazer`, `${marks.question}: Por quê?`]) {
+      expect(tags(el, ".stage .card")).toEqual(left);
+      expect(tags(el, ".side-item")).toEqual([href.stage("full")]);
+      click(check(el, name));
+      left.shift();
+    }
+    expect(el.querySelector(".pill-new")).toBeNull();
+    expect(words(el.querySelector(".stage-head .stage-status"))).toBe("Concluída");
   });
 });
 

@@ -27,7 +27,7 @@ export function Roadmap({ stages }: { stages: readonly Stage[] }) {
       <div className="roadmap">
         <div className="roadmap-top">
           <Total path={path} />
-          <Continue on={resume(stages, state)} allDone={path.every((p) => p.progress.state === "done")} />
+          <Continue on={resume(stages, state)} anyDone={path.some((p) => p.progress.state === "done")} />
         </div>
         <h2 id="roadmap-stages">{text.nav.stages}</h2>
         <ol className="roadmap-list" aria-labelledby="roadmap-stages">
@@ -42,21 +42,21 @@ function Total({ path }: { path: readonly { stage: Stage; progress: StageProgres
   const stagesDone = path.filter((p) => p.progress.state === "done").length;
   const done = path.reduce((sum, p) => sum + p.progress.done, 0);
   const total = path.reduce((sum, p) => sum + p.progress.total, 0);
-  const steps = total === 0 ? null : text.stage.count(done, total, path.every((p) => p.stage.complete));
+  const steps = total === 0 ? null : text.stage.count(done, total);
   return (
     <section className="roadmap-total" aria-labelledby="roadmap-total">
       <h2 id="roadmap-total">{text.roadmap.total}</h2>
       <p><strong>{stagesDone}</strong> {text.roadmap.stagesDone(path.length)}</p>
-      <ProgressTrack parts={path.map(({ stage, progress }) => ({ id: stage.id, done: progress.done, total: progress.full }))} label={text.roadmap.track(stagesDone, path.length, steps)} />
+      <ProgressTrack parts={path.map(({ stage, progress }) => ({ id: stage.id, done: progress.done, total: progress.total }))} label={text.roadmap.track(stagesDone, path.length, steps)} />
       {steps !== null && <p className="muted">{steps}</p>}
     </section>
   );
 }
 
-/** The next thing to do, or that there is none. */
-function Continue({ on, allDone }: { on: Resume | null; allDone: boolean }) {
+/** The next thing to do, or that there is none: all is marked, or nothing is written. */
+function Continue({ on, anyDone }: { on: Resume | null; anyDone: boolean }) {
   if (!on) {
-    const { title, body } = text.roadmap.rest[allDone ? "done" : "preparing"];
+    const { title, body } = text.roadmap.rest[anyDone ? "done" : "preparing"];
     return <Card className="roadmap-rest"><strong>{title}</strong><p className="muted">{body}</p></Card>;
   }
   const { kind, stage, step } = on;
@@ -73,10 +73,10 @@ function Continue({ on, allDone }: { on: Resume | null; allDone: boolean }) {
 
 function StageCard({ stage: s, progress }: { stage: Stage; progress: StageProgress }) {
   const id = `stage-${s.id}`;
-  const { done, total, full, state } = progress;
+  const { done, total, state } = progress;
   return (
     <li data-state={state}>
-      <ProgressMark number={s.number} done={done} total={full} />
+      <ProgressMark number={s.number} done={done} total={total} />
       {/* Named by its title, and the rest described: the whole card read as one name is too long. */}
       <CardLink tone={TONE[state]} className="stage-card" href={href.stage(s.id)} aria-labelledby={`${id}-title`} aria-describedby={`${id}-question ${id}-facts`}>
         <div>
@@ -84,12 +84,12 @@ function StageCard({ stage: s, progress }: { stage: Stage; progress: StageProgre
           <p id={`${id}-question`} className="muted">{s.question}</p>
         </div>
         <div id={`${id}-facts`} className="stage-facts">
-          <StageStatus state={state} />
+          <StageStatus progress={progress} />
           {state !== "preparing" && (
             <>
               <span className="stage-size">{text.stage.size(stageSize(s))}</span>
-              <ProgressBar done={done} total={full} label={text.stage.progress} />
-              <span className="stage-count">{text.stage.count(done, total, s.complete)}</span>
+              <ProgressBar done={done} total={total} label={text.stage.progress} />
+              <span className="stage-count">{text.stage.count(done, total)}</span>
             </>
           )}
         </div>

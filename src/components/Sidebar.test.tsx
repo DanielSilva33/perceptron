@@ -49,7 +49,7 @@ describe("Sidebar", () => {
     expect(seen()).toEqual([in_progress, in_progress, text.stage.preparing]);
     const half = shapes();
     act(() => progress.setDone("lesson", "two", true));
-    expect(seen()).toEqual([done, in_progress, text.stage.preparing]);
+    expect(seen()).toEqual([done, done, text.stage.preparing]);
     expect(new Set([before[0], half[0], shapes()[0]]).size).toBe(3);
     // Nothing to mark, so no state: no icon either.
     expect(shapes()[2]).toBeUndefined();

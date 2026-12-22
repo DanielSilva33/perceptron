@@ -6,3 +6,5 @@
 .state-icon-ok { color: var(--ok); }
 .pill-accent { color: var(--accent-fg); background: var(--accent-bg); border-color: var(--accent-border); }
 .pill-ok { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-border); }
+/* Solid, so it is not read as one more state. */
+.pill-new { color: var(--bg); background: var(--accent); border-color: var(--accent); font-weight: var(--weight-semibold); }

@@ -1,18 +1,23 @@
-// The saved progress: what is done, the last place and the notes. Only this file knows where and how it is saved, so a
+// The saved progress: what is done, what each finished stage had, the last place and the notes. Only this file knows where and how it is saved, so a
 // backend can replace the browser's storage later.
 import { useSyncExternalStore } from "react";
 import type { Id, Prose, Stage } from "@/content";
 
 /** Goes up when the shape of State changes; `parse` then turns the older shape into the new one. */
-const VERSION = 1;
+const VERSION = 2;
 export const KEY = "perceptron.progress";
 
 export type Kind = "lesson" | "item" | "exercise" | "question";
 
+/** Ids of things to mark, by kind: the same id in two kinds is two things. */
+export type Marks = { readonly [K in Kind]: readonly Id[] };
+
 export interface State {
   readonly version: typeof VERSION;
-  /** The ids of what is done. An id the content no longer has stays: it may come back. */
-  readonly done: { readonly [K in Kind]: readonly Id[] };
+  /** What is done. An id the content no longer has stays: it may come back. */
+  readonly done: Marks;
+  /** What each stage had when he finished it, by the stage's id. What the stage has and this has not is new. */
+  readonly finished: { readonly [stage: Id]: Marks };
   /** The address of the last place, as `href` in router.ts writes it. */
   readonly last: string | null;
   /** One note per stage, by the stage's id. */
@@ -30,11 +35,37 @@ export type Problem = "blocked" | "full" | "unreadable" | "outdated";
 /** Why a file was not imported: what is wrong with the file, or why it could not be saved. */
 export type Refusal = "broken" | "newer" | Exclude<Problem, "unreadable">;
 
-const EMPTY: State = { version: VERSION, done: { lesson: [], item: [], exercise: [], question: [] }, last: null, notes: {} };
+const NONE: Marks = { lesson: [], item: [], exercise: [], question: [] };
+const EMPTY: State = { version: VERSION, done: NONE, finished: {}, last: null, notes: {} };
+
+/**
+ * Version 1 did not say what was finished, but every site that saved it had one thing to mark: this lesson, in this
+ * stage. Who had marked it had finished that stage, however much it has today.
+ */
+const VERSION_1 = { stage: "map", lesson: "four-names" };
+const finishedInVersion1 = (done: Marks): State["finished"] =>
+  done.lesson.includes(VERSION_1.lesson) ? { [VERSION_1.stage]: { ...NONE, lesson: [VERSION_1.lesson] } } : {};
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isId = (v: unknown): v is Id => typeof v === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v);
 const isIds = (v: unknown): v is Id[] => Array.isArray(v) && v.every(isId);
+
+function parseMarks(v: unknown): Marks | null {
+  if (!isObject(v)) return null;
+  const { lesson, item, exercise, question } = v;
+  return isIds(lesson) && isIds(item) && isIds(exercise) && isIds(question) ? { lesson, item, exercise, question } : null;
+}
+
+function parseFinished(v: unknown): State["finished"] | null {
+  if (!isObject(v)) return null;
+  const finished: Record<Id, Marks> = {};
+  for (const [stage, had] of Object.entries(v)) {
+    const marks = parseMarks(had);
+    if (!isId(stage) || !marks) return null;
+    finished[stage] = marks;
+  }
+  return finished;
+}
 
 /** The state in a text, or what is wrong with it. All or nothing: half a backup is not a backup. */
 function parse(text: string): State | "broken" | "newer" {
@@ -46,14 +77,16 @@ function parse(text: string): State | "broken" | "newer" {
   }
   if (!isObject(v)) return "broken";
   if (Number.isInteger(v.version) && Number(v.version) > VERSION) return "newer";
-  const { version, done, last, notes } = v;
-  if (version !== VERSION || !isObject(done) || !isObject(notes)) return "broken";
-  const { lesson, item, exercise, question } = done;
-  if (!isIds(lesson) || !isIds(item) || !isIds(exercise) || !isIds(question)) return "broken";
+  const { version, last, notes } = v;
+  if ((version !== 1 && version !== VERSION) || !isObject(notes)) return "broken";
+  const done = parseMarks(v.done);
+  if (!done) return "broken";
+  const finished = version === 1 ? finishedInVersion1(done) : parseFinished(v.finished);
+  if (!finished) return "broken";
   // It becomes a link, so nothing but an address of this site gets in.
   if (last !== null && !(typeof last === "string" && last.startsWith("#/"))) return "broken";
   if (!Object.entries(notes).every(([id, note]) => isId(id) && typeof note === "string")) return "broken";
-  return { version, done: { lesson, item, exercise, question }, last, notes: notes as State["notes"] };
+  return { version: VERSION, done, finished, last, notes: notes as State["notes"] };
 }
 
 type Change = (s: State) => State;
@@ -67,10 +100,12 @@ export function createProgress(storage: () => Storage) {
   let problem: Problem | null = null;
   /** The broken text already kept aside. He is told until the page is loaded again. */
   let aside: string | null = null;
+  /** The site's stages, to know when one is finished. */
+  let stages: readonly Stage[] = [];
   let snapshot: { state: State; problem: Problem | null };
   const listeners = new Set<() => void>();
 
-  const current = () => [...unsaved.values()].reduce((s, change) => change(s), base);
+  const current = () => settle([...unsaved.values()].reduce((s, change) => change(s), base), stages);
 
   function publish() {
     snapshot = { state: current(), problem: problem ?? (aside === null ? null : "unreadable") };
@@ -120,7 +155,10 @@ export function createProgress(storage: () => Storage) {
 
   function refresh() {
     const found = read();
-    problem = unsaved.size > 0 ? write(current(), found) : found.problem;
+    const next = current();
+    // A stage may be finished with no mark made now: what was left to mark is no longer in the content.
+    const settled = found.problem === null && next !== base;
+    problem = unsaved.size > 0 || settled ? write(next, found) : found.problem;
     publish();
   }
 
@@ -135,6 +173,11 @@ export function createProgress(storage: () => Storage) {
     get: () => snapshot,
     /** Reads again, after another tab saved. */
     refresh,
+    /** The stages the site has. From here on, what each one had when he finished it is kept. */
+    follow(all: readonly Stage[]) {
+      stages = all;
+      refresh();
+    },
 
     /** Marks as done, or undoes it. */
     setDone(kind: Kind, id: Id, done: boolean) {
@@ -160,7 +203,7 @@ export function createProgress(storage: () => Storage) {
     importText(text: string): Refusal | null {
       const next = parse(text);
       if (typeof next === "string") return next;
-      const refused = write(next, read());
+      const refused = write(settle(next, stages), read());
       if (refused === null) problem = aside = null;
       publish();
       return refused;
@@ -194,23 +237,53 @@ export function stageSteps(stage: Stage): Step[] {
   ];
 }
 
-export const isDone = ({ kind, id }: Step, { done }: State) => done[kind].includes(id);
+export const isDone = ({ kind, id }: Pick<Step, "kind" | "id">, { done }: State) => done[kind].includes(id);
+
+/** Added to a stage after he finished it, and not marked yet. In a stage he never finished, nothing is new. */
+export function isNew(step: Pick<Step, "kind" | "id">, stage: Stage, state: State): boolean {
+  const had = state.finished[stage.id];
+  return had !== undefined && !had[step.kind].includes(step.id) && !isDone(step, state);
+}
+
+/**
+ * The state with what each stage had when he finished it. Finishing it again adds what came since. Undoing a mark takes
+ * the finish back, unless something new is what keeps the stage open. The same object when nothing changes.
+ */
+function settle(state: State, stages: readonly Stage[]): State {
+  let { finished } = state;
+  for (const stage of stages) {
+    const steps = stageSteps(stage);
+    if (steps.length === 0) continue;
+    const had = finished[stage.id];
+    if (steps.every((s) => isDone(s, state))) {
+      // Only ever adds: a tab with an older site has fewer steps, and the two must not undo each other.
+      const missing = steps.filter((s) => !had?.[s.kind].includes(s.id));
+      if (missing.length === 0) continue;
+      const add = (kind: Kind) => [...(had?.[kind] ?? []), ...missing.filter((s) => s.kind === kind).map((s) => s.id)];
+      finished = { ...finished, [stage.id]: { lesson: add("lesson"), item: add("item"), exercise: add("exercise"), question: add("question") } };
+    } else if (had && !steps.some((s) => isNew(s, stage, state))) {
+      const { [stage.id]: _undone, ...others } = finished;
+      finished = others;
+    }
+  }
+  return finished === state.finished ? state : { ...state, finished };
+}
 
 export interface StageProgress {
   done: number;
-  /** The steps written so far. */
+  /** The steps the stage has today. */
   total: number;
-  /** What a full bar stands for: more than `total` while the stage is not complete, so its bar is never full. */
-  full: number;
+  /** He had finished it, and something was added that he has not marked. */
+  hasNew: boolean;
   /** `preparing`: there is nothing to mark yet, so there is no progress to show. */
   state: "preparing" | "not_started" | "in_progress" | "done";
 }
 
-/** A stage is done when its content is complete and every step of it is marked. */
+/** A stage is done when every step it has today is marked. */
 export function stageProgress(stage: Stage, state: State): StageProgress {
   const steps = stageSteps(stage);
   const total = steps.length;
   const done = steps.filter((s) => isDone(s, state)).length;
-  const full = stage.complete ? total : total + 1;
-  return { done, total, full, state: total === 0 ? "preparing" : done === 0 ? "not_started" : done < full ? "in_progress" : "done" };
+  const hasNew = steps.some((s) => isNew(s, stage, state));
+  return { done, total, hasNew, state: total === 0 ? "preparing" : done === total ? "done" : done > 0 || hasNew ? "in_progress" : "not_started" };
 }

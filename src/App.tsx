@@ -18,6 +18,8 @@ export function App({ stages }: { stages: readonly Stage[] }) {
   const lesson = route.name === "stage" ? stage?.lessons.find((l) => l.id === route.lesson)?.id : undefined;
   const part = route.name === "stage" ? route.part : undefined;
 
+  useEffect(() => progress.follow(stages), [stages]);
+
   // The last place is where he studies. A look at the glossary, the library or the roadmap does not lose it, and opening
   // the same stage again does not lose the lesson. The stage page moves it from there, as he reads.
   useEffect(() => {

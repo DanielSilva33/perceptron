@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { stages, type ContentItem, type Exercise, type Lesson, type Question } from "@/content";
+import { stages, type ContentItem, type Exercise, type Lesson, type Question, type Stage } from "@/content";
 import { stage } from "@/test/stage";
-import { createProgress, KEY, stageProgress, type Kind } from "./progress";
+import { createProgress, isNew, KEY, stageProgress, type Kind } from "./progress";
 import { parseRoute } from "./router";
 
 /** A storage in memory that can be full or blocked. */
@@ -21,8 +21,11 @@ function fakeStorage(saved?: string) {
   return fake;
 }
 
-const NOTHING = { version: 1, done: { lesson: [], item: [], exercise: [], question: [] }, last: null, notes: {} };
-const NEWER = JSON.stringify({ version: 2, whatever: true });
+const NONE = { lesson: [], item: [], exercise: [], question: [] };
+const NOTHING = { version: 2, done: NONE, finished: {}, last: null, notes: {} };
+/** As version 1 saved it. */
+const older = (lesson: string[], more: object = {}) => JSON.stringify({ version: 1, done: { ...NONE, lesson }, last: null, notes: {}, ...more });
+const NEWER = JSON.stringify({ version: 3, whatever: true });
 const reopened = (s: ReturnType<typeof fakeStorage>) => createProgress(s.open).get();
 const asides = (s: ReturnType<typeof fakeStorage>) => [...s.kept].filter(([k]) => k !== KEY).map(([, v]) => v);
 
@@ -86,38 +89,151 @@ describe("stageProgress", () => {
   it("is done only when every lesson, essential item, exercise and question is", () => {
     const p = createProgress(fakeStorage().open);
     const now = () => stageProgress(full, p.get().state);
-    expect(now()).toEqual({ done: 0, total: 5, full: 5, state: "not_started" });
+    expect(now()).toEqual({ done: 0, total: 5, hasNew: false, state: "not_started" });
     // The same id in two kinds is two things.
     const steps: [Kind, string][] = [["lesson", "x"], ["item", "x"], ["exercise", "x"], ["question", "x"]];
     steps.forEach(([kind, one], i) => {
       p.setDone(kind, one, true);
-      expect(now()).toEqual({ done: i + 1, total: 5, full: 5, state: "in_progress" });
+      expect(now()).toEqual({ done: i + 1, total: 5, hasNew: false, state: "in_progress" });
     });
     p.setDone("question", "y", true);
-    expect(now()).toEqual({ done: 5, total: 5, full: 5, state: "done" });
+    expect(now()).toEqual({ done: 5, total: 5, hasNew: false, state: "done" });
     p.setDone("item", "x", false);
-    expect(now()).toEqual({ done: 4, total: 5, full: 5, state: "in_progress" });
+    expect(now()).toEqual({ done: 4, total: 5, hasNew: false, state: "in_progress" });
   });
 
   it("does not count extra content or marks of another stage", () => {
     const p = createProgress(fakeStorage().open);
     p.setDone("item", "extra", true);
     p.setDone("lesson", "elsewhere", true);
-    expect(stageProgress(full, p.get().state)).toEqual({ done: 0, total: 5, full: 5, state: "not_started" });
+    expect(stageProgress(full, p.get().state)).toEqual({ done: 0, total: 5, hasNew: false, state: "not_started" });
   });
 
   it("never calls a stage with no content done", () => {
-    expect(stageProgress(stage({ id: "trust", number: 12, title: "Confiança" }), NOTHING as never)).toEqual({ done: 0, total: 0, full: 1, state: "preparing" });
+    expect(stageProgress(stage({ id: "trust", number: 12, title: "Confiança" }), NOTHING as never)).toEqual({ done: 0, total: 0, hasNew: false, state: "preparing" });
     expect(stageProgress(stage({ id: "trust", number: 12, title: "Confiança", complete: true }), NOTHING as never).state).toBe("preparing");
   });
 
-  it("never calls a stage done while its content is not complete, however much is marked", () => {
+  it("calls a stage done when all it has today is marked, with more to be written or not", () => {
     const p = createProgress(fakeStorage().open);
     const part = { ...full, complete: false };
-    expect(stageProgress(part, p.get().state)).toEqual({ done: 0, total: 5, full: 6, state: "not_started" });
-    for (const [kind, one] of [["lesson", "x"], ["item", "x"], ["item", "extra"], ["exercise", "x"], ["question", "x"], ["question", "y"]] as const) p.setDone(kind, one, true);
-    expect(stageProgress(part, p.get().state)).toEqual({ done: 5, total: 5, full: 6, state: "in_progress" });
-    expect(stageProgress(full, p.get().state).state).toBe("done");
+    for (const [kind, one] of [["lesson", "x"], ["item", "x"], ["exercise", "x"], ["question", "x"], ["question", "y"]] as const) p.setDone(kind, one, true);
+    expect(stageProgress(part, p.get().state)).toEqual({ done: 5, total: 5, hasNew: false, state: "done" });
+  });
+});
+
+describe("what is added to a finished stage", () => {
+  const lessons = (...ids: string[]) => ids.map((id) => ({ id }) as Lesson);
+  const map = (...ids: string[]) => stage({ id: "map", number: 0, title: "O mapa", lessons: lessons(...ids) });
+  const had = (...lesson: string[]) => ({ map: { ...NONE, lesson } });
+  /** The site opened with the map as it is given, over what is saved. */
+  const site = (s: ReturnType<typeof fakeStorage>, now: Stage) => {
+    const p = createProgress(s.open);
+    p.follow([now]);
+    return { p, seen: () => stageProgress(now, p.get().state), fresh: () => now.lessons.filter((l) => isNew({ kind: "lesson", id: l.id }, now, p.get().state)).map((l) => l.id) };
+  };
+
+  it("opens the stage again, is new until he marks it, and then belongs to it", () => {
+    const s = fakeStorage();
+    const before = site(s, map("a"));
+    before.p.setDone("lesson", "a", true);
+    expect(before.seen()).toEqual({ done: 1, total: 1, hasNew: false, state: "done" });
+    expect(reopened(s).state.finished).toEqual(had("a"));
+
+    const { p, seen, fresh } = site(s, map("a", "b", "c"));
+    expect([seen(), fresh()]).toEqual([{ done: 1, total: 3, hasNew: true, state: "in_progress" }, ["b", "c"]]);
+    p.setDone("lesson", "b", true);
+    expect([seen(), fresh()]).toEqual([{ done: 2, total: 3, hasNew: true, state: "in_progress" }, ["c"]]);
+    expect(reopened(s).state.finished).toEqual(had("a"));
+    p.setDone("lesson", "c", true);
+    expect(seen()).toEqual({ done: 3, total: 3, hasNew: false, state: "done" });
+    expect(reopened(s).state.finished).toEqual(had("a", "b", "c"));
+    expect(site(s, map("a", "b", "c", "d")).fresh()).toEqual(["d"]);
+  });
+
+  it("is new in every kind that counts, and never as extra content", () => {
+    const s = fakeStorage();
+    site(s, map("x")).p.setDone("lesson", "x", true);
+    const id = <T,>(more: object = {}) => ({ id: "x", ...more }) as T;
+    const grown = { ...map("x"), items: [id<ContentItem>({ essential: true })], exercise: id<Exercise>(), questions: [id<Question>()] };
+    const { p } = site(s, grown);
+    expect((["lesson", "item", "exercise", "question"] as const).map((kind) => isNew({ kind, id: "x" }, grown, p.get().state))).toEqual([false, true, true, true]);
+    expect(site(s, { ...map("x"), items: [id<ContentItem>({ essential: false })] }).seen()).toEqual({ done: 1, total: 1, hasNew: false, state: "done" });
+  });
+
+  it("is not new in a stage he never finished, or whose finish he took back", () => {
+    const s = fakeStorage();
+    const { p } = site(s, map("a", "b"));
+    p.setDone("lesson", "a", true);
+    expect(site(s, map("a", "b", "c")).seen()).toEqual({ done: 1, total: 3, hasNew: false, state: "in_progress" });
+    p.setDone("lesson", "b", true);
+    expect(reopened(s).state.finished).toEqual(had("a", "b"));
+    p.setDone("lesson", "b", false);
+    expect(reopened(s).state.finished).toEqual({});
+    expect(site(s, map("a", "b", "c")).fresh()).toEqual([]);
+  });
+
+  it("stays new when he undoes something older", () => {
+    const s = fakeStorage();
+    site(s, map("a")).p.setDone("lesson", "a", true);
+    const { p, seen, fresh } = site(s, map("a", "b"));
+    p.setDone("lesson", "a", false);
+    expect([seen(), fresh()]).toEqual([{ done: 0, total: 2, hasNew: true, state: "in_progress" }, ["b"]]);
+  });
+
+  it("keeps the finish of a stage that lost what was left to do, and says nothing of one left with nothing", () => {
+    const s = fakeStorage();
+    site(s, map("a", "b")).p.setDone("lesson", "a", true);
+    expect(site(s, map("a")).seen().state).toBe("done");
+    expect(reopened(s).state.finished).toEqual(had("a"));
+    expect(site(s, map()).seen()).toEqual({ done: 0, total: 0, hasNew: false, state: "preparing" });
+    expect(reopened(s).state.finished).toEqual(had("a"));
+  });
+
+  it("does not make a tab with the older site and one with the newer write in turns", () => {
+    const s = fakeStorage();
+    const old = site(s, map("a"));
+    old.p.setDone("lesson", "a", true);
+    const now = site(s, map("a", "b"));
+    now.p.setDone("lesson", "b", true);
+    const saved = s.kept.get(KEY);
+    old.p.refresh();
+    now.p.refresh();
+    expect(s.kept.get(KEY)).toBe(saved);
+    expect(reopened(s).state.finished).toEqual(had("a", "b"));
+  });
+
+  it("reads a save of version 1: who had marked its only lesson had finished the stage", () => {
+    const s = fakeStorage(older(["four-names"], { last: "#/stages/map", notes: { map: "nota" } }));
+    const { p, seen, fresh } = site(s, map("four-names", "b", "c"));
+    expect([seen(), fresh()]).toEqual([{ done: 1, total: 3, hasNew: true, state: "in_progress" }, ["b", "c"]]);
+    expect(p.get()).toEqual({ state: { version: 2, done: { ...NONE, lesson: ["four-names"] }, finished: had("four-names"), last: "#/stages/map", notes: { map: "nota" } }, problem: null });
+    p.setNote("map", "outra");
+    expect(reopened(s)).toEqual(p.get());
+    const none = site(fakeStorage(older([])), map("four-names", "b"));
+    expect([none.seen().state, none.fresh()]).toEqual(["not_started", []]);
+    // The same in a backup.
+    const other = site(fakeStorage(), map("four-names", "b"));
+    expect(other.p.importText(older(["four-names"]))).toBeNull();
+    expect(other.fresh()).toEqual(["b"]);
+  });
+
+  it("comes back from a backup", () => {
+    const s = fakeStorage();
+    site(s, map("a")).p.setDone("lesson", "a", true);
+    const other = site(fakeStorage(), map("a", "b"));
+    expect(other.p.importText(createProgress(s.open).exportText())).toBeNull();
+    expect(other.fresh()).toEqual(["b"]);
+  });
+
+  it("works with the storage blocked", () => {
+    const s = fakeStorage();
+    s.blocked = true;
+    const { p, seen } = site(s, map("a"));
+    p.setDone("lesson", "a", true);
+    expect([seen().state, p.get().state.finished]).toEqual(["done", had("a")]);
+    p.setDone("lesson", "a", false);
+    expect([seen().state, p.get().state.finished]).toEqual(["not_started", {}]);
   });
 });
 
@@ -129,7 +245,7 @@ describe("progress saved when the site had thirteen stages", () => {
     assistant: "De autocompletar a assistente", answering: "Como ele responde", memory: "Memória e conhecimento",
     agents: "Agentes e código", trust: "Confiança", build: "Construir",
   };
-  const saved = JSON.stringify({ ...NOTHING, done: { ...NOTHING.done, lesson: ["four-names"] }, last: "#/stages/agents", notes: THEN });
+  const saved = older(["four-names"], { last: "#/stages/agents", notes: THEN });
 
   it("still belongs to the same stages, and the new one starts with nothing", () => {
     const { state, problem } = createProgress(fakeStorage(saved).open).get();
@@ -178,7 +294,10 @@ describe("export and import", () => {
     ["an id that is not one", file({ done: { ...NOTHING.done, item: ["ok", 3] } }), "broken"],
     ["a last place outside the site", file({ last: "javascript:alert(1)" }), "broken"],
     ["a note that is not text", file({ notes: { map: 1 } }), "broken"],
-    ["a note under a name that is no id", '{"version":1,"done":{"lesson":[],"item":[],"exercise":[],"question":[]},"last":null,"notes":{"__proto__":"x"}}', "broken"],
+    ["a note under a name that is no id", '{"version":2,"done":{"lesson":[],"item":[],"exercise":[],"question":[]},"finished":{},"last":null,"notes":{"__proto__":"x"}}', "broken"],
+    ["no word of what is finished", file({ finished: undefined }), "broken"],
+    ["a finished stage that lacks a kind", file({ finished: { map: { lesson: [] } } }), "broken"],
+    ["a finished stage under a name that is no id", file({ finished: { "O mapa": NONE } }), "broken"],
     ["a newer version", NEWER, "newer"],
   ])("refuses %s, says why and changes nothing", (_name, text, why) => {
     const { s, p } = filled();

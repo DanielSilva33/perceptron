@@ -93,7 +93,7 @@ export interface Stage {
   items: readonly ContentItem[];
   exercise: Exercise | null;
   questions: readonly Question[];
-  /** False while any of it is still to be written: the stage is then never done, however much he marks. */
+  /** False while any of it is still to be written. Only the content check reads it: he finishes what the stage has today. */
   complete: boolean;
 }
 

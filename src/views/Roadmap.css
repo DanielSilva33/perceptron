@@ -24,7 +24,7 @@
 .roadmap-list > li:first-child::before { top: 50%; }
 .roadmap-list > li:last-child::before { bottom: 50%; }
 .roadmap-list .progress-mark { position: relative; }
-.roadmap-list .stage-card { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: var(--sp-28); align-items: center; margin: 0; padding: var(--sp-12) var(--sp-18); }
+.roadmap-list .stage-card { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--sp-28); align-items: center; margin: 0; padding: var(--sp-12) var(--sp-18); }
 .stage-card h3 { margin: 0 0 var(--sp-2); color: var(--text); font-size: var(--text-lg); letter-spacing: 0; text-transform: none; }
 .stage-card p { font-size: var(--text-base); }
 .stage-facts { display: grid; grid-template-columns: auto 1fr; gap: var(--sp-8); align-items: center; color: var(--muted); font-size: var(--text-xs); }

@@ -10,7 +10,7 @@ const empty = stage({ id: "empty", number: 2, title: "Vazia" });
 const STAGES = [FULL, after, empty];
 const ALL_FULL = { lesson: ["one", "two"], item: ["must"], exercise: ["ex"], question: ["q"] };
 const state = (last: string | null, done: Partial<State["done"]> = {}): State =>
-  ({ version: 1, last, notes: {}, done: { lesson: [], item: [], exercise: [], question: [], ...done } });
+  ({ version: 2, last, notes: {}, finished: {}, done: { lesson: [], item: [], exercise: [], question: [], ...done } });
 const seen = (s: State, stages = STAGES) => {
   const r = resume(stages, s);
   return r && [r.kind, r.stage.id, stepId(r.step)];

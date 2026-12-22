@@ -14,10 +14,10 @@ export function StateIcon({ icon, tone }: { icon: keyof typeof ICONS; tone?: "ac
 }
 
 /** A short fact about the thing beside it. It is read, not pressed. */
-export function Pill({ tone, icon, children }: { tone?: "accent" | "ok"; icon?: keyof typeof ICONS; children: ReactNode }) {
+export function Pill({ tone, icon, children }: { tone?: "accent" | "ok" | "new"; icon?: keyof typeof ICONS; children: ReactNode }) {
   return (
     <span className={cx("pill", tone && `pill-${tone}`)}>
-      {icon && <StateIcon icon={icon} tone={tone} />}
+      {icon && <StateIcon icon={icon} tone={tone === "new" ? undefined : tone} />}
       {children}
     </span>
   );

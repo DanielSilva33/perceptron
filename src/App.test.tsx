@@ -63,7 +63,7 @@ describe("App", () => {
     render(<App stages={STAGES} />);
     expect(progress.get().state.last).toBeNull();
     for (const hash of ["#/stages/map", "#/stages/maths", "#/stages/nope", "#/glossary", "#/library", "#/"]) await go(hash);
-    expect(JSON.parse(window.localStorage.getItem(KEY) ?? "null")).toMatchObject({ version: 1, last: "#/stages/maths" });
+    expect(JSON.parse(window.localStorage.getItem(KEY) ?? "null")).toMatchObject({ version: 2, last: "#/stages/maths" });
   });
 
   it("tells him on every page that the storage is blocked or full, and the page still works", async () => {

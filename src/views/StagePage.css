@@ -11,6 +11,7 @@
 .stage h4 { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
 .stage .card { scroll-margin-top: var(--sp-24); }
 .stage .card:focus { outline: none; }
+.stage .card .pill-new { margin-left: var(--sp-6); vertical-align: middle; }
 
 .standing { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-20); margin: var(--sp-24) 0; padding-top: var(--sp-16); border-top: 1px solid var(--border); font-size: var(--text-sm); }
 .standing dt { margin-bottom: var(--sp-4); color: var(--text); font-weight: var(--weight-semibold); }

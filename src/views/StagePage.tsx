@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Page } from "@/components/Page";
 import { Blocks, plain, Prose } from "@/components/Prose";
-import { StageStatus } from "@/components/StageStatus";
+import { NewTag, StageStatus } from "@/components/StageStatus";
 import type { ContentItem, Exercise, Id, Lesson, OutsideLink, Question, Stage } from "@/content";
 import { stageSize, stepId } from "@/lib/path";
-import { progress, stageProgress, useProgress, type Kind } from "@/lib/progress";
+import { isNew, progress, stageProgress, useProgress, type Kind } from "@/lib/progress";
 import { href } from "@/lib/router";
 import { text } from "@/text";
 import { Button, ButtonLink, Card, Check, EmptyState, Pill, ProgressBar, TextArea } from "@/ui";
@@ -31,19 +31,21 @@ export function StagePage({ stage, at, next }: { stage: Stage | undefined; at?: 
       </Page>
     );
   }
-  const { done, total, full, state: status } = stageProgress(stage, state);
+  const now = stageProgress(stage, state);
+  const { done, total } = now;
+  const added = (kind: Kind, id: Id) => isNew({ kind, id }, stage, state);
   const essential = items.filter((i) => i.essential);
   const extra = items.filter((i) => !i.essential);
   return (
     <Page title={stage.title} lead={stage.question}>
       <div className="stage" ref={body}>
         <div className="stage-head">
-          <StageStatus state={status} />
-          {status !== "preparing" && (
+          <StageStatus progress={now} />
+          {now.state !== "preparing" && (
             <>
               <span>{text.stage.size(stageSize(stage))}</span>
-              <ProgressBar done={done} total={full} label={text.stage.progress} />
-              <span>{text.stage.count(done, total, stage.complete)}</span>
+              <ProgressBar done={done} total={total} label={text.stage.progress} />
+              <span>{text.stage.count(done, total)}</span>
             </>
           )}
         </div>
@@ -52,22 +54,22 @@ export function StagePage({ stage, at, next }: { stage: Stage | undefined; at?: 
 
         {lessons.length > 0 && (
           <Section id="lessons" title={text.stage.lessons}>
-            {lessons.map((l, i) => <LessonCard key={l.id} lesson={l} number={i + 1} />)}
+            {lessons.map((l, i) => <LessonCard key={l.id} lesson={l} number={i + 1} added={added("lesson", l.id)} />)}
           </Section>
         )}
 
         {items.length > 0 && (
           <Section id="items" title={text.stage.items}>
-            {essential.length > 0 && <Items title={text.stage.essential} items={essential} />}
+            {essential.length > 0 && <Items title={text.stage.essential} items={essential} added={(id) => added("item", id)} />}
             {extra.length > 0 && <Items title={text.stage.extra} items={extra} />}
           </Section>
         )}
 
-        {exercise && <Section id="exercise" title={text.stage.exercise}><ExerciseCard exercise={exercise} /></Section>}
+        {exercise && <Section id="exercise" title={text.stage.exercise}><ExerciseCard exercise={exercise} added={added("exercise", exercise.id)} /></Section>}
 
         {questions.length > 0 && (
           <Section id="questions" title={text.stage.questions}>
-            <ol className="stage-list">{questions.map((q) => <QuestionCard key={q.id} question={q} />)}</ol>
+            <ol className="stage-list">{questions.map((q) => <QuestionCard key={q.id} question={q} added={added("question", q.id)} />)}</ol>
           </Section>
         )}
 
@@ -134,11 +136,11 @@ function Outside({ link }: { link: OutsideLink }) {
   return <a className="link" href={link.url} target="_blank" rel="noreferrer">{link.title}<span className="sr-only"> {text.newTab}</span></a>;
 }
 
-function LessonCard({ lesson: l, number }: { lesson: Lesson; number: number }) {
+function LessonCard({ lesson: l, number, added }: { lesson: Lesson; number: number; added: boolean }) {
   return (
     <Card as="article" className="lesson" id={lessonId(l.id)} tabIndex={-1} aria-labelledby={`${lessonId(l.id)}-title`}>
       <header>
-        <span>{text.stage.lessonNumber(number)} · {text.stage.minutes(l.minutes)}</span>
+        <span>{text.stage.lessonNumber(number)} · {text.stage.minutes(l.minutes)}</span>{added && <>{" "}<NewTag /></>}
         <h3 id={`${lessonId(l.id)}-title`}>{l.title}</h3>
       </header>
       <Blocks blocks={l.body} />
@@ -161,7 +163,8 @@ function LessonCard({ lesson: l, number }: { lesson: Lesson; number: number }) {
   );
 }
 
-function Items({ title, items }: { title: string; items: readonly ContentItem[] }) {
+/** Extra content is never new: it does not open the stage again. */
+function Items({ title, items, added }: { title: string; items: readonly ContentItem[]; added?: (id: Id) => boolean }) {
   return (
     <>
       <h3>{title}</h3>
@@ -169,7 +172,7 @@ function Items({ title, items }: { title: string; items: readonly ContentItem[] 
         {items.map((i) => (
           <Card as="li" key={i.id} className="item" id={stepId({ kind: "item", id: i.id })} tabIndex={-1}>
             <div>
-              <h4><Outside link={i} /></h4>
+              <h4><Outside link={i} />{added?.(i.id) && <>{" "}<NewTag /></>}</h4>
               <p className="muted">{i.author}</p>
               <p><Prose>{i.why}</Prose></p>
               <p className="item-facts">
@@ -188,11 +191,11 @@ function Items({ title, items }: { title: string; items: readonly ContentItem[] 
   );
 }
 
-function ExerciseCard({ exercise: e }: { exercise: Exercise }) {
+function ExerciseCard({ exercise: e, added }: { exercise: Exercise; added: boolean }) {
   return (
     <Card as="article" id={stepId({ kind: "exercise", id: e.id })} tabIndex={-1}>
       <header>
-        <span>{text.stage.minutes(e.minutes)}</span>
+        <span>{text.stage.minutes(e.minutes)}</span>{added && <>{" "}<NewTag /></>}
         <h3>{e.title}</h3>
       </header>
       <Blocks blocks={e.task} />
@@ -202,12 +205,12 @@ function ExerciseCard({ exercise: e }: { exercise: Exercise }) {
   );
 }
 
-function QuestionCard({ question: q }: { question: Question }) {
+function QuestionCard({ question: q, added }: { question: Question; added: boolean }) {
   const [shown, setShown] = useState(false);
   const answer = `answer-${q.id}`;
   return (
     <Card as="li" id={stepId({ kind: "question", id: q.id })} tabIndex={-1}>
-      <p className="question"><Prose>{q.question}</Prose></p>
+      <p className="question"><Prose>{q.question}</Prose>{added && <>{" "}<NewTag /></>}</p>
       <div id={answer} hidden={!shown}><p className="block"><Prose>{q.answer}</Prose></p></div>
       <div className="question-actions">
         <Button aria-expanded={shown} aria-controls={answer} onClick={() => setShown(!shown)}>{shown ? text.stage.hideAnswer : text.stage.showAnswer}</Button>

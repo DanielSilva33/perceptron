@@ -71,7 +71,7 @@ export function Sidebar({ route, page, stages }: { route: Route; page: string; s
               <a key={s.id} href={href.stage(s.id)} className={cx("side-item", on && "on")} aria-current={on ? "page" : undefined}>
                 <i className="side-avatar">{s.number}</i>
                 <span>{s.title}</span>{" "}
-                <StageStatusIcon state={stageProgress(s, state).state} />
+                <StageStatusIcon progress={stageProgress(s, state)} />
               </a>
             );
           })}
