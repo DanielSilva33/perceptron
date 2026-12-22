@@ -1,47 +1,17 @@
-// Ported from harnaissance (MIT), web/src/components/ui/button.tsx; changed: always a <button>, no asChild. Licence: THIRD_PARTY/harnaissance/LICENSE.
+// Ported from harnaissance (MIT), web/src/components/ui/button.tsx; changed: always a <button>, no asChild, one look, the shape and
+// the states of every control (ui/Control.css). Licence: THIRD_PARTY/harnaissance/LICENSE.
 import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
+// `not-disabled` and not `enabled`: a link has no enabled state, and it has the same hover.
 const buttonVariants = cva(
-  "font-sans text-base leading-[normal] font-medium text-foreground bg-secondary border border-border rounded-button px-3.5 py-2 cursor-pointer enabled:hover:border-border-strong disabled:opacity-45 disabled:cursor-default",
-  {
-    variants: {
-      variant: {
-        default: "",
-        primary:
-          "bg-primary text-primary-foreground border-primary font-semibold enabled:hover:brightness-106 enabled:hover:border-primary disabled:bg-secondary disabled:text-muted-foreground disabled:border-border disabled:opacity-100",
-        ghost: "bg-transparent border-transparent text-muted-foreground enabled:hover:text-foreground enabled:hover:border-border",
-        danger: "text-destructive",
-        "ghost-danger": "bg-transparent border-transparent text-destructive enabled:hover:text-foreground enabled:hover:border-border",
-        "danger-solid": "bg-bad-bg text-destructive border-bad-border enabled:hover:border-destructive",
-        icon: "bg-transparent border-0 text-muted-foreground text-5xl leading-none px-2 py-0.5 hover:text-foreground phone:min-w-10 phone:min-h-10",
-      },
-      size: {
-        default: "",
-        sm: "min-h-8 px-3 py-1 text-sm flex-none",
-      },
-    },
-    defaultVariants: { variant: "default", size: "default" },
-  },
+  "inline-flex items-center justify-center min-h-(--control) px-(--control-x) py-1.5 font-sans text-base leading-[1.35] font-medium text-foreground bg-secondary border border-border rounded-button cursor-pointer not-disabled:hover:bg-hover not-disabled:hover:border-border-strong disabled:opacity-(--disabled) disabled:cursor-default",
 );
 
-type ButtonProps = React.ComponentProps<"button"> & VariantProps<typeof buttonVariants>;
-
 /** The one button. `type` defaults to "button": pass `type="submit"` for the one that submits a form. */
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { className, variant, size, type = "button", ...props },
-  ref,
-) {
-  return (
-    <button
-      ref={ref}
-      data-slot="button"
-      type={type}
-      className={cn(buttonVariants({ variant, size }), className)}
-      {...props}
-    />
-  );
+const Button = React.forwardRef<HTMLButtonElement, React.ComponentProps<"button">>(function Button({ className, type = "button", ...props }, ref) {
+  return <button ref={ref} data-slot="button" type={type} className={cn(buttonVariants(), className)} {...props} />;
 });
 
-export { Button, buttonVariants, type ButtonProps };
+export { Button, buttonVariants };

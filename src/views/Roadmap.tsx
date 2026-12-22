@@ -9,7 +9,7 @@ import { text } from "@/text";
 import { Card, CardLink, EmptyState, ProgressBar, ProgressMark, ProgressTrack } from "@/ui";
 import "./Roadmap.css";
 
-const TONE = { preparing: "quiet", not_started: "quiet", in_progress: undefined, done: "ok" } as const;
+const TONE = { preparing: "quiet", not_started: "quiet", in_progress: "now", done: "ok" } as const;
 
 /** How far he is and where he goes on, then the stages in order; the empty state only while there are none. */
 export function Roadmap({ stages }: { stages: readonly Stage[] }) {

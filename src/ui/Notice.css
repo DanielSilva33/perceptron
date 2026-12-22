@@ -1,4 +1,4 @@
 /* Notice: something he should know, over the page and not in place of it. */
-.card.notice { flex: none; margin: var(--sp-16) var(--sp-28) 0; padding: var(--sp-12) var(--sp-16); background: var(--warn-bg); border-color: var(--warn-border); }
+.card.notice { flex: none; margin: var(--sp-16) var(--sp-28) 0; }
 .notice strong { color: var(--warn); font-weight: var(--weight-semibold); }
 @media (max-width: 760px) { .card.notice { margin: var(--sp-12) var(--sp-16) 0; } }

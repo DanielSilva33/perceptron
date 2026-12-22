@@ -6,14 +6,14 @@
 .roadmap-total p { color: var(--text-soft); }
 .roadmap-total strong { margin-right: var(--sp-4); color: var(--text); font-size: 48px; font-weight: var(--weight-semibold); letter-spacing: -0.04em; line-height: 1.2; }
 .roadmap-total .progress-track { margin: var(--sp-8) 0; }
-.roadmap-continue { position: relative; margin: 0; padding: var(--sp-24) 64px var(--sp-24) var(--sp-24); }
-.roadmap-continue > span, .roadmap-continue > strong { display: block; }
+.roadmap-continue { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-20); margin: 0; }
+.roadmap-continue > span, .roadmap-continue > strong { grid-column: 1; }
 .roadmap-continue > span { color: var(--text-soft); }
 .roadmap-continue > .roadmap-kind { color: var(--accent-fg); font-size: var(--text-xs); font-weight: var(--weight-semibold); }
 .roadmap-continue > strong { margin: var(--sp-4) 0; font-size: var(--text-5xl); font-weight: var(--weight-semibold); letter-spacing: -0.02em; line-height: 1.25; }
-.roadmap-continue > svg { position: absolute; top: calc(50% - 10px); right: var(--sp-24); fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.roadmap-continue > svg { grid-area: 1 / 2 / span 3; align-self: center; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-.roadmap-rest { margin: 0; padding: var(--sp-24); }
+.roadmap-rest { margin: 0; }
 .roadmap-rest > strong { font-size: var(--text-3xl); font-weight: var(--weight-semibold); }
 
 /* The path: a line through the marks, solid where he has been. */
@@ -24,7 +24,7 @@
 .roadmap-list > li:first-child::before { top: 50%; }
 .roadmap-list > li:last-child::before { bottom: 50%; }
 .roadmap-list .progress-mark { position: relative; }
-.roadmap-list .stage-card { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--sp-28); align-items: center; margin: 0; padding: var(--sp-12) var(--sp-18); }
+.roadmap-list .stage-card { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--sp-28); align-items: center; margin: 0; }
 .stage-card h3 { margin: 0 0 var(--sp-2); color: var(--text); font-size: var(--text-lg); letter-spacing: 0; text-transform: none; }
 .stage-card p { font-size: var(--text-base); }
 .stage-facts { display: grid; grid-template-columns: auto 1fr; gap: var(--sp-8); align-items: center; color: var(--muted); font-size: var(--text-xs); }
@@ -32,7 +32,6 @@
 .stage-size { text-align: right; }
 
 /* Where he is now stands out from the path. */
-.roadmap-list > li[data-state="in_progress"] .stage-card { padding-block: var(--sp-20); border-color: var(--accent-soft); }
 .roadmap-list > li[data-state="in_progress"] h3 { font-size: var(--text-3xl); }
 
 @media (max-width: 1000px) {

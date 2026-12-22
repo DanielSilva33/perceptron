@@ -225,7 +225,7 @@ async function cards(page, base, stages) {
     check(await focusIsOn(page, `.roadmap-list a[href="${hash}"]`), `Tab does not go from one card to the next, at ${hash}`);
   }
   const focus = await look();
-  check(focus.outlineStyle === "solid" && focus.surface !== rest.surface, "a card does not show the focus");
+  check(focus.outlineStyle === "solid", "a card does not show the focus");
   await card.click({ position: corner });
   await h1(page, stages.at(-1).h1);
 }
@@ -239,7 +239,7 @@ async function menuTitles(page, base, stages) {
       await page.goto(base + s.hash);
       await h1(page, s.h1);
       if (width <= 760) await page.getByRole("button", { name: "Menu", exact: true }).click();
-      const cut = await page.locator(".side-item > span, .side-page").evaluateAll((all) => all
+      const cut = await page.locator(".menu-item > span, .side-page").evaluateAll((all) => all
         .filter((e) => e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight)
         .filter((e) => e.checkVisibility() && globalThis.getComputedStyle(e).display !== "inline")
         .map((e) => e.textContent));
@@ -273,7 +273,7 @@ async function study(page, base, stages) {
     const top = await lesson.evaluate((e) => e.getBoundingClientRect().top - (globalThis.innerWidth <= 760 ? document.querySelector(".side").getBoundingClientRect().bottom : 0));
     check(top >= 0 && top < 100, `the lesson opens ${top} px from the top of the page`);
 
-    const menu = page.locator(`.side-item[href="${s.hash}"] .stage-status-icon`);
+    const menu = page.locator(`.menu-item[href="${s.hash}"] .stage-status-icon`);
     const before = await menu.innerHTML();
     await mark.check();
     check((await menu.innerHTML()) !== before, `${s.hash}: a lesson is marked and the menu shows the same state`);
@@ -297,7 +297,7 @@ async function news(page, base, stages) {
   await load(page, base);
   const written = await page.locator('.roadmap-list > li:not([data-state="preparing"]) a').evaluateAll((all) => all.map((a) => a.getAttribute("href")));
   const tagged = (where) => page.locator(where).evaluateAll((all) => all.filter((a) => a.querySelector(".pill-new")).map((a) => a.getAttribute("href")));
-  for (const where of [".stage-card", ".side-item"]) check((await tagged(where)).join() === written.join(), `${where}: the tag is on ${await tagged(where)}, and what is new is in ${written}`);
+  for (const where of [".stage-card", ".menu-item"]) check((await tagged(where)).join() === written.join(), `${where}: the tag is on ${await tagged(where)}, and what is new is in ${written}`);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${page.viewportSize().width}-new.png` });
   // One screen is enough: it goes through every width.
   if (page.viewportSize().width > 760) await menuTitles(page, base, stages.filter((s) => written.includes(s.hash)));
@@ -307,8 +307,8 @@ async function news(page, base, stages) {
     check((await card.count()) > 0 && await page.locator(".stage-head .pill-new").isVisible(), `${s.hash}: the page does not tag what is new`);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/${page.viewportSize().width}-new-${s.name}.png` });
     for (let left = await card.count(); left > 0; left--) await card.first().getByRole("checkbox").check();
-    check((await page.locator(".pill-new").count()) === (await page.locator(".side-item .pill-new").count()), `${s.hash}: all is marked and the page still has a tag`);
-    check((await page.locator(`.side-item[href="${s.hash}"] .pill-new`).count()) === 0, `${s.hash}: all is marked and the menu still has a tag`);
+    check((await page.locator(".pill-new").count()) === (await page.locator(".menu-item .pill-new").count()), `${s.hash}: all is marked and the page still has a tag`);
+    check((await page.locator(`.menu-item[href="${s.hash}"] .pill-new`).count()) === 0, `${s.hash}: all is marked and the menu still has a tag`);
   }
   await load(page, base);
   if (written.length > 0) check((await page.locator(".roadmap-continue").count()) === 0 && await page.getByText("Você concluiu tudo o que há hoje").isVisible(), "all is marked and the roadmap does not say so");

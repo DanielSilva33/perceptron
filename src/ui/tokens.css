@@ -5,6 +5,7 @@
   --bg: #0b0b0c;
   --surface: #151517;
   --surface-2: #1b1b1e;
+  --hover: #232327;
   --side: #0e0e10;
   --border: #26262a;
   --border-strong: #3a3a40;
@@ -90,13 +91,8 @@
 
   /* Radius */
   --radius-xs: 6px;
-  --radius-sm: 8px;
-  --radius-row: 9px;
   --radius-button: 10px;
-  --radius-input: 12px;
-  --radius-lg: 14px;
   --radius-card: 16px;
-  --radius-modal: 18px;
   --radius-chip: 999px;
 
   /* Shadows */
@@ -116,9 +112,15 @@
   --z-overlay: 20;
   --z-toast: 30;
 
-  /* Touch: the smallest tap target on a phone (below 760px). */
-  --touch: 44px;
+  /* The one size of what he presses or fills in, and the one spacing of a card. */
+  --control: 36px;
+  --control-x: 12px;
+  --card-y: 18px;
+  --card-x: 20px;
+  --disabled: 0.45;
 }
+/* On a phone, a finger needs 44px. */
+@media (max-width: 760px) { :root { --control: 44px; --card-y: 16px; --card-x: 16px; } }
 
 /*
  * shadcn/ui's variables, from the tokens above, so its components follow them.

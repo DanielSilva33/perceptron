@@ -1,0 +1,11 @@
+/* Ported from harnaissance (MIT), web/src/Sidebar.css; changed: the shape and the states of every other control.
+   Licence: THIRD_PARTY/harnaissance/LICENSE. */
+/* MenuItem: a control with no surface until he points at it or is on its page. */
+.menu-item { display: flex; }
+.menu-item:not(:hover, [aria-current]) { background: transparent; border-color: transparent; color: var(--muted); }
+/* A long title takes a second line: it is never cut. */
+.menu-item > span:first-of-type { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.menu-item > svg { flex: none; width: 20px; fill: none; stroke: var(--subtle); stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+.menu-item:hover > svg, .menu-item[aria-current] > svg { stroke: var(--text); }
+.menu-number { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: var(--radius-xs); background: var(--surface-2); border: 1px solid var(--border); color: var(--text-soft); font: var(--weight-semibold) var(--text-3xs)/1 var(--sans); }
+.menu-item[aria-current] > .menu-number { background: var(--text); color: var(--side); border-color: var(--text); }

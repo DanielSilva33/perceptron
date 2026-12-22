@@ -114,7 +114,7 @@ describe("what is added to a stage he had finished", () => {
     const el = render(<App stages={[{ ...FULL, lessons, items, exercise, questions }, { ...never, lessons: [lesson("three"), lesson("four")] }]} />);
     const row = el.querySelector(".roadmap-list > li");
     expect([words(row?.querySelector(".stage-status")), words(row?.querySelector(".stage-count"))]).toEqual(["Em andamento Novo", "1 de 5 passos concluídos"]);
-    expect([tags(el, ".stage-card"), tags(el, ".side-item")]).toEqual([[href.stage("full")], [href.stage("full")]]);
+    expect([tags(el, ".stage-card"), tags(el, ".menu-item")]).toEqual([[href.stage("full")], [href.stage("full")]]);
 
     await go(href.stage("full"));
     expect(words(el.querySelector(".stage-head .stage-status"))).toBe("Em andamento Novo");
@@ -122,7 +122,7 @@ describe("what is added to a stage he had finished", () => {
     const left = ["lesson-two", "item-must", "exercise-ex", "question-q"];
     for (const name of [`${marks.lesson}: Título two`, `${marks.item}: Item must`, `${marks.exercise}: Fazer`, `${marks.question}: Por quê?`]) {
       expect(tags(el, ".stage .card")).toEqual(left);
-      expect(tags(el, ".side-item")).toEqual([href.stage("full")]);
+      expect(tags(el, ".menu-item")).toEqual([href.stage("full")]);
       click(check(el, name));
       left.shift();
     }

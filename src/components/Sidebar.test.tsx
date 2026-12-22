@@ -20,7 +20,7 @@ const current = (el: Element) => [...el.querySelectorAll('[aria-current="page"]'
 describe("Sidebar", () => {
   it("lists the pages, and says there are no stages yet", () => {
     const el = render(<Sidebar route={{ name: "library" }} page="Biblioteca" stages={[]} />);
-    expect([...el.querySelectorAll(".side-item")].map((a) => a.textContent)).toEqual(["Trilha", "Biblioteca", "Glossário"]);
+    expect([...el.querySelectorAll(".menu-item")].map((a) => a.textContent)).toEqual(["Trilha", "Biblioteca", "Glossário"]);
     expect(el.querySelector(".side-empty")?.textContent).toBe(text.nav.noStages);
     expect(current(el)).toEqual(["#/library"]);
   });
@@ -63,7 +63,7 @@ describe("Sidebar", () => {
     act(() => button?.click());
     expect(button?.getAttribute("aria-expanded")).toBe("true");
     expect(button?.textContent).toBe(text.menu.close);
-    act(() => { el.querySelector(".side-item")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
+    act(() => { el.querySelector(".menu-item")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
     expect(button?.getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(button);
   });

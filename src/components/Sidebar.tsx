@@ -5,7 +5,7 @@ import type { Stage } from "@/content";
 import { stageProgress, useProgress } from "@/lib/progress";
 import { href, type Route } from "@/lib/router";
 import { text } from "@/text";
-import { cx } from "@/ui";
+import { Button, MenuItem } from "@/ui";
 import { StageStatusIcon } from "./StageStatus";
 import "./Sidebar.css";
 
@@ -46,35 +46,22 @@ export function Sidebar({ route, page, stages }: { route: Route; page: string; s
       <div className="side-bar">
         <a className="brand" href={href.roadmap} aria-label={text.brandHome}>{text.brand}</a>
         <span className="side-page">{page}</span>
-        <button ref={toggle} type="button" className="side-toggle" aria-expanded={open} aria-controls="side-body" onClick={() => setOpenAt(open ? null : at)}>
+        <Button ref={toggle} className="side-toggle" aria-expanded={open} aria-controls="side-body" onClick={() => setOpenAt(open ? null : at)}>
           {open ? text.menu.close : text.menu.open}
-        </button>
+        </Button>
       </div>
       <div id="side-body" className="side-body" onClick={onLink}>
         <nav className="side-band" aria-label={text.nav.primary}>
-          {NAV.map((n) => {
-            const on = route.name === n.key;
-            return (
-              <a key={n.key} href={href[n.key]} className={cx("side-item", on && "on")} aria-current={on ? "page" : undefined}>
-                <svg className="side-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d={n.icon} /></svg>
-                <span>{text.nav[n.key]}</span>
-              </a>
-            );
-          })}
+          {NAV.map((n) => <MenuItem key={n.key} href={href[n.key]} current={route.name === n.key} icon={n.icon}>{text.nav[n.key]}</MenuItem>)}
         </nav>
         <nav className="side-band side-stages" aria-labelledby="side-stages">
           <div className="side-section-head" id="side-stages">{text.nav.stages}</div>
           {stages.length === 0 && <p className="side-empty">{text.nav.noStages}</p>}
-          {stages.map((s) => {
-            const on = route.name === "stage" && route.id === s.id;
-            return (
-              <a key={s.id} href={href.stage(s.id)} className={cx("side-item", on && "on")} aria-current={on ? "page" : undefined}>
-                <i className="side-avatar">{s.number}</i>
-                <span>{s.title}</span>{" "}
-                <StageStatusIcon progress={stageProgress(s, state)} />
-              </a>
-            );
-          })}
+          {stages.map((s) => (
+            <MenuItem key={s.id} href={href.stage(s.id)} current={route.name === "stage" && route.id === s.id} number={s.number} end={<StageStatusIcon progress={stageProgress(s, state)} />}>
+              {s.title}
+            </MenuItem>
+          ))}
         </nav>
       </div>
     </aside>

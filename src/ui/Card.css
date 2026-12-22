@@ -1,14 +1,18 @@
-/* Ported from harnaissance (MIT), web/src/ui/Card.css; changed: no metrics or tables, a card that is a link. Licence: THIRD_PARTY/harnaissance/LICENSE. */
-/* Card: the surface every section of a page sits on. */
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: var(--sp-18) var(--sp-20); margin-bottom: var(--sp-16); }
-
-.card-link { display: block; color: var(--text); cursor: pointer; }
+/* Ported from harnaissance (MIT), web/src/ui/Card.css; changed: no metrics or tables, tones, a card that is a link. Licence: THIRD_PARTY/harnaissance/LICENSE. */
+/* Card: the surface every section of a page sits on. One corner and one spacing; a page only lays out what is in it. */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: var(--card-y) var(--card-x); margin-bottom: var(--sp-16); }
 .card-quiet { background: transparent; }
 .card-accent { background: var(--accent-bg); border-color: var(--accent-border); }
+.card-now { border-color: var(--accent-soft); }
 .card-ok { background: var(--ok-tint); border-color: var(--ok-border); }
-.card-link:hover, .card-link:focus-visible { background: var(--surface-2); border-color: var(--focus); }
-.card-accent:hover, .card-accent:focus-visible { background: var(--accent-bg-strong); border-color: var(--accent-soft); }
-.card-ok:hover, .card-ok:focus-visible { background: var(--ok-bg); border-color: var(--ok); }
+.card-warn { background: var(--warn-bg); border-color: var(--warn-border); }
+
+/* The same change on every one: a lighter surface and a stronger line, in its own tone. The focus is the ring of base.css. */
+.card-link { display: block; color: var(--text); cursor: pointer; }
+.card-link:hover { background: var(--hover); border-color: var(--border-strong); }
+.card-accent.card-link:hover { background: var(--accent-bg-strong); border-color: var(--accent-soft); }
+.card-now.card-link:hover { border-color: var(--accent); }
+.card-ok.card-link:hover { background: var(--ok-bg); border-color: var(--ok); }
 @media (prefers-reduced-motion: no-preference) {
   .card-link { transition: background-color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out); }
 }

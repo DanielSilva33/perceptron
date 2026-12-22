@@ -4,8 +4,6 @@
 .stage-head { display: grid; grid-template-columns: auto auto minmax(80px, 1fr) auto; gap: var(--sp-14); align-items: center; color: var(--muted); font-size: var(--text-sm); }
 .stage-why { max-width: 68ch; color: var(--text); font-size: var(--text-xl); line-height: 1.6; }
 
-.stage .card { padding: var(--sp-24); }
-.stage .diagram .card { padding: var(--sp-12) var(--sp-14); }
 .stage .card > header { margin-bottom: var(--sp-16); color: var(--muted); font-size: var(--text-xs); }
 .stage .card > header h3 { margin: var(--sp-2) 0 0; color: var(--text); font-size: var(--text-4xl); letter-spacing: -0.01em; line-height: 1.3; text-transform: none; }
 .stage h4 { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
@@ -21,7 +19,7 @@
 .sources ul { margin: var(--sp-4) 0 0; padding-left: var(--sp-18); }
 
 .stage-list { list-style: none; margin: 0; padding: 0; }
-.stage .stage-list > .card { margin-bottom: var(--sp-10); padding: var(--sp-16) var(--sp-20); }
+.stage .stage-list > .card { margin-bottom: var(--sp-10); }
 .stage .item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-20); align-items: center; }
 .item-facts { display: flex; flex-wrap: wrap; gap: var(--sp-6); margin-top: var(--sp-10); }
 .question { margin-bottom: var(--sp-12); font-size: var(--text-lg); font-weight: var(--weight-medium); }
@@ -31,7 +29,6 @@
 @media (max-width: 760px) {
   .stage-head { grid-template-columns: auto 1fr; }
   .stage-head .progress, .stage-head > :last-child { grid-column: 1 / -1; }
-  .stage .card { padding: var(--sp-18) var(--sp-16); }
   /* The bar with the menu stays on top. */
   .stage .card { scroll-margin-top: 72px; }
   .standing, .stage .item { grid-template-columns: minmax(0, 1fr); }

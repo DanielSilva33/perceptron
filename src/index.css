@@ -49,6 +49,7 @@
 
   /* The rest of our palette, for what shadcn has no name for. */
   --color-surface: var(--surface);
+  --color-hover: var(--hover);
   --color-surface-2: var(--surface-2);
   --color-soft: var(--text-soft);
   --color-subtle: var(--subtle);
@@ -95,11 +96,8 @@
 
   --radius: var(--radius-button);
   --radius-xs: var(--radius-xs);
-  --radius-sm: var(--radius-sm);
   --radius-button: var(--radius-button);
-  --radius-input: var(--radius-input);
   --radius-card: var(--radius-card);
-  --radius-modal: var(--radius-modal);
   --radius-chip: var(--radius-chip);
 
   --shadow-modal: var(--shadow-modal);

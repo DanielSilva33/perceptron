@@ -7,5 +7,5 @@ export { Button };
 
 /** A link with the button's look: it goes somewhere, a Button does something. */
 export function ButtonLink({ className, ...rest }: ComponentProps<"a">) {
-  return <a className={cn(buttonVariants(), "inline-flex items-center hover:border-border-strong phone:min-h-11", className)} {...rest} />;
+  return <a data-slot="button" className={cn(buttonVariants(), className)} {...rest} />;
 }

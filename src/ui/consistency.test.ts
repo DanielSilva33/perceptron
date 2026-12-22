@@ -20,8 +20,7 @@ it("takes every corner from the radius tokens", () => {
 });
 
 it("builds buttons and corners only in the shared parts", () => {
-  // The phone menu's toggle is the one button that is not an action on content.
-  const allowed = ["../components/ui/button.tsx", "../components/Sidebar.tsx"];
+  const allowed = ["../components/ui/button.tsx"];
   const own = Object.entries(tsx)
     .filter(([file, text]) => (!allowed.includes(file) && /<button\b|role=\W{0,3}button\b|createElement\(\W?button\b/.test(text)) || /rounded-\[/.test(text))
     .map(([file]) => file);
