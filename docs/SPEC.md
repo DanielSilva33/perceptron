@@ -18,7 +18,7 @@ Built end to end by Ultron (board, sessions, gate, review), as its first real pr
 
 ## Progress
 
-- He marks a lesson, a content item, the exercise and each question as done, and can undo it. A stage is done when its lessons, essential content, exercise and questions are, and only once its content is complete: each stage says in its data if it is. A stage with nothing to mark yet shows only that it is in preparation.
+- He marks a lesson, a content item, the exercise and each question as done, and can undo it. A stage is done when all it has today is marked: its lessons, essential content, exercise and questions. When something is added to a stage he had finished, it is in progress again with the real count, and the tag "Novo" is on the stage and on each new thing until he marks it (Daniel, 2026-12-22). A stage he never finished has no tag. A stage with nothing to mark yet shows only that it is in preparation.
 - The site keeps the last place he was, and one free-text note per stage.
 - Saved in the browser (localStorage) with a version number, behind one module, so a backend can replace it later. Export and import of a JSON file is the backup. A file that is broken or from a newer version changes nothing and says why.
 

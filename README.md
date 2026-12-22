@@ -28,7 +28,7 @@ What the gate does by itself, so new content does not have to edit it:
 - `src/text/`: every word the site shows. `pt.ts` is the only language; another one is a file of the type `Text`. ESLint refuses text written in a component.
 - `src/content/`: what the site teaches, as data. `types.ts` is the model, `stages/` has one file per stage, `glossary.ts` has the terms. `check.ts` finds the mistakes (a missing or empty field, a repeated id, a broken internal link, an outside link without the date it was checked, more than four essential items, a stage marked `complete` that lacks a part) and `content.test.ts` runs it in the gate. A link inside the site is written `[words](glossary:<id>)`, `[words](stage:<id>)` or `[words](lesson:<id>)`.
 - `src/lib/router.ts`: the addresses. `#/`, `#/library`, `#/glossary`, `#/stages/<id>`, `#/stages/<id>/<lesson>`, `#/stages/<id>/<item, exercise or question>:<its id>`, and not found for the rest.
-- `src/lib/progress.ts`: the saved progress, and the only file that touches the browser's storage. Marks, last place, notes, export, import, and the rule for when a stage is done.
+- `src/lib/progress.ts`: the saved progress, and the only file that touches the browser's storage. Marks, what each stage had when he finished it, last place, notes, export, import, and the rules for when a stage is done and what in it is new.
 - `src/lib/path.ts`: what the roadmap says of the whole path: the size of a stage, and where he goes on.
 - `src/views/`: one file per page. `src/components/`: the frame (Shell, Sidebar, Page), and the text of the content with its links (Prose).
 - `src/ui/`, `src/components/ui/`, `src/index.css`: the design system. Tokens in `ui/tokens.css`. Tailwind makes utilities only from the two `ui` folders; a page uses its own CSS file and the tokens.
@@ -43,8 +43,10 @@ What the gate does by itself, so new content does not have to edit it:
 - **The progress never writes over what it cannot read.** A broken state is copied to `perceptron.progress.unreadable.<time>` before a new one takes its place; the state of a newer site is left alone. With the storage blocked or full, the site goes on in memory and says so on every page.
 - **An import replaces the progress, it does not merge.** It is the way back to a backup, so a mark undone since then must come back as the file has it.
 - **The last place is the lesson he scrolled to, or the stage when he only opened it.** A look at the glossary or the roadmap does not move it, and opening the same stage again does not lose the lesson. From there the roadmap offers the next thing not marked: a lesson, an essential item, the exercise or a question, in that stage and then in the ones after it. When all that is written is marked, it says so and links nowhere.
-- **A stage is `complete: false` until all of it is written.** Until then it is never done and its bar never fills, however much he marks; the count says the rest is in preparation. Whoever writes the last part changes the flag, and the content check refuses it if a part is missing.
-- **Extra content does not count.** The size, the count and the state of a stage are of what it takes to finish it.
+- **Done is done.** A stage is done when all it has today is marked, with more to be written or not. The progress keeps what the stage had then, so what is added later opens it again and is tagged "Novo" until he marks it. Undoing a mark of a done stage takes the finish back: what is added after that is not new. A new step needs a new id; a changed text under the same id is not new.
+- **A save of version 1 did not say what was finished.** Every site that wrote one had a single thing to mark, the lesson `four-names`, so who had marked it had finished `map`.
+- **A stage is `complete: false` until all of it is written.** Only the content check reads it: whoever writes the last part changes the flag, and the check refuses it if a part is missing.
+- **Extra content does not count.** The size, the count and the state of a stage are of what it takes to finish it, so new extra content opens no stage and has no tag.
 - **Dark only.** The light palette of the original was left out: no part of the site switches to it.
 
 ## Dependencies
