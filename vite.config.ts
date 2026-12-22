@@ -14,5 +14,5 @@ export default defineConfig({
   // No inlining: a small asset would become a `data:` address, which `img-src 'self'` and `font-src 'self'` refuse.
   build: { outDir: "dist", assetsInlineLimit: 0, sourcemap: false, target: "es2023", modulePreload: { polyfill: false } },
   // allowOnly: Vitest accepts `.only` outside a CI, and the gate runs outside one.
-  test: { environment: "node", include: ["src/**/*.test.{ts,tsx}"], allowOnly: false },
+  test: { css: true, environment: "node", include: ["src/**/*.test.{ts,tsx}"], allowOnly: false },
 });

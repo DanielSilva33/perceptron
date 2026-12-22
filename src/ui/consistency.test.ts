@@ -9,7 +9,8 @@ it("takes every corner from the radius tokens", () => {
       .filter((m) => !(m[1] ?? "").trim().split(/\s+/).every((v) => /^(var\(--radius-[a-z]+\)|0|inherit)$/.test(v)))
       .map((m) => `${file}: ${m[0]}`),
   );
-  expect(Object.keys(css).length).toBeGreaterThan(3);
+  // Vitest hands out empty styles unless `test.css` is on, and an empty file has no wrong corner.
+  expect(Object.values(css).filter((text) => text.includes("border-radius: var(--radius-")).length).toBeGreaterThan(1);
   expect(own).toEqual([]);
 });
 
