@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { App } from "./App";
-import type { Stage } from "./content";
+import { stages, type Stage } from "./content";
 import { go, render, unmount } from "./test/render";
 import { text } from "./text";
 
@@ -36,6 +36,13 @@ describe("App", () => {
     await go("#/stages/maths");
     expect(words(el.querySelector("h1"))).toBe("A matemática");
     expect(words(el.querySelector(".empty-state h2"))).toBe(text.stage.empty.title);
+  });
+
+  it("lists every stage of the site in the menu, each linking to its page", () => {
+    const el = render(<App stages={stages} />);
+    const links = [...el.querySelectorAll('nav a[href^="#/stages/"]')];
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(stages.map((s) => `#/stages/${s.id}`));
+    expect(links.map((a) => words(a.querySelector("span")))).toEqual(stages.map((s) => s.title));
   });
 
   it("moves the focus to a new page, and leaves it alone on the first one", async () => {
