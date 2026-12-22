@@ -50,7 +50,7 @@ Built end to end by Ultron (board, sessions, gate, review), as its first real pr
 
 ## Look
 
-The clean, dense, professional look of Luciano's fronts: the harnaissance web design (MIT), already ported to Ultron in `~/www/ultron/web` (`src/ui`, tokens, sidebar). Reuse it with the licence and the credit. Works on a phone. Accessible: keyboard, contrast, focus, reduced motion.
+The clean, dense, professional look of Luciano's fronts: the harnaissance web design (MIT), already ported to Ultron's web front-end (`src/ui`, tokens, sidebar). Reuse it with the licence and the credit. Works on a phone. Accessible: keyboard, contrast, focus, reduced motion.
 
 ## Technical limits
 
