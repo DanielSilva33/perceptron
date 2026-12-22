@@ -1,7 +1,8 @@
 // Smoke: the built site in a real Chrome, at desktop and phone width. Every address, and every stage the menu lists,
 // shows its page with no console error, no missing or refused file, no request to another host and nothing wider than
 // the screen; the keyboard reaches the content and the phone menu opens and closes. The last stage opened is saved, and with
-// the storage blocked every page still opens and says so. New stages need no change here.
+// the storage blocked every page still opens and says so. A card of the roadmap is one link, anywhere on it; no title in the
+// menu is cut; what he marks and the lesson where he stopped are on the roadmap after a load. New stages need no change here.
 //
 //   ULTRON_PLAYWRIGHT=<path to playwright> node scripts/smoke.mjs     serves dist/
 //   PORT=<port>                                                       serves it there; default: a free port
@@ -172,6 +173,91 @@ async function phone(page, base) {
   check(!(await body.isVisible()), "the phone menu stays open after a navigation");
 }
 
+/** The whole card of a stage is its link: the hand and the hover at its far corner, one stop of the keyboard, a ring on it. */
+async function cards(page, base, stages) {
+  await load(page, base);
+  const all = page.locator(".roadmap-list > li");
+  check((await all.count()) === stages.length, `the roadmap has ${await all.count()} cards for ${stages.length} stages`);
+  if (stages.length === 0) return;
+  const card = all.last().locator("a");
+  await card.scrollIntoViewIfNeeded();
+  const look = () => card.evaluate((a) => {
+    const { backgroundColor, borderColor, cursor, outlineStyle } = globalThis.getComputedStyle(a);
+    return { surface: `${backgroundColor} ${borderColor}`, cursor, outlineStyle };
+  });
+  await page.mouse.move(0, 0);
+  const rest = await look();
+  const { width, height } = await card.boundingBox();
+  const corner = { x: width - 12, y: height - 6 };
+  await card.hover({ position: corner });
+  const hover = await look();
+  check(hover.cursor === "pointer", `the cursor on a card is ${hover.cursor}`);
+  check(hover.surface !== rest.surface, "a card looks the same under the mouse");
+  await page.mouse.move(0, 0);
+
+  await page.locator(".roadmap-continue").focus();
+  for (const { hash } of stages) {
+    await page.keyboard.press("Tab");
+    check(await focusIsOn(page, `.roadmap-list a[href="${hash}"]`), `Tab does not go from one card to the next, at ${hash}`);
+  }
+  const focus = await look();
+  check(focus.outlineStyle === "solid" && focus.surface !== rest.surface, "a card does not show the focus");
+  await card.click({ position: corner });
+  await h1(page, stages.at(-1).h1);
+}
+
+/** Every title in the menu, and the page's name in the phone's bar, is whole at any width. */
+async function menuTitles(page, base, stages) {
+  const size = page.viewportSize();
+  for (const width of [320, 390, 760, 761, 1024, 1440]) {
+    await page.setViewportSize({ width, height: size.height });
+    for (const s of stages) {
+      await page.goto(base + s.hash);
+      await h1(page, s.h1);
+      if (width <= 760) await page.getByRole("button", { name: "Menu", exact: true }).click();
+      const cut = await page.locator(".side-item > span, .side-page").evaluateAll((all) => all
+        .filter((e) => e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight)
+        .filter((e) => e.checkVisibility() && globalThis.getComputedStyle(e).display !== "inline")
+        .map((e) => e.textContent));
+      check(cut.length === 0, `at ${width} px the menu cuts ${cut.join(", ")}`);
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      check(over <= 0, `${s.hash}: ${over} px wider than a screen of ${width}`);
+    }
+  }
+  await page.setViewportSize(size);
+}
+
+/** Reads the first lesson of the site, goes back to it from the roadmap, marks it, and finds the mark there after a load. */
+async function study(page, base, stages) {
+  for (const s of stages) {
+    await load(page, base + s.hash);
+    const lesson = page.locator(".lesson").first();
+    if ((await lesson.count()) === 0) continue;
+    const title = await lesson.locator("h3").first().textContent();
+    const mark = lesson.getByRole("checkbox");
+    // He reads to its end, so it is the lesson where he stopped.
+    await mark.scrollIntoViewIfNeeded();
+    await page.goto(base);
+    const go = page.locator(".roadmap-continue");
+    const said = await go.textContent();
+    check(said.includes(s.h1) && said.includes(title), `the continue card says "${said}", not ${s.h1} and ${title}`);
+    await go.click();
+    await h1(page, s.h1);
+    check(await focusIsOn(page, ".lesson"), "the continue card does not open the page at the lesson");
+    const top = await lesson.evaluate((e) => e.getBoundingClientRect().top - (globalThis.innerWidth <= 760 ? document.querySelector(".side").getBoundingClientRect().bottom : 0));
+    check(top >= 0 && top < 100, `the lesson opens ${top} px from the top of the page`);
+
+    await mark.check();
+    await load(page, base);
+    const row = page.locator(`.roadmap-list > li:has(a[href="${s.hash}"])`);
+    check((await row.getAttribute("data-state")) !== "not_started", `${s.hash}: a lesson is marked and the roadmap says the stage is not started`);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/${page.viewportSize().width}-started.png`, fullPage: true });
+    await page.goto(base + s.hash);
+    await mark.uncheck();
+    return;
+  }
+}
+
 const NOTICE = "Seu progresso não está sendo salvo";
 
 /** The last stage opened is still known after a full load, and nobody is told of a problem there is not. */
@@ -209,16 +295,21 @@ try {
   }
   const chrome = process.env.PERCEPTRON_CHROME;
   browser = await chromium.launch(chrome ? { executablePath: chrome } : { channel: "chrome" });
-  for (const [screen, walk] of Object.entries({ desktop, phone })) {
+  // Each screen has its own storage, so they run side by side; both run to their end, whatever happens to the other.
+  const runs = await Promise.allSettled(Object.entries({ desktop, phone }).map(async ([screen, walk]) => {
     const page = await open(browser, base, screen);
     const stages = await menuStages(page, base);
     const emptyStages = await everyPage(page, base, screen, stages);
     await walk(page, base, stages);
+    await cards(page, base, stages);
+    if (screen === "desktop") await menuTitles(page, base, stages);
+    await study(page, base, stages);
     await saves(page, base, stages);
     await blockedStorage(page, base, stages);
     await page.context().close();
     summary = `${PAGES.length} pages and ${stages.length} stages (${emptyStages} still empty) at ${Object.keys(SCREENS).length} widths, ${base}`;
-  }
+  }));
+  for (const r of runs) if (r.status === "rejected") fail(r.reason instanceof Error ? r.reason.message : String(r.reason));
 } catch (e) {
   fail(e instanceof Error ? e.message : String(e));
 } finally {
