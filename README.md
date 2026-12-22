@@ -13,7 +13,8 @@ To see the site, run `docker compose up --build` and open <http://127.0.0.1:7740
 | `docker compose up --build` | the site on <http://127.0.0.1:7740>, this machine only |
 | `npm ci && npm run dev` | dev server, to change the code (Node 24) |
 | `ULTRON_PLAYWRIGHT=<path to playwright> scripts/check.sh` | the gate: clean install, types, lint, unit tests, build, the same build from only what Docker copies, browser smoke. Prints each step's exit code, exits non-zero if any failed, and says which commit it checked. `--skip-npm-ci` reuses `node_modules` |
-| `SMOKE_URL=http://127.0.0.1:7740/ npm run smoke` | the same smoke against the running container |
+| `COMMIT_SHA=$(git rev-parse HEAD) docker compose up --build` | the same site, and `/version.json` names the commit; without it, `unknown` |
+| `SMOKE_URL=http://127.0.0.1:7740/ npm run smoke` | the same smoke against a running site: the container, or any http or https address |
 
 The smoke test needs a Playwright install and Chrome. Without them the gate fails: a check that did not run is not a pass. `PERCEPTRON_CHROME=<path>` runs another Chrome, `PORT=<port>` serves the site under test there instead of on a free port, `SHOT_DIR=<dir>` saves screenshots.
 
@@ -24,6 +25,12 @@ What the gate does by itself, so new content does not have to edit it:
 - A test that did not run (`skip`, `only`, `todo`, no body), a test with no assertion, and a rule switched off by a comment all fail it. Vitest finds every `*.test.*` and `*.spec.*` file, and `vitest` can be imported only in those.
 - Every outside address in `src` must open what its source shows. `src/test/addresses.ts` reads every file but the tests, and what the modules export, and refuses an address that is not whole and unescaped in its file, is not https, holds a user, a port or a character outside plain ASCII, or has a host that looks like another. So write each address as one plain string, never with `+` or `${}`. A new kind of file in `src` fails until the check can read it.
 
+## On the internet
+
+The site is live at <https://perceptron-teal.vercel.app>. Vercel builds it from each push to `main`, as `vercel.json` says: the lock file's packages, the Node of `engines` in `package.json` (the same major as the `Dockerfile`), static files only. `scripts/public.test.ts` fails when its headers are not those of `docker/security-headers.conf`, when the two Node versions differ, or when a file has a home folder, an e-mail address or a key in it.
+
+After a push, `/version.json` gives the commit that is live, and `SMOKE_URL=https://perceptron-teal.vercel.app/ npm run smoke` checks it. If the commit is `unknown`, the Vercel project does not expose its system environment variables to the build. The progress is saved per address, so the public site and the local one each keep their own.
+
 ## Layout
 
 - `src/text/`: every word the site shows. `pt.ts` is the only language; another one is a file of the type `Text`. ESLint refuses text written in a component.
@@ -33,13 +40,13 @@ What the gate does by itself, so new content does not have to edit it:
 - `src/lib/path.ts`: what the roadmap says of the whole path: the size of a stage, and where he goes on.
 - `src/views/`: one file per page. `src/components/`: the frame (Shell, Sidebar, Page), and the text of the content with its links (Prose).
 - `src/ui/`, `src/components/ui/`, `src/index.css`: the design system. Tokens in `ui/tokens.css`. Tailwind makes utilities only from the two `ui` folders; a page uses its own CSS file and the tokens.
-- `docker/`: nginx and the security headers.
+- `docker/`: nginx and the security headers. `vercel.json`: the build and the same headers on Vercel.
 
 ## Decisions
 
 - **Hash addresses, no router package.** Any static server works with no rewrite rules, for forty lines of code. The cost: a server log never shows which page was opened.
 - **Addresses are in English.** They will be saved with the progress, so they cannot change with the language of the site.
-- **The CSP allows nothing but the site's own files**: no inline script or style, and no request from a script at all (`connect-src 'none'`). So "no call to an outside service" is enforced by the browser. The cost: no embedded video, and a library that injects styles will not work. nginx and the smoke test read the same file, `docker/security-headers.conf`.
+- **The CSP allows nothing but the site's own files**: no inline script or style, and no request from a script at all (`connect-src 'none'`). So "no call to an outside service" is enforced by the browser. The cost: no embedded video, and a library that injects styles will not work. nginx and the smoke test read the same file, `docker/security-headers.conf`; Vercel cannot, so `vercel.json` repeats it and a test compares them.
 - **`localhost:7740` redirects to `127.0.0.1:7740`.** Browser storage is per origin, so the two names would each keep their own progress. The dev server has another port, so it never touches the real progress.
 - **The progress never writes over what it cannot read.** A broken state is copied to `perceptron.progress.unreadable.<time>` before a new one takes its place; the state of a newer site is left alone. With the storage blocked or full, the site goes on in memory and says so on every page.
 - **An import replaces the progress, it does not merge.** It is the way back to a backup, so a mark undone since then must come back as the file has it.
