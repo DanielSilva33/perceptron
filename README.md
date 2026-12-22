@@ -2,14 +2,16 @@
 
 A personal site to learn AI in depth, as a roadmap of thirteen stages. What it is and its limits: [`docs/SPEC.md`](docs/SPEC.md).
 
-This is the skeleton: the look, the addresses and the gate. The pages show empty states until the content arrives.
+So far: the look, the addresses, the gate, the content model and the list of stages. The other pages still show empty states, also where the data already has content.
 
 ## Run
+
+To see the site, run `docker compose up --build` and open <http://127.0.0.1:7740>. Do not use a bare `npm run` for that: it needs the right Node and packages on the machine, it does not send the site's security headers, and it serves another address, so the progress saved there is not the real one. Without `--build`, Docker shows the site as it was at the last build.
 
 | Command | What |
 |---|---|
 | `docker compose up --build` | the site on <http://127.0.0.1:7740>, this machine only |
-| `npm ci && npm run dev` | dev server (Node 24) |
+| `npm ci && npm run dev` | dev server, to change the code (Node 24) |
 | `ULTRON_PLAYWRIGHT=<path to playwright> scripts/check.sh` | the gate: clean install, types, lint, unit tests, build, the same build from only what Docker copies, browser smoke. Prints each step's exit code, exits non-zero if any failed, and says which commit it checked. `--skip-npm-ci` reuses `node_modules` |
 | `SMOKE_URL=http://127.0.0.1:7740/ npm run smoke` | the same smoke against the running container |
 
@@ -24,7 +26,7 @@ What the gate does by itself, so new content does not have to edit it:
 ## Layout
 
 - `src/text/`: every word the site shows. `pt.ts` is the only language; another one is a file of the type `Text`. ESLint refuses text written in a component.
-- `src/content/`: what the site teaches, as data. The menu and the stage pages already read `stages` from here.
+- `src/content/`: what the site teaches, as data. `types.ts` is the model, `stages/` has one file per stage, `glossary.ts` has the terms. `check.ts` finds the mistakes (a missing or empty field, a repeated id, a broken internal link, an outside link without the date it was checked, more than four essential items) and `content.test.ts` runs it in the gate. A link inside the site is written `[words](glossary:<id>)`, `[words](stage:<id>)` or `[words](lesson:<id>)`.
 - `src/lib/router.ts`: the addresses. `#/`, `#/library`, `#/glossary`, `#/stages/<id>`, and not found for the rest.
 - `src/views/`: one file per page. `src/components/`: the frame (Shell, Sidebar, Page).
 - `src/ui/`, `src/components/ui/`, `src/index.css`: the design system. Tokens in `ui/tokens.css`. Tailwind makes utilities only from the two `ui` folders; a page uses its own CSS file and the tokens.
