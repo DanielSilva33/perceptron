@@ -18,7 +18,7 @@ To report an error, suggest a source or send a change: [`CONTRIBUTING.md`](CONTR
 
 What the site is and its limits: [`docs/SPEC.md`](docs/SPEC.md).
 
-So far: stages 0 to 4 whole, the look, the addresses, the gate, the content model, the roadmap, the stage pages and the module that saves the progress. On a stage page he marks what is done and writes a note; there is no control yet to export or import. The library lists every curated item with five filters. The glossary lists the terms with a search, and a term in a lesson opens it at that term.
+So far: stages 0 to 4 whole, the look, the addresses, the gate, the content model, the roadmap, the stage pages and the module that saves the progress. On a stage page he marks what is done and writes a note; there is no control yet to export or import. The library lists every curated item with five filters. The glossary lists the terms with a search, and a term in a lesson opens it at that term. Both show a long list in pages.
 
 ## Run
 
@@ -29,7 +29,7 @@ To see the site, run `docker compose up --build` and open <http://127.0.0.1:7740
 | `docker compose up --build` | the site on <http://127.0.0.1:7740>, this machine only |
 | `npm ci && npm run dev` | dev server, to change the code (Node 24) |
 | `ULTRON_PLAYWRIGHT=<path to playwright> scripts/check.sh` | the gate: clean install, types, lint, unit tests, build, the same build from only what Docker copies, the shared parts side by side, browser smoke. Prints each step's exit code, exits non-zero if any failed, and says which commit it checked. `--skip-npm-ci` reuses `node_modules` |
-| `SHOT_DIR=<dir> npm run parts` | the shared parts side by side in every state, measured, and the library with sample content. Also saves the screenshots; `parts.png` is [`docs/ui-parts.png`](docs/ui-parts.png) |
+| `SHOT_DIR=<dir> npm run parts` | the shared parts side by side in every state, measured, and the library and the glossary (132 terms) with sample content. Also saves the screenshots; `parts.png` is [`docs/ui-parts.png`](docs/ui-parts.png) |
 | `COMMIT_SHA=$(git rev-parse HEAD) docker compose up --build` | the same site, and `/version.json` names the commit; without it, `unknown` |
 | `SMOKE_URL=http://127.0.0.1:7740/ npm run smoke` | the same smoke against a running site: the container, or any http or https address |
 
@@ -53,10 +53,10 @@ After a push, `/version.json` gives the commit that is live, and `SMOKE_URL=http
 
 - `src/text/`: every word the site shows. `pt.ts` is the only language; another one is a file of the type `Text`. ESLint refuses text written in a component.
 - `src/content/`: what the site teaches, as data. `types.ts` is the model, `stages/` has one file per stage, `glossary.ts` has the terms. `check.ts` finds the mistakes (a missing or empty field, a repeated id, a broken internal link, an outside link without the date it was checked, more than four essential items, a stage marked `complete` that lacks a part) and `content.test.ts` runs it in the gate. A lesson is made of text, lists, tables, steps in a line (`diagram`) and arrows and lines on two axes (`plot`, drawn by `src/components/Plot.tsx`). A link inside the site is written `[words](glossary:<id>)`, `[words](stage:<id>)` or `[words](lesson:<id>)`.
-- `src/lib/router.ts`: the addresses. `#/`, `#/library`, `#/glossary`, `#/glossary/<term>`, `#/stages/<id>`, `#/stages/<id>/<lesson>`, `#/stages/<id>/<item, exercise or question>:<its id>`, and not found for the rest. The filters of the library (`?stage=&type=&language=&level=&done=`) and the search of the glossary (`?q=`) come after them.
+- `src/lib/router.ts`: the addresses. `#/`, `#/library`, `#/glossary`, `#/glossary/<term>`, `#/stages/<id>`, `#/stages/<id>/<lesson>`, `#/stages/<id>/<item, exercise or question>:<its id>`, and not found for the rest. The filters of the library (`?stage=&type=&language=&level=&done=`) the search of the glossary (`?q=`) and the page of both (`?page=&size=`) come after them.
 - `src/lib/progress.ts`: the saved progress, and the only file that touches the browser's storage. Marks, what each stage had when he finished it, last place, notes, export, import, and the rules for when a stage is done and what in it is new.
 - `src/lib/path.ts`: what the roadmap says of the whole path: the size of a stage, and where he goes on.
-- `src/lib/library.ts`, `src/lib/glossary.ts`: the filters and the search.
+- `src/lib/library.ts`, `src/lib/glossary.ts`, `src/lib/pages.ts`: the filters, the search and the pages of a long list.
 - `src/views/`: one file per page. `src/components/`: the frame (Shell, Sidebar, Page), and the text of the content with its links (Prose).
 - `src/ui/`, `src/components/ui/`, `src/index.css`: the design system. Tokens in `ui/tokens.css`. Tailwind makes utilities only from the two `ui` folders; a page uses its own CSS file and the tokens.
 - `parts.html`, `src/parts/`: the page of `scripts/parts.mjs`, with made-up content. The site's build does not have it.

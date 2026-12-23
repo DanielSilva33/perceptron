@@ -17,6 +17,8 @@ Built end to end by Ultron (board, sessions, gate, review), as its first real pr
 3. **Library.** Every curated item in one list, filtered by stage, type, language, level and done or not.
 4. **Glossary.** The terms, one sentence each, linked from the lessons.
 
+The library and the glossary show a long list in pages, 25 entries at first, with 10, 25, 50 or 100 to choose (decided 2026-12-22). A list of ten or fewer has no pages.
+
 ## Progress
 
 - He marks a lesson, a content item, the exercise and each question as done, and can undo it. A stage is done when all it has today is marked: its lessons, essential content, exercise and questions. When something is added to a stage he had finished, it is in progress again with the real count, and the tag "Novo" is on the stage and on each new thing until he marks it (decided 2026-12-22). A stage he never finished has no tag. A stage with nothing to mark yet shows only that it is in preparation.
