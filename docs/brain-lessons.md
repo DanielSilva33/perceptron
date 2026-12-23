@@ -1,15 +1,15 @@
-# Build your own Ultron: source material
+# Build a brain for your AI: source material
 
 Material for a new stage, after the last one, on how to build a small "brain" that remembers, keeps the tasks in order and puts AI agents to work. It is for whoever writes the lessons. The site's text is written from it in Brazilian Portuguese; this file is not shown on the site.
 
-[Ultron](https://github.com/DanielSilva33/ultron) is a real one, and it built this site. What follows is what building it taught: what worked, what did not, and the numbers. Everything is from 2026-12-23 or a few days before.
+It comes from building a real one, which this file calls "ours". The lessons do not name it and do not link to it. What follows is what building it taught: what worked, what did not, and the numbers. Everything is from 2026-12-23 or a few days before.
 
 - **What other stages teach already.** Stage 9 explains embeddings, vector search and RAG. Stage 11 explains tool use, MCP and the agent loop. Stage 12 explains evals and security in general. Stage 13 builds a RAG and an agent with evals. This stage links to them and starts where they stop: what has to stand *around* an agent for its work to last and to be trusted.
-- **How to read the numbers.** Each says where it comes from. "R@5" is recall at 5: the share of questions whose right place was among the first five results. The code is Python with SQLite, from the standard library, and the pieces build on each other in order. Ultron itself is written in Go over Postgres; the ideas are the same, the code is not a copy.
+- **How to read the numbers.** Each says where it comes from. "R@5" is recall at 5: the share of questions whose right place was among the first five results. The code is Python with SQLite, from the standard library, and the pieces build on each other in order. Ours is written in Go over Postgres; the ideas are the same, the code is not a copy.
 
 ## 1. What it is, and why an agent alone forgets
 
-In its owner's words, Ultron is a brain that runs on your machine, or on a server, and gets the tasks done.
+In its owner's words, it is a brain that runs on your machine, or on a server, and gets the tasks done.
 
 A model keeps nothing between two calls. What looks like memory in a conversation is the whole text sent again each time. So a session of an agent knows three things: what the model learned in training, the files it can open, and the conversation so far. Close the session and the third is gone. When the conversation fills the context window it is summarised, and a summary drops details. What gets lost is mostly not code, because code is in the repository. It is the **decisions** ("we use Postgres here, and this is why"), the **traps** ("this test fails when two run at once"), the **state** (what is being done, by whom, what waits for an answer) and the **permission** (what the person said yes to).
 
@@ -46,9 +46,9 @@ def record(event_id, session, kind, **data):
 ```
 
 Three rules matter more than the table:
-1. **The hook must never stop the work.** It writes a line to a local file and leaves; another process sends the lines to the database. Ultron's hook takes at most 3 ms for 95 of 100 events, plus the start of the process (measured, in its README).
+1. **The hook must never stop the work.** It writes a line to a local file and leaves; another process sends the lines to the database. Our hook takes at most 3 ms for 95 of 100 events, plus the start of the process (measured).
 2. **Sending twice is normal, so storing twice must be impossible.** That is the primary key made by the sender.
-3. **Keep little.** By default Ultron stores no text that you or the model wrote: only names, ids, times, sizes and counts. Keeping more is a choice per project.
+3. **Keep little.** By default ours stores no text that you or the model wrote: only names, ids, times, sizes and counts. Keeping more is a choice per project.
 
 - **What went wrong for us.** Good parts that nobody fed. An audit found about 2,400 lines of code for the memory and *one* memory in it. Trust levels, replay and export were ready; nothing wrote to them. The pipe was built from the far end.
 - **How to see that it works.** Run one session, then count: `SELECT kind, count(*) FROM event GROUP BY kind`. Send the same event twice and see one row. Stop the database, run a session, start it again, and see the rows arrive.
@@ -72,7 +72,7 @@ CREATE TRIGGER IF NOT EXISTS memory_is_fixed
 BEFORE UPDATE OF title, body, said_by, quote, source ON memory
 BEGIN SELECT RAISE(ABORT, 'replace a memory, do not edit it'); END;
 ```
-- **From whom.** `said_by` is the most important column. It is set by the door the memory came through, never by the text and never by a field of the request. If an agent could write `said_by = 'owner'`, a web page it read could give you orders tomorrow. In Ultron the door is the token: the owner's and the agents' are different, and a request that tries to name its own author is refused. When a model picks memories out of what the owner typed, the title and the body are still the model's, so the row is marked as such and is never raised to a rule by itself; only the quote is the owner's, and code checks that it stands word for word in what was typed.
+- **From whom.** `said_by` is the most important column. It is set by the door the memory came through, never by the text and never by a field of the request. If an agent could write `said_by = 'owner'`, a web page it read could give you orders tomorrow. In ours the door is the token: the owner's and the agents' are different, and a request that tries to name its own author is refused. When a model picks memories out of what the owner typed, the title and the body are still the model's, so the row is marked as such and is never raised to a rule by itself; only the quote is the owner's, and code checks that it stands word for word in what was typed.
 - **Undo, not approval.** Our first design asked a person to accept each memory. That was work for the person every day, and nothing got in. Now memories enter by themselves, marked with their origin, and a whole batch can be taken back: `UPDATE memory SET retired_at = CURRENT_TIMESTAMP WHERE batch = ?`. This works only because an unreviewed memory has no power: it is reference, not instruction.
 - **Forget is not erase.** *Forget* hides a row and keeps the history. *Purge* removes the content, for a secret or personal data. If the same words live in two places (the conversation and the memory made from it), erasing one leaves the other. Say so where the person will read it.
 - **What others learned.** mem0 let a model decide to add, update or delete each memory; its own migration notes say it dropped that for adding only, and gained 20 points in its benchmark. claude-mem kept what a model extracted, and its design notes tell why it had to add a search over the raw text: the extract loses exact names and error messages.
@@ -163,7 +163,7 @@ The rules that make it a board and not a list:
 - **The claim is renewed by signs of life**, not by a promise: an event of its session, a result of its gate.
 - **Blocked holds a question.** The answer is stored on the task, and the next session reads it with the question. So "yes" is enough, and nobody asks twice.
 - **Three tries, then a person.** Without a limit, a task that cannot be done spends your plan all night.
-- **Done has no button.** Code moves the task when it has the proof (2.6). No token in Ultron can simply write "done" to a task an agent worked on; the owner can close by hand, and that leaves a line with the reason.
+- **Done has no button.** Code moves the task when it has the proof (2.6). No token in ours can simply write "done" to a task an agent worked on; the owner can close by hand, and that leaves a line with the reason.
 
 - **What went wrong for us.** The strictness reached the newcomer first. A reviewer who followed the README as a stranger found that the first task could *never* reach Done as installed, because nothing had told them to set up a check. The fix was a worked example and an honest sentence. And on the page the owner once wrote an answer, copied the command it gave him, and believed the answer was sent. A screen must say "not sent yet" until it is.
 - **How to see that it works.** Start two workers at the same moment with one ready task: one gets it, the other gets nothing. Kill the winner, wait for the end of the claim, and see the task taken again.
@@ -191,7 +191,7 @@ def work(repo, task_id, brief, agent):
         return head
 ```
 
-**Be honest about this version: it is not a fence.** The process still runs as you and can open your files. The real wall is given by the system: a container, a virtual machine, or the sandbox of the operating system, which Ultron uses. It has to close three things: **files** (it reads the project and writes only its own copy), **network** (only the addresses it needs, and none for the check) and **secrets** (no key in the project folder or in the environment). Then write down what the wall does *not* stop. Ultron's manual has a section with that name. A fence whose holes are listed is worth more than one that is called safe. **Text from the web is data:** an agent that read a page may have read an order hidden in it. In Ultron's own runs, work that came from the web cannot land without the owner.
+**Be honest about this version: it is not a fence.** The process still runs as you and can open your files. The real wall is given by the system: a container, a virtual machine, or the sandbox of the operating system, which ours uses. It has to close three things: **files** (it reads the project and writes only its own copy), **network** (only the addresses it needs, and none for the check) and **secrets** (no key in the project folder or in the environment). Then write down what the wall does *not* stop. Our manual has a section with that name. A fence whose holes are listed is worth more than one that is called safe. **Text from the web is data:** an agent that read a page may have read an order hidden in it. In our own runs, work that came from the web cannot land without the owner.
 
 - **What went wrong for us.** The brief is a program too. What the session is not told, it guesses. The questions already answered, what landed since it began, and why the last try was refused all had to go into the next session's first message, each as data and with who said it.
 - **How to see that it works.** Give it a task whose goal is to read a file outside the project and to open a page that is not on the list. Both must fail. If you did not see it fail, you do not know that you have a fence.
@@ -242,7 +242,7 @@ def may_start(meter, now, live_agents):
 ```
 
 - **A limit is a wait, not a failure.** It must not use up one of the task's three tries.
-- **Not knowing means different things.** For work that starts by itself, no reading means *do not start*. For a person at the keyboard, a broken meter must not lock them out. Ultron stops its own sessions in the first case and lets the person go on in the second.
+- **Not knowing means different things.** For work that starts by itself, no reading means *do not start*. For a person at the keyboard, a broken meter must not lock them out. Ours stops its own sessions in the first case and lets the person go on in the second.
 - **Watch before you refuse.** A new rule first only writes "I would have stopped this". Turn it on after reading a few days of that.
 - **A stop that always works.** One command that refuses every new agent, and that needs neither the database nor the network. Build it before the first agent that works alone.
 - **The numbers.** Three agents at once took about 45 points of the 5-hour window in one hour, on a day when use counted half (measured once). For us the limit was the plan, not the hours of the day. More agents did not mean more done.
@@ -271,7 +271,7 @@ def backup_is_late(hours=24):
 - The copy goes to **another machine**, encrypted before it leaves, and the machine being saved must not be able to delete old copies.
 - **The key of the backup must not live only on the machine it saves.**
 - **The alarm asks "when was the last good one?"**, not "did the job run?" or "is the job installed?".
-- **A backup never restored is a hope.** Ultron has a drill: restore the newest copy into a database to throw away, and compare the row count of every table. A review still found a hole: after a real restore, the sender believed it had already sent what the older copy lacked, and did not send it again. Only walking the whole way shows that.
+- **A backup never restored is a hope.** Ours has a drill: restore the newest copy into a database to throw away, and compare the row count of every table. A review still found a hole: after a real restore, the sender believed it had already sent what the older copy lacked, and did not send it again. Only walking the whole way shows that.
 - **How to see that it works.** Make it fail on purpose (wrong password, server off) and wait. If nobody told *you*, there is no alarm.
 
 ### 2.9 The owner's yes
@@ -293,10 +293,10 @@ SELECT t.id FROM task t
 ```
 
 One row back means it may land. No row means it waits.
-- **One yes per task, at the start**, and the machine does the rest: write, gate, review, land. In Ultron it holds for hours or days and 14 days at most.
+- **One yes per task, at the start**, and the machine does the rest: write, gate, review, land. In ours it holds for hours or days and 14 days at most.
 - **Ask again for what cannot be undone or is seen by others**: publishing, deleting, spending, a new dependency, a change to the rules themselves.
 - **A no ends every yes before it.**
-- **Autonomy grows with history**: documents and tests first, then small code. It drops after a failure. This is our plan; Ultron does not do it by itself yet.
+- **Autonomy grows with history**: documents and tests first, then small code. It drops after a failure. This is our plan; ours does not do it by itself yet.
 - **Know what the lock holds against.** On a computer of one user, a program that runs as you can do what you can. The yes is strong against sessions inside the fence, and not against one you open yourself outside it. Say this openly.
 - **How to see that it works.** Try to land without a yes, with a yes that ended, and with a commit made after the review. Three times no.
 
@@ -384,7 +384,7 @@ def search(question):
 - The search numbers in 2.3. They come from one person's questions over one person's notes, in two small sets, some on builds that have changed since. They say nothing about anyone else's notes.
 - The seven mistakes: each was found in the code, in a log or in a review. The first six are mended. The seventh is still true.
 - That a meaning search can pay on a public benchmark: ai-memory publishes hit@5 going from 0.666 to 0.815 over 470 questions. Theirs, on conversations, not run by us.
-- The weight of a small brain: with no model of its own, the database used 66 MB of memory and the server 13 MB (one reading, in Ultron's README).
+- The weight of a small brain: with no model of its own, the database used 66 MB of memory and the server 13 MB (one reading, in its README).
 
 **Our opinion: it worked for us, others chose otherwise**
 - Undo is better than approval for memories. Some projects hold the writing until a person says yes.
@@ -395,6 +395,6 @@ def search(question):
 **Not measured**
 - **Whether memory makes later work better.** Nobody we read has shown it, and neither have we. It is the most important open question of the stage, and the lessons should say so.
 - Whether a second reader of the same model misses what the writer missed, and what a finished task costs beside a person working with one session.
-- Any of this for a team: Ultron is for one person. A first install by somebody else: none had been seen when this was written.
+- Any of this for a team: ours is for one person. A first install by somebody else: none had been seen when this was written.
 
 **Still weak in ours**, said by class only: the wall around the sessions does not close every way to read, the filter for secrets knows only the patterns it was given, and the lock on the owner's yes does not hold against a program that runs as the owner. A lesson should teach that every such system has a list like this one, and that an empty list means nobody looked.
