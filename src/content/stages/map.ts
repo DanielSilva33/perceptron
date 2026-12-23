@@ -4,6 +4,7 @@ const TERMS: OutsideLink = { title: "Brief Definitions of Key Terms in AI", auth
 const GOOGLE: OutsideLink = { title: "LLMs: What's a large language model?", author: "Google (Machine Learning Crash Course)", url: "https://developers.google.com/machine-learning/crash-course/llm/transformers", checkedOn: "2026-12-22" };
 const BRIEFLY: OutsideLink = { title: "Large Language Models explained briefly", author: "3Blue1Brown", url: "https://www.youtube.com/watch?v=LPZh9BOjkQs", checkedOn: "2026-12-22" };
 const USP: OutsideLink = { title: "Os desafios do ChatGPT ao ensino e à pesquisa", author: "Mauro Bellesa (IEA-USP)", url: "https://www.iea.usp.br/noticias/os-desafios-do-chatgpt-para-a-universidade", checkedOn: "2026-12-22" };
+const UNIVESP: OutsideLink = { title: "Inteligência Artificial - Introdução à Inteligência Artificial - Visão Geral da área", author: "UNIVESP", url: "https://www.youtube.com/watch?v=Bcw5YZA-Avw", checkedOn: "2026-12-23" };
 const EXPLAINER: OutsideLink = { title: "Transformer Explainer: LLM Transformer Model Visually Explained", author: "Aeree Cho, Grace C. Kim, Alexander Karpekov e outros (Georgia Tech)", url: "https://poloclub.github.io/transformer-explainer/", checkedOn: "2026-12-22" };
 const TRACING: OutsideLink = { title: "Tracing the thoughts of a large language model", author: "Anthropic (equipe de Interpretability)", url: "https://www.anthropic.com/research/tracing-thoughts-language-model", checkedOn: "2026-12-22" };
 const DEBATE: OutsideLink = { title: "The Debate Over Understanding in AI's Large Language Models", author: "Melanie Mitchell e David C. Krakauer", url: "https://arxiv.org/abs/2210.13966", checkedOn: "2026-12-22" };
@@ -210,6 +211,10 @@ export const map: Stage = {
     {
       ...EXPLAINER, id: "transformer-explainer", type: "article", language: "en", level: "intermediate", minutes: 20, access: "free", essential: true,
       why: "Um modelo pequeno para mexer no navegador: mude o texto ou a [temperatura](glossary:temperature) e veja as probabilidades. É a base do exercício; o que há dentro dos blocos pode esperar.",
+    },
+    {
+      ...UNIVESP, id: "univesp-ai-overview", type: "video", language: "pt", level: "beginner", minutes: 22, access: "free", essential: false,
+      why: "Aula em português, de uma universidade pública: uma visão geral da inteligência artificial, a área maior em que os LLMs estão. É de cerca de 2018, antes do ChatGPT: veja pelo mapa da área, não pelas novidades.",
     },
     {
       ...GOOGLE, id: "google-llm", type: "class", language: "en", level: "beginner", minutes: 15, access: "free", essential: false,
