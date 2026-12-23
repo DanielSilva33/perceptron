@@ -59,7 +59,7 @@ export async function light(page, base, screen, { check, h1, load, checkHeaders,
     await fits(hash);
   };
 
-  checkHeaders(await load(page, base));
+  await checkHeaders(await load(page, base));
   await h1(page, "Trilha");
   const stages = await menuStages(page);
   check(stages.length > 0, `${screen}: the menu lists no stage`);
