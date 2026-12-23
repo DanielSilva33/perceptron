@@ -9,6 +9,11 @@ export const memory: Stage = {
   lessons: [],
   items: [
     {
+      title: "What is Retrieval-Augmented Generation (RAG)?", author: "IBM Technology", url: "https://www.youtube.com/watch?v=T-D1OfcDW1M", checkedOn: "2026-12-23",
+      id: "ibm-rag", type: "video", language: "en", level: "beginner", minutes: 7, access: "free", essential: true,
+      why: "Em sete minutos, a ideia do RAG: um modelo que consulta uma fonte antes de responder pode dar uma resposta mais atual e mostrar de onde ela veio. Comece por aqui.",
+    },
+    {
       title: "How might LLMs store facts", author: "Grant Sanderson (3Blue1Brown)", url: "https://www.3blue1brown.com/lessons/mlp", checkedOn: "2026-12-23",
       id: "3b1b-facts", type: "article", language: "en", level: "intermediate", minutes: 25, access: "free", essential: true,
       why: "Mostra, com contas pequenas, como uma camada poderia guardar o fato de que Michael Jordan joga basquete. O “might” do título avisa: é uma explicação possível, não uma certeza.",
@@ -22,6 +27,16 @@ export const memory: Stage = {
       title: "Contextual Retrieval in AI Systems", author: "Daniel Ford (Anthropic)", url: "https://www.anthropic.com/engineering/contextual-retrieval", checkedOn: "2026-12-23",
       id: "contextual-retrieval", type: "article", language: "en", level: "intermediate", minutes: 20, access: "free", essential: true,
       why: "Onde o RAG falha na prática: um trecho cortado perde o contexto. Nos testes da própria empresa, as buscas que falham caem de 5,7% para 1,9% com três melhorias somadas. Diz também quando a base é pequena e cabe inteira no pedido.",
+    },
+    {
+      title: "O que é geração aumentada via recuperação (RAG)?", author: "Amazon Web Services", url: "https://aws.amazon.com/pt/what-is/retrieval-augmented-generation/", checkedOn: "2026-12-23",
+      id: "aws-rag", type: "article", language: "pt", level: "beginner", minutes: 10, access: "free", essential: false,
+      why: "Em português, para quem está começando: o que o RAG resolve, como respostas inventadas ou desatualizadas, sem treinar o modelo de novo. Fala também do controle de acesso aos dados. Se você não acompanha inglês, comece por ele.",
+    },
+    {
+      title: "Vector Databases: from Embeddings to Applications", author: "Sebastian Witalec", url: "https://www.deeplearning.ai/short-courses/vector-databases-embeddings-applications/", checkedOn: "2026-12-23",
+      id: "deeplearning-vector-databases", type: "class", language: "en", level: "intermediate", minutes: 65, access: "partly_free", essential: false,
+      why: "Para quem programa, um curso com 8 aulas em vídeo sobre a busca vetorial: dos embeddings à busca aproximada e à busca híbrida. O professor trabalha em uma empresa que faz um banco vetorial. Pede uma conta: é grátis por tempo limitado, e o certificado é pago.",
     },
     {
       title: "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", author: "Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni e outros", url: "https://arxiv.org/abs/2005.11401", checkedOn: "2026-12-23",
