@@ -15,6 +15,8 @@
 //   SHOT_DIR=<dir>                                                    also saves screenshots
 //
 // Playwright is not a dependency: ULTRON_PLAYWRIGHT points at an install.
+//
+// Exit 0: all is right. 2: the browser did not start, and the site was asked nothing. 1: any other failure.
 import { mkdirSync } from "node:fs";
 import { preview } from "vite";
 import { launch } from "./chromium.mjs";
@@ -57,6 +59,18 @@ function given() {
   if (!url || !/^https?:$/.test(url.protocol)) throw new Error(`SMOKE_URL is "${said}", not an http or https address`);
   url.hash = "";
   return url.href;
+}
+
+/** The browser, before anything is asked of the site: without one the fault is this machine's, and the exit code says so. */
+async function start() {
+  try {
+    return await launch();
+  } catch (e) {
+    // Only the first line: Playwright's message goes on with its whole log.
+    const [why] = (e instanceof Error ? e.message : String(e)).split("\n");
+    console.error(`smoke: the browser did not start, the site was not asked: ${why}`);
+    process.exit(2);
+  }
 }
 
 /** The commit the site says it was built from. Asked from here: the CSP lets no page ask. */
@@ -506,6 +520,7 @@ let server, browser, summary;
 try {
   if (SHOTS) mkdirSync(SHOTS, { recursive: true });
   let base = given();
+  browser = await start();
   if (!base) {
     // Port 0: the system picks a free one, so two gates can run at once. mpa: a file that is not there is a 404, as in
     // nginx; the default answers it with the site's own page.
@@ -514,7 +529,6 @@ try {
   }
   const commit = await version(base);
   await licences(base);
-  browser = await launch();
   // Each screen has its own storage, so they run side by side; both run to their end, whatever happens to the other.
   const beside = [middle, index].map(async (walk) => {
     const page = await open(browser, base, "desktop");
