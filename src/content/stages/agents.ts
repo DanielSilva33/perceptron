@@ -201,7 +201,7 @@ export const agents: Stage = {
           caption: "A janela enche, é resumida na volta 5 e começa a encher de novo (inventado)",
           description: "Uma linha em forma de serra. Começa em 200 tokens na volta 0 e sobe 150 por volta: 350, 500, 650, 800 e 950 na volta 5. Ali cai para 300. Depois sobe para 450, 600 e 750 na volta 8. Uma linha reta em 1.000 marca o limite.",
           x: "volta", y: "tokens na janela", sameScale: false, arrows: [], points: [],
-          lines: [{ label: "ocupado", points: [[0, 200], [1, 350], [2, 500], [3, 650], [4, 800], [5, 950], [5, 300], [6, 450], [7, 600], [8, 750]] }, { label: "limite: 1.000", points: [[0, 1000], [8, 1000], [8, 1100]] }],
+          lines: [{ label: "ocupado", points: [[0, 200], [1, 350], [2, 500], [3, 650], [4, 800], [5, 950], [5, 300], [6, 450], [7, 600], [8, 750]] }, { label: "limite: 1.000", points: [[0, 1000], [8, 1000]] }],
         },
         { kind: "text", text: "Depois do resumo, sobram 200 + 100 = 300. O trabalho segue, mas o que o resumo não disse se perdeu." },
         { kind: "text", text: "E a conta? Para fazer as cinco primeiras voltas, o modelo leu 200 + 350 + 500 + 650 + 800 = 2.500 tokens, embora a conversa tenha terminado com 950. É que o começo foi lido cinco vezes. O [cache de prompt](glossary:prompt-cache) baixa o preço dessa releitura, mas não tira nada da janela." },
@@ -273,7 +273,7 @@ export const agents: Stage = {
         { kind: "text", text: "Você escreveu nas instruções: “não apague nada”. O agente quer liberar espaço e pede para apagar a pasta relatorios. O que o impede? A frase, não: ela muda o que o modelo tenta fazer, e quase sempre funciona, mas não é garantia. Quem impede é o programa. Siga o pedido:" },
         {
           kind: "diagram",
-          caption: "Um pedido passa por quatro perguntas, e cada uma pode pará-lo",
+          caption: "Três barreiras antes da execução: o limite, a regra e a aprovação. Cada uma pode parar o pedido",
           steps: [
             { title: "Pedido", text: "O modelo escreve: apagar a pasta relatorios." },
             { title: "Limite", text: "Ainda há voltas, tempo e dinheiro? Se não, o programa encerra." },
@@ -308,7 +308,7 @@ export const agents: Stage = {
       ],
       standing: {
         known: "Uma instrução escrita costuma ser seguida, mas não é garantida; um hook ou uma regra de negação é aplicado pelo programa. É assim que o guia do Claude Code separa os dois.",
-        simplified: "A ordem das quatro perguntas é nossa, e cada produto tem a sua. O 7 e o 83 são só o que falta para 100. E apagar dentro do projeto às vezes dá para desfazer, se havia uma cópia.",
+        simplified: "A ordem das três barreiras é nossa, e cada produto tem a sua. O 7 e o 83 são só o que falta para 100. E apagar dentro do projeto às vezes dá para desfazer, se havia uma cópia.",
         debated: "Quanto deixar solto. Um filtro que erra 17% das vezes pode ser melhor do que uma pessoa cansada e, ainda assim, pouco para um servidor em produção. Depende do que há para perder.",
       },
       sources: [AUTO_MODE, CLAUDE_CODE, EFFECTIVE_AGENTS],
@@ -324,7 +324,7 @@ export const agents: Stage = {
           caption: "Com 95% de acerto por passo, a chance de nenhum erro cai a cada passo (inventado)",
           description: "Cinco pontos que descem da esquerda para a direita. Com 2 passos, a chance de chegar sem erro é 90 por cento. Com 5, 77. Com 10, 60. Com 15, 46. Com 20, 36. Uma linha reta em 100 mostra um agente que nunca erra.",
           x: "passos", y: "% sem nenhum erro", sameScale: false, arrows: [],
-          lines: [{ label: "nunca erra: 100", points: [[0, 100], [20, 100], [20, 110]] }],
+          lines: [{ label: "nunca erra: 100", points: [[0, 100], [20, 100]] }],
           points: [{ label: "90", at: [2, 90], expected: null }, { label: "77", at: [5, 77], expected: null }, { label: "60", at: [10, 60], expected: null }, { label: "46", at: [15, 46], expected: null }, { label: "36", at: [20, 36], expected: null }],
         },
         { kind: "text", text: "Com 20 passos, só 36% das tarefas passam sem um tropeço. Ainda bem que o ciclo deixa corrigir: um teste que falha no passo 4 traz o agente de volta. É por isso que verificar cedo, a cada passo, vale mais do que conferir só no fim." },
