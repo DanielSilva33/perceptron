@@ -6,7 +6,7 @@ Built end to end by Ultron (board, sessions, gate, review), as its first real pr
 
 ## What he sees
 
-1. **Roadmap (home).** The fourteen stages, 0 to 13, in order, each with its goal in one line, its size, its progress and its state (not started, in progress, done). A "continue where you stopped" card on top.
+1. **Roadmap (home).** The fifteen stages, 0 to 14, in order, each with its goal in one line, its size, its progress and its state (not started, in progress, done). A "continue where you stopped" card on top.
 2. **Stage page.** In this order:
    - *Why it matters*: two or three sentences, tied to backend work he knows.
    - *Lessons*: short texts, one idea each, plain words, straight to the point. A diagram or a small table when it explains better than text.
@@ -43,6 +43,7 @@ The library and the glossary show a long list in pages, 25 entries at first, wit
 | 11 | Agents and code | How do tool use, MCP, agent loops and coding agents work? |
 | 12 | Trust | How do we evaluate, secure and look inside a model? |
 | 13 | Build it | A small GPT from scratch, a RAG and an agent with evals. |
+| 14 | Build a brain for your AI | How to build a brain, on your machine or a server, that remembers what was said, keeps the tasks on a board and puts agents to work alone, safely? |
 
 ## Content rules
 
@@ -83,4 +84,4 @@ Accounts, sync between devices, an AI chat inside the site, English version.
 
 ## First version is ready when
 
-The roadmap, every stage page, the library and the progress work on his Mac and on a phone width; stages 0 to 4 have full content with checked links, and stages 5 to 13 show their goal and curated content.
+The roadmap, every stage page, the library and the progress work on his Mac and on a phone width; stages 0 to 4 have full content with checked links, and stages 5 to 14 show their goal and curated content.
