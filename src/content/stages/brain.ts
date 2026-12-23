@@ -15,6 +15,15 @@ const SQS: OutsideLink = { title: "Tempo limite de visibilidade do Amazon SQS", 
 const LOCKING: OutsideLink = { title: "How to do distributed locking", author: "Martin Kleppmann", url: "https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html", checkedOn: "2026-12-23" };
 const A2A: OutsideLink = { title: "Life of a Task", author: "A2A Protocol (The Linux Foundation)", url: "https://a2a-protocol.org/latest/topics/life-of-a-task/", checkedOn: "2026-12-23" };
 const IBM_MEMORY: OutsideLink = { title: "O que é memória de agente de IA?", author: "Cole Stryker (IBM)", url: "https://www.ibm.com/br-pt/think/topics/ai-agent-memory", checkedOn: "2026-12-23" };
+const SANDBOX: OutsideLink = { title: "Making Claude Code safer with sandboxing", author: "David Dworken e Oliver Weller-Davies (Anthropic)", url: "https://www.anthropic.com/engineering/claude-code-sandboxing", checkedOn: "2026-12-23" };
+const CHROOT: OutsideLink = { title: "chroot(2) - Linux manual page", author: "Linux man-pages project", url: "https://man7.org/linux/man-pages/man2/chroot.2.html", checkedOn: "2026-12-23" };
+const WORKTREE: OutsideLink = { title: "git-worktree Documentation", author: "Git", url: "https://git-scm.com/docs/git-worktree", checkedOn: "2026-12-23" };
+const EFFECTIVE_AGENTS: OutsideLink = { title: "Building effective AI agents", author: "Erik S. e Barry Zhang (Anthropic)", url: "https://www.anthropic.com/engineering/building-effective-agents", checkedOn: "2026-12-23" };
+const EXCESSIVE_AGENCY: OutsideLink = { title: "LLM06:2025 Excessive Agency", author: "OWASP Gen AI Security Project", url: "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/", checkedOn: "2026-12-23" };
+const GIT_HOOKS: OutsideLink = { title: "Hooks do Git", author: "Scott Chacon e Ben Straub (Pro Git)", url: "https://git-scm.com/book/pt-br/v2/Customizando-o-Git-Hooks-do-Git", checkedOn: "2026-12-23" };
+const CANON_TDD: OutsideLink = { title: "Canon TDD", author: "Kent Beck", url: "https://newsletter.kentbeck.com/p/canon-tdd", checkedOn: "2026-12-23" };
+const OWN_TEXT: OutsideLink = { title: "LLM Evaluators Recognize and Favor Their Own Generations", author: "Arjun Panickssery, Samuel R. Bowman e Shi Feng", url: "https://arxiv.org/abs/2404.13076", checkedOn: "2026-12-23" };
+const LLM_JUDGE: OutsideLink = { title: "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena", author: "Lianmin Zheng, Wei-Lin Chiang, Ying Sheng e outros", url: "https://arxiv.org/abs/2306.05685", checkedOn: "2026-12-23" };
 
 export const brain: Stage = {
   id: "brain",
@@ -224,6 +233,101 @@ export const brain: Stage = {
         debated: "Quanto deve durar o prazo: curto demais, dois fazem o mesmo trabalho; longo demais, uma queda demora a ser notada. E quem cuida do quadro: nós achamos que deve ser código comum, e há projetos que usam outro modelo.",
       },
       sources: [SQS, LOCKING, A2A],
+    },
+    {
+      id: "agent-in-a-fence",
+      title: "Um agente sozinho, dentro de uma cerca",
+      minutes: 4,
+      body: [
+        { kind: "text", text: "Você libera uma tarefa e vai dormir. O [agente](glossary:agent) roda comandos que ninguém leu, em uma máquina que guarda as suas chaves. Antes de deixá-lo sozinho, decida o que ele não alcança." },
+        { kind: "text", text: "A versão mais simples já põe ordem no trabalho:" },
+        {
+          kind: "diagram",
+          caption: "Uma tarefa sem ninguém ao lado, na versão simples",
+          steps: [
+            { title: "Cópia", text: "O programa copia o projeto para uma pasta nova." },
+            { title: "Ambiente limpo", text: "O agente começa sem as suas variáveis, onde pode haver senhas." },
+            { title: "Prazo", text: "Depois de 30 minutos, por exemplo, o programa o encerra." },
+            { title: "Entrega", text: "Só vale o que virou commit. Sem commit, nada foi entregue." },
+          ],
+        },
+        { kind: "text", text: "Mas isso não é uma cerca. O agente ainda roda como você e pode abrir qualquer arquivo seu: a pasta nova é onde ele começa, não onde ele fica preso. A [cerca de verdade](glossary:sandbox) é imposta pelo sistema operacional, por um contêiner ou por uma máquina virtual, e fecha três lados:" },
+        {
+          kind: "table",
+          head: ["Lado", "Com a cópia simples", "Com uma cerca de verdade"],
+          rows: [
+            ["Arquivos", "Abre e muda tudo o que você pode", "Lê o projeto e só grava na própria cópia"],
+            ["Rede", "Vai a qualquer endereço", "Só vai aos endereços de uma lista"],
+            ["Segredos", "Não recebe as suas variáveis, mas acha as chaves que estão em arquivos", "Nenhuma chave no projeto nem no ambiente"],
+          ],
+        },
+        { kind: "text", text: "Um lado só não basta. Com a rede aberta, o que ele lê pode sair. Com os arquivos abertos, ele pode escapar da cerca." },
+        { kind: "text", text: "Como saber se a sua funciona? Dê ao agente uma tarefa que tente ler um arquivo fora do projeto e abrir uma página fora da lista. As duas coisas têm de falhar. Se você não viu falhar, não sabe se tem uma cerca. Depois, escreva o que ela não impede: uma cerca com os buracos anotados vale mais do que uma que só se diz segura." },
+        { kind: "text", text: "Um erro nosso não estava na cerca, e sim na primeira mensagem: o que a sessão não sabe, ela adivinha. Hoje a mensagem leva também as perguntas já respondidas, o que entrou no projeto desde o começo da tarefa e por que a última tentativa foi recusada, cada coisa com o nome de quem disse." },
+        { kind: "text", text: "Para quem já trabalha com backend (pode pular): é como rodar código de terceiros. Usuário sem permissões, disco só de leitura fora da pasta de trabalho e saída de rede fechada, com exceções." },
+      ],
+      standing: {
+        known: "Outra pasta não é proteção. O manual do Linux diz que o chroot, que muda a pasta que um programa vê como raiz, não foi feito para segurança, e descreve um jeito de sair dela. Um worktree do git separa os arquivos de trabalho, mas divide o resto do repositório.",
+        simplified: "Uma cerca de verdade também tem buracos. A nossa usa a proteção do sistema operacional e ainda não fecha todos os jeitos de ler. Todo sistema assim tem uma lista de buracos; uma lista vazia quer dizer que ninguém procurou.",
+        debated: "Quanto soltar. A Anthropic lembra que a autonomia custa mais e deixa os erros se acumularem, e aconselha testes em ambiente fechado e condições de parada. A OWASP recomenda o mínimo de funções, permissões e autonomia. Onde fica esse mínimo, cada projeto decide.",
+      },
+      sources: [SANDBOX, CHROOT, WORKTREE, EFFECTIVE_AGENTS, EXCESSIVE_AGENCY],
+    },
+    {
+      id: "done-is-a-proof",
+      title: "Revisão e testes: feito é uma prova",
+      minutes: 5,
+      body: [
+        { kind: "text", text: "“Todos os testes passam” é uma frase. O agente a escreve quando é verdade, e também quando não é. Antes de publicar, troque a frase por uma prova, que outro programa e outra sessão conferem." },
+        {
+          kind: "diagram",
+          caption: "Do agente até a publicação",
+          steps: [
+            { title: "Commit", text: "O agente entrega uma versão exata, que não muda mais." },
+            { title: "Portão", text: "Um programa testa essa versão em uma cópia limpa." },
+            { title: "Segundo leitor", text: "Outra sessão, que não viu a escrita, lê a mesma versão." },
+            { title: "Publicação", text: "Só se os dois aprovaram o mesmo commit." },
+          ],
+        },
+        { kind: "text", text: "O [portão](glossary:gate) só serve se for difícil de enganar, até sem querer:" },
+        {
+          kind: "list",
+          items: [
+            "Ele testa um commit, nunca a pasta de quem escreveu. Lá pode haver um arquivo esquecido que faz tudo passar.",
+            "O roteiro da conferência vem da versão principal. Quem escreve pode ter mudado o seu.",
+            "Vermelho é definitivo para aquele commit. Para tentar de novo, faça outro.",
+            "“Não rodou” é uma terceira resposta: não é verde nem vermelho, e não deixa passar.",
+            "Uma mudança depois da aprovação é outro commit, e pede outra aprovação.",
+          ],
+        },
+        { kind: "text", text: "E quem confere o teste? Quebre o código de propósito e veja o teste ficar vermelho. É o [controle negativo](glossary:negative-control). Um teste que ninguém viu falhar não prova nada: talvez ele passe sempre." },
+        { kind: "text", text: "Dois erros nossos vieram depois do filtro que recusava todas as memórias, da lição [Uma memória que dura](lesson:memory-that-lasts). O primeiro:" },
+        {
+          kind: "list",
+          items: [
+            "O que acreditávamos: o filtro estava consertado.",
+            "O que era verdade: o conserto estava escrito, mas parado em um ramo de outro trabalho. Um revisor perguntou ao git se a versão principal o tinha, e não tinha.",
+            "O que guardar: “consertado” quer dizer “está na versão que roda”. Pergunte à máquina, e não à lembrança de quem consertou.",
+          ],
+        },
+        { kind: "text", text: "O segundo estava dentro do próprio conserto:" },
+        {
+          kind: "list",
+          items: [
+            "O que acreditávamos: se memórias se perdessem de novo, o comando que mostra a saúde do sistema avisaria.",
+            "O que era verdade: o conserto trazia um jeito novo de perder memórias, anotado só em um arquivo que nenhum comando lia. O comando dizia “ok”. O segundo leitor achou isso antes de a mudança entrar.",
+            "O que guardar: a parte que joga algo fora precisa dizer quanto e por quê, onde uma pessoa olha.",
+          ],
+        },
+        { kind: "text", text: "E a segunda leitura foi rápida: no nosso, escrever levou de 13 a 27 minutos, e revisar, de 2 a 3, medidos em um dia só." },
+        { kind: "text", text: "Para quem já trabalha com backend (pode pular): é a integração contínua com o ramo principal protegido. Um hook de pre-commit ajuda, mas não basta: dá para pulá-lo com --no-verify, e ele não vai junto quando alguém clona o repositório." },
+      ],
+      standing: {
+        known: "Um programa pode barrar um commit: no git, basta o hook de pre-commit terminar com um código diferente de zero. E ver o teste falhar primeiro é prática conhecida: no TDD, como Kent Beck o descreve, o código muda até o teste que falhava passar.",
+        simplified: "Verde quer dizer que passou no que os testes olham, e não que está certo. Por isso há um leitor. E o portão não julga a si mesmo: no nosso, mudar a conferência ou as regras espera o dono.",
+        debated: "Quanto vale uma IA revisar outra. Em um estudo de 2024, modelos deram nota maior ao próprio texto. Em outro, concordaram com pessoas em mais de 80% dos casos, mas com vieses conhecidos. Os dois falam de textos e respostas de conversa, não de código. E nós não medimos se um leitor do mesmo modelo deixa passar o que o autor deixou.",
+      },
+      sources: [GIT_HOOKS, CANON_TDD, OWN_TEXT, LLM_JUDGE],
     },
   ],
   items: [

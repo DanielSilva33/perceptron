@@ -74,4 +74,8 @@ export const glossary: readonly Term[] = [
   { id: "grep", term: "Grep", definition: "Comando antigo e simples que procura um texto dentro de arquivos e mostra as linhas em que ele aparece." },
   { id: "recall-at-5", term: "R@5 (recall at 5)", definition: "Parte das perguntas em que a resposta certa está entre os cinco primeiros resultados de uma busca." },
   { id: "claim", term: "Posse com prazo", definition: "Marca que diz quem está com uma tarefa e até quando, para que outro possa pegá-la se o prazo acabar sem notícia." },
+  { id: "sandbox", term: "Cerca (sandbox)", definition: "Barreira, imposta por fora do programa, que limita os arquivos, a rede e os segredos que ele alcança." },
+  { id: "gate", term: "Portão", definition: "Programa que confere uma versão exata do código e só a deixa seguir se tudo passar." },
+  { id: "negative-control", term: "Controle negativo", definition: "Quebrar algo de propósito para ver o teste falhar e, assim, saber que ele consegue achar o erro." },
+  { id: "prompt-injection", term: "Injeção de prompt", definition: "Quando um texto que o modelo recebe, como o de uma página, traz uma ordem, e ele pode segui-la como se fosse de quem o usa." },
 ];
