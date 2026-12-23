@@ -9,6 +9,11 @@ export const build: Stage = {
   lessons: [],
   items: [
     {
+      title: "Code a simple RAG from scratch", author: "Xuan-Son Nguyen", url: "https://huggingface.co/blog/ngxson/make-your-own-rag", checkedOn: "2026-12-23",
+      id: "simple-rag", type: "article", language: "en", level: "beginner", minutes: 20, access: "free", essential: true,
+      why: "Um RAG pequeno e completo em um só programa em Python: cada linha de um arquivo com fatos sobre gatos vira um [vetor](glossary:vector), a [semelhança de cosseno](glossary:cosine-similarity) acha as mais próximas da pergunta, e um modelo pequeno responde com base nelas. Tudo roda no seu computador, com o programa ollama, sem chave de API. Comece por aqui.",
+    },
+    {
       title: "Let's build GPT: from scratch, in code, spelled out.", author: "Andrej Karpathy", url: "https://www.youtube.com/watch?v=kCc8FmEb1nY", checkedOn: "2026-12-23",
       id: "karpathy-build-gpt", type: "video", language: "en", level: "intermediate", minutes: 116, access: "free", essential: true,
       why: "O GPT pequeno, escrito e treinado do zero em cerca de duas horas: parte de um modelo bem simples, o bigrama, que só olha o caractere anterior, e chega a um Transformer que aprende com textos de Shakespeare, um caractere por vez. Pede Python com segurança e um pouco de matemática. Veja em partes, escrevendo o código junto.",
@@ -24,9 +29,24 @@ export const build: Stage = {
       why: "Como avaliar o agente que você fez: comece com 20 a 50 tarefas tiradas de falhas reais e leia o que ele fez antes de confiar na nota. Mostra também que acertar uma vez é diferente de acertar sempre. Com números inventados, um agente que acerta metade das vezes, em duas tentativas independentes, acerta ao menos uma em 75% dos casos e as duas em só 25%.",
     },
     {
+      title: "Lecture 6 - CS50's Introduction to Artificial Intelligence with Python", author: "Brian Yu e David J. Malan (Harvard)", url: "https://cs50.harvard.edu/ai/notes/6/", checkedOn: "2026-12-23",
+      id: "cs50-language", type: "class", language: "en", level: "beginner", minutes: 30, access: "free", essential: false,
+      why: "Para ler antes do GPT, se ainda faltam as palavras: notas escritas de uma aula de Harvard sobre linguagem, dos [tokens](glossary:token) à atenção e ao Transformer. O curso pede cerca de um ano de Python.",
+    },
+    {
+      title: "microgpt", author: "Andrej Karpathy", url: "https://karpathy.github.io/2026/02/12/microgpt/", checkedOn: "2026-12-23",
+      id: "karpathy-microgpt", type: "article", language: "en", level: "intermediate", minutes: 40, access: "free", essential: false,
+      why: "O GPT inteiro em cerca de 200 linhas de Python, sem instalar nenhum pacote, para ler de cima a baixo e rodar: no computador do autor, leva cerca de um minuto. O modelo tem só 4.192 [parâmetros](glossary:parameter), e o fim o compara com os de verdade. Uma parte supõe que você conhece a [regra da cadeia](glossary:chain-rule).",
+    },
+    {
       title: "Embeddings+Sabia-4+RAG", author: "Maritaca AI", url: "https://docs.maritaca.ai/pt/embeddings+Sabia-4+RAG", checkedOn: "2026-12-23",
       id: "maritaca-rag", type: "article", language: "pt", level: "intermediate", minutes: 15, access: "free", essential: false,
-      why: "O projeto do RAG, em português, da empresa brasileira que faz os modelos Sabiá: corta em trechos um PDF sobre o vestibular da Unicamp, guarda os [embeddings](glossary:embedding) em um índice e responde com base no que achou. Ler é grátis; para rodar, são precisas chaves de dois serviços. Confira as versões das bibliotecas, porque o código pode ter envelhecido.",
+      why: "Outro RAG, em português, da empresa brasileira que faz os modelos Sabiá: corta em trechos um PDF sobre o vestibular da Unicamp, guarda os [embeddings](glossary:embedding) em um índice e responde com base no que achou. Ler é grátis; para rodar, são precisas chaves de dois serviços. Confira as versões das bibliotecas, porque o código pode ter envelhecido.",
+    },
+    {
+      title: "Bonus Unit 2: Observability and Evaluation of Agents", author: "Hugging Face", url: "https://huggingface.co/learn/agents-course/bonus-unit2/monitoring-and-evaluating-agents-notebook", checkedOn: "2026-12-23",
+      id: "hf-agent-evaluation", type: "class", language: "en", level: "advanced", minutes: 40, access: "partly_free", essential: false,
+      why: "O passo depois do artigo sobre avaliações, com código: registra cada passo de um agente, acompanha o custo e a demora, usa um modelo como juiz e compara versões com um conjunto de perguntas de matemática. Pede antes a unidade do mesmo curso sobre a biblioteca smolagents; para rodar, são precisas contas no Langfuse e no Hugging Face.",
     },
   ],
   exercise: null,
