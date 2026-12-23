@@ -196,7 +196,7 @@ export const neuralNetworks: Stage = {
   items: [
     {
       ...NETWORK, id: "3b1b-network-video", type: "video", language: "en", level: "beginner", minutes: 19, access: "free", essential: true,
-      why: "A melhor primeira imagem de neurônio, camada e ativação. É a versão em vídeo do texto que está na etapa [A matemática necessária](stage:maths): se já o leu, use para revisar.",
+      why: "A melhor primeira imagem de neurônio, camada e ativação. É a versão em vídeo do texto que está na etapa [A matemática necessária](stage:maths): se já o leu, use para revisar. Em inglês, com legendas em português que não são automáticas.",
     },
     {
       ...BACKPROPAGATION, id: "3b1b-backpropagation", type: "article", language: "en", level: "intermediate", minutes: 20, access: "free", essential: true,

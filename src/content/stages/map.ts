@@ -202,7 +202,7 @@ export const map: Stage = {
   items: [
     {
       ...BRIEFLY, id: "llms-explained-briefly", type: "video", language: "en", level: "beginner", minutes: 7, access: "free", essential: true,
-      why: "O caminho mais curto até a imagem certa: prever, escolher, juntar e repetir. Veja antes de qualquer outro.",
+      why: "O caminho mais curto até a imagem certa: prever, escolher, juntar e repetir. Veja antes de qualquer outro. Em inglês, com legendas em português que não são automáticas.",
     },
     {
       ...USP, id: "usp-chatgpt", type: "article", language: "pt", level: "beginner", minutes: 10, access: "free", essential: true,
