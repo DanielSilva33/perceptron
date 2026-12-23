@@ -13,6 +13,7 @@ Built end to end by Ultron (board, sessions, gate, review), as its first real pr
    - *Curated content*: classes, videos, articles and papers. Each has title, author or institution, type, language, level, length, link, one line on why it is worth the time, and whether it is essential or extra.
    - *Hands-on*: one small exercise with a clear end.
    - *Check yourself*: three to five questions with the answer hidden until asked.
+   On a wide screen, an index at the right of the stage shows the lessons with their marks and the other parts, says which one he is reading, and goes to each (decided 2026-12-22). A stage in preparation has none.
 3. **Library.** Every curated item in one list, filtered by stage, type, language, level and done or not.
 4. **Glossary.** The terms, one sentence each, linked from the lessons.
 
