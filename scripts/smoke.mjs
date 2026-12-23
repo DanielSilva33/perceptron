@@ -477,7 +477,8 @@ async function index(page, base, stages) {
 
     // Down the page, all of it goes by in order; on a low screen the index is taller than it, and keeps the entry in view.
     await page.setViewportSize({ width: 1440, height: 420 });
-    await page.evaluate(() => globalThis.scrollTo(0, 0));
+    // From a new load: where an address opened the page, the index names that part, and the walk may stop at that very pixel.
+    await load(page, base + s.hash);
     await reads("", `${s.hash} at its top`);
     const walk = await page.evaluate(async () => {
       const list = document.querySelector(".stage-index");
