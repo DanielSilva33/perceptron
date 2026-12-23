@@ -1,16 +1,16 @@
 /* Pages: the way through a long list. Its buttons and its choice are the ones of every page; here is only where they go. */
-.pages { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-12) var(--sp-16); margin-top: var(--sp-16); scroll-margin-block: var(--sp-24); }
-.pages-steps, .pages-numbers { display: flex; flex-wrap: wrap; gap: var(--sp-4); }
+/* Its two sides are the edges of the list. Where they do not fit in one line, the buttons go under the choice, still at the right. */
+.pages, .pages-go { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-12) var(--sp-16); }
+.pages { margin-top: var(--sp-16); scroll-margin-block: var(--sp-24); }
+.pages-size { min-width: 96px; }
+.pages-go { justify-content: flex-end; margin-left: auto; }
+.pages-steps, .pages-numbers { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-4); }
 .pages-numbers { list-style: none; margin: 0; padding: 0; }
 .pages-numbers > li { display: grid; place-items: center; min-width: var(--control); min-height: var(--control); color: var(--muted); }
 .pages-numbers > li > button { width: 100%; font-variant-numeric: tabular-nums; }
 /* The page he is on, in the colours of a choice that is made. */
 .pages-numbers [aria-current] { color: var(--accent-fg); background: var(--accent-bg); border-color: var(--accent-border); }
 .pages-numbers [aria-current]:hover { border-color: var(--accent-soft); }
-.pages-size { min-width: 96px; margin-left: auto; }
 /* Where a new page starts. The bar with the menu stays on top on a phone. */
 .pages-top { scroll-margin-top: var(--sp-24); }
-@media (max-width: 760px) {
-  .pages-size { margin-left: 0; }
-  .pages-top { scroll-margin-top: 72px; }
-}
+@media (max-width: 760px) { .pages-top { scroll-margin-top: 72px; } }

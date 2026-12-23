@@ -115,6 +115,28 @@ async function glossary(page, base, screen) {
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     check(over <= 0, `${screen} glossary, ${why}: ${over} px wider than the screen`);
   };
+  // The two sides of the pages are the edges of the cards: the choice of the size at the left, the last number at the right.
+  const sides = async (why) => {
+    const box = await pages.evaluate((nav) => {
+      const rect = (e) => {
+        const { left, right, top, bottom } = e.getBoundingClientRect();
+        return { left, right, top, bottom };
+      };
+      return { card: rect(document.querySelector(".glossary .term")), label: rect(nav.querySelector("label")), select: rect(nav.querySelector("select")), buttons: [...nav.querySelectorAll("button")].map(rect), all: [...nav.querySelectorAll("button, li")].map(rect) };
+    });
+    const { card, label, select, buttons, all } = box;
+    const near = (a, b) => Math.abs(a - b) < 1;
+    const side = (ok, what) => check(ok, `${screen} glossary, ${why}: ${what}: ${JSON.stringify(box)}`);
+    side(near(select.left, card.left) && near(label.left, card.left), '"Por página" is not at the left edge of the cards');
+    side(near(buttons.at(-1).right, card.right), "the last button is not at the right edge of the cards");
+    if (screen === "phone") {
+      side(buttons.every((b) => b.top >= select.bottom), 'the buttons are not under "Por página"');
+      // Each line of them ends at the right edge, with a button or with the "…" between two numbers.
+      for (const { top } of buttons) side(near(Math.max(...all.filter((b) => near(b.top, top)).map((b) => b.right)), card.right), "a line of buttons does not end at the right edge of the cards");
+    } else {
+      side(buttons.every((b) => near(b.bottom, select.bottom) && b.left > select.right), 'the buttons are not in one line with "Por página", after it');
+    }
+  };
   const shows = async (why, said, term, query) => {
     await page.waitForFunction((s) => document.querySelector(".glossary-count")?.textContent === s, said, { timeout: 2000 })
       .catch(async () => check(false, `${screen}, ${why}: the glossary says "${await count.textContent()}", not "${said}"`));
@@ -138,11 +160,12 @@ async function glossary(page, base, screen) {
   await onTop("the next page");
   await pages.scrollIntoViewIfNeeded();
   await fits("page 2");
+  await sides("page 2");
   if (SHOTS) await page.screenshot({ path: join(SHOTS, `${screen}-glossary-pages.png`) });
 
   // With the keyboard: from one control to the next, in the order they are seen.
-  await button("Anterior").focus();
-  for (const name of ["Próxima", "Página 1", "Página 2", "Página 3"]) {
+  await size.focus();
+  for (const name of ["Anterior", "Próxima", "Página 1", "Página 2", "Página 3"]) {
     await page.keyboard.press("Tab");
     check(await button(name).evaluate((e) => e === document.activeElement && globalThis.getComputedStyle(e).outlineStyle === "solid"), `${screen}: Tab does not go to "${name}" with a ring on it`);
   }
@@ -161,6 +184,7 @@ async function glossary(page, base, screen) {
   for (const at of screen === "phone" ? [320, width] : [width]) {
     await page.setViewportSize({ width: at, height });
     await fits(`14 pages at ${at} px`);
+    await sides(`14 pages at ${at} px`);
     if (SHOTS) await pages.screenshot({ path: join(SHOTS, `${screen}-pages-${at}.png`) });
   }
   await page.reload();
