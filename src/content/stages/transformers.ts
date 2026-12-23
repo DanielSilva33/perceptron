@@ -19,9 +19,19 @@ export const transformers: Stage = {
       why: "A atenção passo a passo: como os adjetivos de uma frase mudam o substantivo, e o que são consulta, chave e valor. Depois dele, volte ao Transformer Explainer, da etapa [O mapa](stage:map), e abra os blocos que lá podiam esperar.",
     },
     {
+      title: "Como os Transformers trabalham?", author: "Hugging Face", url: "https://huggingface.co/learn/llm-course/pt/chapter1/4", checkedOn: "2026-12-23",
+      id: "hugging-face-transformers", type: "class", language: "pt", level: "beginner", minutes: 20, access: "free", essential: false,
+      why: "Em português, um capítulo de um curso gratuito: uma história curta de 2017 ao GPT-3, as camadas de atenção e a diferença entre pré-treinar e ajustar um modelo. Se você não acompanha inglês, comece por ele.",
+    },
+    {
+      title: "How Transformer LLMs Work", author: "Jay Alammar e Maarten Grootendorst", url: "https://www.deeplearning.ai/courses/how-transformer-llms-work", checkedOn: "2026-12-23",
+      id: "deeplearning-transformers", type: "class", language: "en", level: "beginner", minutes: 104, access: "partly_free", essential: false,
+      why: "Um curso com 13 aulas em vídeo, dos tokens e embeddings à atenção e aos blocos do Transformer; a parte do KV cache adianta a etapa [Como ele responde](stage:answering). Pede uma conta: a matrícula é grátis por tempo limitado, e a tarefa com nota é paga.",
+    },
+    {
       title: "Processamento de Linguagem Natural, capítulo 1: Modelos de linguagem", author: "Aline Paes, Daniela Vianna e Jessica Rodrigues", url: "https://brasileiraspln.ufscar.br/livro-pln-4ed-vol2/modelos/cap-modelos-linguagem/cap-modelos-linguagem.html", checkedOn: "2026-12-23",
       id: "brasileiras-language-models", type: "article", language: "pt", level: "intermediate", minutes: 60, access: "free", essential: false,
-      why: "Em português: dos modelos de probabilidade até a atenção, o BERT e o GPT. É longo; se você não acompanha inglês, comece por ele.",
+      why: "Em português: dos modelos de probabilidade até a atenção, o BERT e o GPT. É longo: deixe para depois do capítulo da Hugging Face.",
     },
     {
       title: "Attention Is All You Need", author: "Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit e outros", url: "https://arxiv.org/abs/1706.03762", checkedOn: "2026-12-23",
