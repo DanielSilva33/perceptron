@@ -6,7 +6,7 @@ Built end to end by Ultron (board, sessions, gate, review), as its first real pr
 
 ## What he sees
 
-1. **Roadmap (home).** The fifteen stages, 0 to 14, in order, each with its goal in one line, its size, its progress and its state (not started, in progress, done). A "continue where you stopped" card on top.
+1. **Roadmap (home).** The fifteen stages, 0 to 14, in order, each with its goal in one line, its size, its progress and its state (not started, in progress, done). A "continue where you stopped" card on top: it goes by what he marked, never by what he opened or read (decided 2026-12-23). With no step marked it is the start, the first step of stage 0. After that it is the stage where he last marked a step: the first step not marked after that one, then what he left behind in that stage, then the next stage.
 2. **Stage page.** In this order:
    - *Why it matters*: two or three sentences, tied to backend work he knows.
    - *Lessons*: short texts, one idea each, plain words, straight to the point. A diagram or a small table when it explains better than text.
@@ -22,7 +22,8 @@ The library and the glossary show a long list in pages, 25 entries at first, wit
 ## Progress
 
 - He marks a lesson, a content item, the exercise and each question as done, and can undo it. A stage is done when all it has today is marked: its lessons, essential content, exercise and questions. When something is added to a stage he had finished, it is in progress again with the real count, and the tag "Novo" is on the stage and on each new thing until he marks it (decided 2026-12-22). A stage he never finished has no tag. A stage with nothing to mark yet shows only that it is in preparation.
-- The site keeps the last place he was, and one free-text note per stage.
+- The last place is the step he marked last, and only a mark moves it: opening a stage, reading it or going back does not (decided 2026-12-23). When he takes that mark back, the last place is the mark before it, and with none left, the start. Extra content is no step. A place saved before this rule counts only if its stage has a mark.
+- The site keeps one free-text note per stage.
 - Saved in the browser (localStorage) with a version number, behind one module, so a backend can replace it later. It stays in each browser: no server receives it, and each browser and address has its own. Export and import of a JSON file is the backup, and the way to move it to another browser. A file that is broken or from a newer version changes nothing and says why.
 
 ## Stages

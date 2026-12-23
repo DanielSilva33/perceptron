@@ -92,8 +92,7 @@ export function StagePage({ stage, at, next }: { stage: Stage | undefined; at?: 
 }
 
 /**
- * Opens the page at the step in the address, keeps the lesson he is reading as the last place, and returns the id of the
- * part he is reading. The page as it opens says nothing about where he reads, so only what he scrolls to after that is kept.
+ * Opens the page at the step in the address, and returns the id of the part he is reading.
  */
 function usePlace(stage: Stage | undefined, at: string | undefined): string | null {
   const [current, setCurrent] = useState<string | null>(null);
@@ -127,13 +126,7 @@ function usePlace(stage: Stage | undefined, at: string | undefined): string | nu
     }
     setCurrent(read());
 
-    const follow = () => {
-      const part = read();
-      setCurrent(part);
-      const lesson = stage.lessons.find((l) => lessonId(l.id) === part);
-      const place = lesson && href.lesson(stage.id, lesson.id);
-      if (place && place !== progress.get().state.last) progress.setLast(place);
-    };
+    const follow = () => setCurrent(read());
     window.addEventListener("scroll", follow, { passive: true });
     window.addEventListener("resize", follow);
     return () => {

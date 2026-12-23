@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { App } from "./App";
 import { stages } from "./content";
@@ -59,11 +60,10 @@ describe("App", () => {
       .toEqual(stages.map((s) => [`#/stages/${s.id}`, `${s.number}. ${s.title}`, s.question]));
   });
 
-  it("keeps the last stage opened as the last place, whatever other page comes after", async () => {
+  it("saves nothing when he only opens pages", async () => {
     render(<App stages={STAGES} />);
-    expect(progress.get().state.last).toBeNull();
     for (const hash of ["#/stages/map", "#/stages/maths", "#/stages/nope", "#/glossary", "#/library", "#/"]) await go(hash);
-    expect(JSON.parse(window.localStorage.getItem(KEY) ?? "null")).toMatchObject({ version: 2, last: "#/stages/maths" });
+    expect(window.localStorage.getItem(KEY)).toBeNull();
   });
 
   it("tells him on every page that the storage is blocked or full, and the page still works", async () => {
@@ -76,6 +76,8 @@ describe("App", () => {
       ] as const) {
         Object.defineProperty(window, "localStorage", { configurable: true, get });
         const el = render(<App stages={STAGES} />);
+        // That there is no room only shows when there is something to save.
+        act(() => progress.setNote("map", problem));
         for (const [hash, h1] of [["#/stages/map", "O mapa"], ["#/library", text.nav.library], ["#/", text.nav.roadmap]] as const) {
           await go(hash);
           expect(words(el.querySelector("h1"))).toBe(h1);

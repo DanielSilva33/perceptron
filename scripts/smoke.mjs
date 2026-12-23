@@ -1,8 +1,9 @@
 // Smoke: the built site in a real Chrome, at desktop and phone width. Every address, and every stage the menu lists,
 // shows its page with no console error, no missing or refused file, no request to another host and nothing wider than
-// the screen; the keyboard reaches the content and the phone menu opens and closes. The last stage opened is saved, and with
-// the storage blocked every page still opens and says so. A card of the roadmap is one link, anywhere on it; no title in the
-// menu is cut; what he marks and the lesson where he stopped are on the roadmap after a load, and in the menu at once. A stage in
+// the screen; the keyboard reaches the content and the phone menu opens and closes. With the storage blocked every page
+// still opens and says so. A card of the roadmap is one link, anywhere on it; no title in the
+// menu is cut; what he marks is on the roadmap after a load, and in the menu at once, and where he goes on follows
+// his marks and not what he opened. A stage in
 // preparation shows no progress. What is new in a stage he had finished is tagged in the trail, the menu and the page until he marks
 // it, and the tag cuts no title. A term in a lesson opens the glossary at it, and every control and card on a page has one size,
 // corner and spacing. Every page is in the middle of the space beside the menu, and a stage has its index where both fit; each
@@ -293,7 +294,7 @@ async function menuTitles(page, base, stages) {
   await page.setViewportSize(size);
 }
 
-/** Reads the first lesson of the site, goes back to it from the roadmap, marks it, and finds the mark there after a load. */
+/** Goes to the first lesson of the site from the roadmap, marks it, and finds the mark there after a load. */
 async function study(page, base, stages) {
   for (const s of stages) {
     await load(page, base + s.hash);
@@ -301,8 +302,6 @@ async function study(page, base, stages) {
     if ((await lesson.count()) === 0) continue;
     const title = await lesson.locator("h3").first().textContent();
     const mark = lesson.getByRole("checkbox");
-    // He reads to its end, so it is the lesson where he stopped.
-    await mark.scrollIntoViewIfNeeded();
     await page.goto(base);
     const go = page.locator(".roadmap-continue");
     const said = await go.textContent();
@@ -512,13 +511,43 @@ async function index(page, base, stages) {
 
 const NOTICE = "Seu progresso não está sendo salvo";
 
-/** The last stage opened is still known after a full load, and nobody is told of a problem there is not. */
-async function saves(page, base, stages) {
-  const last = stages.at(-1);
-  if (last) await load(page, base + last.hash);
+/** The roadmap goes on from what he marked, whatever he opened, before and after a load; and nobody is told of a problem there is not. */
+async function goesOn(page, base, stages) {
+  const says = async (when, stage, title) => {
+    for (const again of [false, true]) {
+      if (again) await page.reload();
+      await h1(page, "Trilha");
+      const said = await page.locator(".roadmap-continue").textContent();
+      check(said.includes(stage.h1) && said.includes(title), `${when}${again ? ", after a load" : ""}, the continue card says "${said}", not ${stage.h1} and ${title}`);
+    }
+  };
+  /** Opens a stage from the roadmap, reads to its end, does what is asked there and goes back. */
+  const visit = async (stage, act) => {
+    await page.locator(`.roadmap-list a[href="${stage.hash}"]`).click();
+    await h1(page, stage.h1);
+    await page.locator(".stage-end").scrollIntoViewIfNeeded();
+    await act?.();
+    await page.goBack();
+  };
+  const titles = async (stage) => {
+    await load(page, base + stage.hash);
+    return page.locator(".lesson h3").allTextContents();
+  };
+  const mark = page.locator(".lesson").first().getByRole("checkbox");
+  const [first, one, two, , , five] = stages;
+  if (five) {
+    const [start] = await titles(first);
+    const [, second] = await titles(one);
+    await load(page, base);
+    await visit(two);
+    await says("with nothing marked and stage 2 opened", first, start);
+    await visit(one, () => mark.check());
+    await visit(five);
+    await says("with lesson 1 of stage 1 marked and stage 5 opened", one, second);
+    await visit(one, () => mark.uncheck());
+    await says("with the mark taken back", first, start);
+  }
   await load(page, base);
-  const saved = await page.evaluate(() => JSON.parse(globalThis.localStorage.getItem("perceptron.progress") ?? "null"));
-  check((saved?.last ?? null) === (last?.hash ?? null), `the last place saved is ${saved?.last}, not ${last?.hash}`);
   check((await page.getByText(NOTICE).count()) === 0, "the site says the progress is not saved, and it is");
 }
 
@@ -554,7 +583,7 @@ async function fullWalk(browser, base) {
     await study(page, base, stages);
     await news(page, base, stages);
     await terms(page, base, stages);
-    await saves(page, base, stages);
+    await goesOn(page, base, stages);
     await blockedStorage(page, base, stages);
     await page.context().close();
     summary = `${PAGES.length} pages and ${stages.length} stages (${emptyStages} still empty) at ${Object.keys(SCREENS).length} widths, ${base} built from ${commit}`;

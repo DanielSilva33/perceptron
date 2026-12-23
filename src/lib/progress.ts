@@ -1,10 +1,11 @@
-// The saved progress: what is done, what each finished stage had, the last place and the notes. Only this file knows where and how it is saved, so a
+// The saved progress: what is done, what each finished stage had, the places he marked and the notes. Only this file knows where and how it is saved, so a
 // backend can replace the browser's storage later.
 import { useSyncExternalStore } from "react";
 import type { Id, Prose, Stage } from "@/content";
+import { href } from "./router";
 
 /** Goes up when the shape of State changes; `parse` then turns the older shape into the new one. */
-const VERSION = 2;
+const VERSION = 3;
 export const KEY = "perceptron.progress";
 
 export type Kind = "lesson" | "item" | "exercise" | "question";
@@ -18,8 +19,12 @@ export interface State {
   readonly done: Marks;
   /** What each stage had when he finished it, by the stage's id. What the stage has and this has not is new. */
   readonly finished: { readonly [stage: Id]: Marks };
-  /** The address of the last place, as `href` in router.ts writes it. */
-  readonly last: string | null;
+  /**
+   * The address of each step he marked, as `href` in router.ts writes it, the latest at the end. A mark taken back is not
+   * here. Versions 1 and 2 did not keep it: their marks are only in `done`, and their last place, which moved when he only
+   * opened a stage, is the first one here.
+   */
+  readonly places: readonly string[];
   /** One note per stage, by the stage's id. */
   readonly notes: { readonly [stage: Id]: string };
 }
@@ -36,7 +41,7 @@ export type Problem = "blocked" | "full" | "unreadable" | "outdated";
 export type Refusal = "broken" | "newer" | Exclude<Problem, "unreadable">;
 
 const NONE: Marks = { lesson: [], item: [], exercise: [], question: [] };
-const EMPTY: State = { version: VERSION, done: NONE, finished: {}, last: null, notes: {} };
+const EMPTY: State = { version: VERSION, done: NONE, finished: {}, places: [], notes: {} };
 
 /**
  * Version 1 did not say what was finished, but every site that saved it had one thing to mark: this lesson, in this
@@ -67,6 +72,12 @@ function parseFinished(v: unknown): State["finished"] | null {
   return finished;
 }
 
+/** They become links, so nothing but an address of this site gets in. */
+function parsePlaces({ version, last, places }: Record<string, unknown>): State["places"] | null {
+  const found = version === VERSION ? places : last === null ? [] : [last];
+  return Array.isArray(found) && found.every((v): v is string => typeof v === "string" && v.startsWith("#/")) ? found : null;
+}
+
 /** The state in a text, or what is wrong with it. All or nothing: half a backup is not a backup. */
 function parse(text: string): State | "broken" | "newer" {
   let v: unknown;
@@ -77,16 +88,16 @@ function parse(text: string): State | "broken" | "newer" {
   }
   if (!isObject(v)) return "broken";
   if (Number.isInteger(v.version) && Number(v.version) > VERSION) return "newer";
-  const { version, last, notes } = v;
-  if ((version !== 1 && version !== VERSION) || !isObject(notes)) return "broken";
+  const { version, notes } = v;
+  if ((version !== 1 && version !== 2 && version !== VERSION) || !isObject(notes)) return "broken";
   const done = parseMarks(v.done);
   if (!done) return "broken";
   const finished = version === 1 ? finishedInVersion1(done) : parseFinished(v.finished);
   if (!finished) return "broken";
-  // It becomes a link, so nothing but an address of this site gets in.
-  if (last !== null && !(typeof last === "string" && last.startsWith("#/"))) return "broken";
+  const places = parsePlaces(v);
+  if (!places) return "broken";
   if (!Object.entries(notes).every(([id, note]) => isId(id) && typeof note === "string")) return "broken";
-  return { version: VERSION, done, finished, last, notes: notes as State["notes"] };
+  return { version: VERSION, done, finished, places, notes: notes as State["notes"] };
 }
 
 type Change = (s: State) => State;
@@ -100,7 +111,7 @@ export function createProgress(storage: () => Storage) {
   let problem: Problem | null = null;
   /** The broken text already kept aside. He is told until the page is loaded again. */
   let aside: string | null = null;
-  /** The site's stages, to know when one is finished. */
+  /** The site's stages, to know when one is finished and where a step is. */
   let stages: readonly Stage[] = [];
   let snapshot: { state: State; problem: Problem | null };
   const listeners = new Set<() => void>();
@@ -147,6 +158,8 @@ export function createProgress(storage: () => Storage) {
 
   // Reads again before it writes: another tab may have saved since.
   function change(what: string, how: Change) {
+    // Out first, so that it goes to the end: the order of the marks counts.
+    unsaved.delete(what);
     unsaved.set(what, how);
     const found = read();
     problem = write(current(), found);
@@ -183,7 +196,13 @@ export function createProgress(storage: () => Storage) {
     setDone(kind: Kind, id: Id, done: boolean) {
       change(`${kind}:${id}`, (s) => {
         if (s.done[kind].includes(id) === done) return s;
-        return { ...s, done: { ...s.done, [kind]: done ? [...s.done[kind], id] : s.done[kind].filter((x) => x !== id) } };
+        const marks = { ...s.done, [kind]: done ? [...s.done[kind], id] : s.done[kind].filter((x) => x !== id) };
+        // Extra content is no step, so it has no place.
+        const stage = stages.find((one) => stageSteps(one).some((step) => step.kind === kind && step.id === id));
+        if (!stage) return { ...s, done: marks };
+        const place = href.step(stage.id, { kind, id });
+        const others = s.places.filter((p) => p !== place);
+        return { ...s, done: marks, places: done ? [...others, place] : others };
       });
     },
     /** An empty note is no note. */
@@ -192,9 +211,6 @@ export function createProgress(storage: () => Storage) {
         const { [stage]: _old, ...others } = s.notes;
         return { ...s, notes: note === "" ? others : { ...s.notes, [stage]: note } };
       });
-    },
-    setLast(address: string) {
-      change("last", (s) => ({ ...s, last: address }));
     },
 
     /** The text of a backup file. */

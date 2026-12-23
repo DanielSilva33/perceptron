@@ -1,7 +1,7 @@
 // What the roadmap says about the whole path: how big a stage is, how far he is, and where he goes on.
 import type { Stage } from "@/content";
 import { isDone, stageSteps, type State, type Step } from "./progress";
-import { parseRoute } from "./router";
+import { href, parseRoute } from "./router";
 
 /** What it takes to finish a stage, so extra content is not in it: the same things as `stageSteps`. */
 export function stageSize(stage: Stage): { lessons: number; minutes: number } {
@@ -14,14 +14,32 @@ export const stepId = ({ kind, id }: Pick<Step, "kind" | "id">) => `${kind}-${id
 
 /**
  * Where he goes on: always a step that is not marked.
- * - start: he opened no stage yet.
- * - resume: in the stage where he stopped.
+ * - start: nothing is marked, whatever he opened.
+ * - resume: in the stage where he last marked a step.
  * - next: nothing is left to do there, so in the first stage after it that has something.
  */
 export interface Resume {
   kind: "start" | "resume" | "next";
   stage: Stage;
   step: Step;
+}
+
+/** The stage where he last marked a step, and the index of that step in it. Null when no step is marked. */
+function lastMarked(stages: readonly Stage[], state: State): { at: number; step: number } | null {
+  const furthest = (s: Stage) => stageSteps(s).findLastIndex((step) => isDone(step, state));
+  for (const place of state.places.toReversed()) {
+    const route = parseRoute(place);
+    const at = route.name === "stage" ? stages.findIndex((s) => s.id === route.id) : -1;
+    const stage = stages[at];
+    // The content may no longer have the stage, and an old save may name one that he only opened.
+    if (!stage || furthest(stage) < 0) continue;
+    const step = stageSteps(stage).findIndex((one) => isDone(one, state) && href.step(stage.id, one) === place);
+    return { at, step: step < 0 ? furthest(stage) : step };
+  }
+  // Marks of an old save, which did not keep their order.
+  const at = stages.findLastIndex((s) => furthest(s) >= 0);
+  const stage = stages[at];
+  return stage ? { at, step: furthest(stage) } : null;
 }
 
 /** Null when there is nothing to do: all that is written is marked. */
@@ -35,13 +53,10 @@ export function resume(stages: readonly Stage[], state: State): Resume | null {
     return null;
   };
 
-  const route = state.last === null ? null : parseRoute(state.last);
-  // The address may name a stage or a lesson that the content no longer has.
-  const at = route?.name === "stage" ? stages.findIndex((s) => s.id === route.id) : -1;
-  const last = stages[at];
-  if (route?.name !== "stage" || !last) return first("start", stages);
-  // From the lesson where he stopped onwards; what he left behind comes after.
-  const lesson = last.lessons.findIndex((l) => l.id === route.lesson);
-  const step = todo(last, Math.max(lesson, 0)) ?? todo(last);
-  return step ? { kind: "resume", stage: last, step } : first("next", [...stages.slice(at + 1), ...stages.slice(0, at)]);
+  const last = lastMarked(stages, state);
+  const stage = last && stages[last.at];
+  if (!stage) return first("start", stages);
+  // From the step he marked onwards; what he left behind comes after.
+  const step = todo(stage, last.step + 1) ?? todo(stage);
+  return step ? { kind: "resume", stage, step } : first("next", [...stages.slice(last.at + 1), ...stages.slice(0, last.at)]);
 }

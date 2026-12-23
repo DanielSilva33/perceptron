@@ -2,7 +2,7 @@
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "@/App";
-import { progress } from "@/lib/progress";
+import { KEY, progress } from "@/lib/progress";
 import { href } from "@/lib/router";
 import { FULL, item, lesson } from "@/test/content";
 import { SAMPLE_TERMS } from "@/parts/sample";
@@ -73,33 +73,78 @@ describe("Roadmap", () => {
   });
 
   it("goes on to the next thing to do, and opens the page there", async () => {
+    const el = render(<App stages={STAGES} />);
     act(() => {
       progress.setDone("lesson", "one", true);
       progress.setDone("lesson", "two", true);
-      progress.setLast(href.lesson("full", "two"));
     });
-    const el = render(<App stages={STAGES} />);
     for (const [kind, id, name] of [["item", "must", "Conteúdo: Item must"], ["exercise", "ex", "Exercício: Fazer"], ["question", "q", "Pergunta: Por quê?"]] as const) {
       await go(href.roadmap);
       const card = el.querySelector(".roadmap-continue");
       expect(words(card)).toContain(name);
       await go(card?.getAttribute("href") ?? "");
       expect(document.activeElement?.id).toBe(`${kind}-${id}`);
-      expect(progress.get().state.last).toBe(href.lesson("full", "two"));
       act(() => progress.setDone(kind, id, true));
     }
     await go(href.roadmap);
     expect(el.querySelector(".roadmap-continue")?.getAttribute("href")).toBe(href.lesson("short", "three"));
   });
 
-  it("says where to start, then the stage and the lesson where he stopped", async () => {
-    const el = render(<App stages={STAGES} />);
-    const card = () => el.querySelector(".roadmap-continue");
-    expect(words(card())).toContain(text.roadmap.resume.start);
-    await go(href.lesson("full", "two"));
-    await go(href.roadmap);
-    expect(card()?.getAttribute("href")).toBe(href.lesson("full", "two"));
-    for (const part of [text.roadmap.resume.resume, "0. Etapa cheia", "Lição 2: Título two"]) expect(words(card())).toContain(part);
+  describe("where he goes on", () => {
+    const PATH = [0, 1, 2, 3, 4].map((n) => stage({ id: `s${n}`, number: n, title: `Etapa ${n}`, lessons: [lesson(`l${n}a`), lesson(`l${n}b`)] }));
+    const NONE = { lesson: [], item: [], exercise: [], question: [] };
+    const mark = (id: string, done = true) => act(() => progress.setDone("lesson", id, done));
+    /** The card on the roadmap after he opens these pages and goes back. */
+    const card = async (el: Element, ...opened: string[]) => {
+      for (const hash of [...opened, href.roadmap]) await go(hash);
+      const on = el.querySelector(".roadmap-continue");
+      return [words(on?.querySelector(".roadmap-kind")), on?.getAttribute("href")];
+    };
+    const { start, resume, next } = text.roadmap.resume;
+
+    it("is the start while nothing is marked, whatever he opened", async () => {
+      const el = render(<App stages={PATH} />);
+      expect(await card(el)).toEqual([start, href.lesson("s0", "l0a")]);
+      expect(await card(el, href.stage("s2"))).toEqual([start, href.lesson("s0", "l0a")]);
+      expect(await card(el, href.lesson("s2", "l2b"))).toEqual([start, href.lesson("s0", "l0a")]);
+    });
+
+    it("is after the last mark, in its stage, whatever he opened later", async () => {
+      const el = render(<App stages={PATH} />);
+      mark("l1a");
+      expect(await card(el, href.stage("s4"))).toEqual([resume, href.lesson("s1", "l1b")]);
+      for (const part of ["1. Etapa 1", "Lição 2: Título l1b"]) expect(words(el.querySelector(".roadmap-continue"))).toContain(part);
+    });
+
+    it("goes back as he takes his marks back", async () => {
+      const el = render(<App stages={PATH} />);
+      for (const id of ["l4a", "l1a", "l4b"]) mark(id);
+      expect(await card(el)).toEqual([next, href.lesson("s0", "l0a")]);
+      mark("l4b", false);
+      expect(await card(el)).toEqual([resume, href.lesson("s1", "l1b")]);
+      mark("l1a", false);
+      expect(await card(el)).toEqual([resume, href.lesson("s4", "l4b")]);
+      mark("l4a", false);
+      expect(await card(el)).toEqual([start, href.lesson("s0", "l0a")]);
+    });
+
+    it("is in the next stage when all is marked in this one", async () => {
+      const el = render(<App stages={PATH} />);
+      for (const id of ["l1a", "l1b"]) mark(id);
+      expect(await card(el)).toEqual([next, href.lesson("s2", "l2a")]);
+    });
+
+    it("does not believe the place of an older save or export in a stage with no mark, and loses nothing of it", async () => {
+      const old = (lesson: string[]) => JSON.stringify({ version: 2, done: { ...NONE, lesson }, finished: {}, last: href.stage("s2"), notes: { s2: "nota" } });
+      window.localStorage.setItem(KEY, old([]));
+      act(() => progress.refresh());
+      const el = render(<App stages={PATH} />);
+      expect(await card(el)).toEqual([start, href.lesson("s0", "l0a")]);
+      expect(progress.get()).toMatchObject({ state: { notes: { s2: "nota" } }, problem: null });
+      act(() => { expect(progress.importText(old(["l1a"]))).toBeNull(); });
+      expect(await card(el)).toEqual([resume, href.lesson("s1", "l1b")]);
+      expect(progress.get()).toMatchObject({ state: { done: { lesson: ["l1a"] }, notes: { s2: "nota" } }, problem: null });
+    });
   });
 });
 
@@ -199,18 +244,15 @@ describe("StagePage", () => {
     expect(el.querySelector("textarea")?.value).toBe("lembrar");
   });
 
-  it("opens at the lesson of the address, and does not lose it when the stage is opened again", async () => {
+  it("opens at the lesson of the address, and at the top without one or with one that is gone", async () => {
     const el = render(<App stages={STAGES} />);
     await go(href.lesson("full", "two"));
     expect(document.activeElement).toBe(el.querySelector("#lesson-two"));
     await go(href.stage("full"));
     expect(document.activeElement).toBe(el.querySelector("main"));
-    expect(progress.get().state.last).toBe(href.lesson("full", "two"));
     await go(href.lesson("full", "gone"));
     expect(words(el.querySelector("h1"))).toBe("Etapa cheia");
-    expect(progress.get().state.last).toBe(href.lesson("full", "two"));
-    await go(href.stage("short"));
-    expect(progress.get().state.last).toBe(href.stage("short"));
+    expect(document.activeElement).toBe(el.querySelector("main"));
   });
 
   /** Lays the page out, which happy-dom does not: each part 1000 px after the one before, on a screen of 1000. */
@@ -229,15 +271,14 @@ describe("StagePage", () => {
   const entries = (el: Element) => [...el.querySelectorAll(".stage-index a")];
   const reading = (el: Element) => entries(el).filter((a) => a.hasAttribute("aria-current")).map((a) => [a.getAttribute("href"), a.getAttribute("aria-current")]);
 
-  it("keeps the lesson he scrolls to, and not the one the page opened on", async () => {
+  it("does not move where he goes on when he reads", async () => {
     layOut();
-    render(<App stages={STAGES} />);
+    const el = render(<App stages={STAGES} />);
     await go(href.stage("full"));
-    expect(progress.get().state.last).toBe(href.stage("full"));
     scrollTo(2000);
-    expect(progress.get().state.last).toBe(href.lesson("full", "two"));
-    scrollTo(4000);
-    expect(progress.get().state.last).toBe(href.lesson("full", "two"));
+    expect(reading(el)).toEqual([[href.lesson("full", "two"), "location"]]);
+    await go(href.roadmap);
+    expect(el.querySelector(".roadmap-continue")?.getAttribute("href")).toBe(href.lesson("full", "one"));
   });
 
   it("lists its lessons and its other parts in the index, each a link, and only the ones it has", async () => {
@@ -303,8 +344,6 @@ describe("StagePage", () => {
     await go(href.part("full", { kind: "question", id: "q" }));
     expect([document.activeElement?.id, reading(el)]).toEqual(["question-q", [[href.section("full", "questions"), "location"]]]);
     expect(el.querySelector("#answer-q")?.hasAttribute("hidden")).toBe(false);
-    // Opened at a part that is no lesson, the last place is still the lesson.
-    expect(progress.get().state.last).toBe(href.lesson("full", "one"));
     await go(href.stage("full"));
     expect(document.activeElement).toBe(el.querySelector("main"));
   });

@@ -52,6 +52,8 @@ export const href = {
   lesson: (stage: string, lesson: string) => `#/stages/${stage}/${lesson}`,
   /** The same, at another part of it. The kind is in it: an exercise may have the id of a lesson. */
   part: (stage: string, { kind, id }: Part) => `#/stages/${stage}/${kind}:${id}`,
+  /** The same, at one thing he marks. */
+  step: (stage: string, { kind, id }: { kind: "lesson" | Part["kind"]; id: string }): string => kind === "lesson" ? href.lesson(stage, id) : href.part(stage, { kind, id }),
   /** The same, at the title of one of its parts. */
   section: (stage: string, section: Section) => `#/stages/${stage}/section:${section}`,
 };

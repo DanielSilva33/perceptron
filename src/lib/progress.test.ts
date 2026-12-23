@@ -22,10 +22,12 @@ function fakeStorage(saved?: string) {
 }
 
 const NONE = { lesson: [], item: [], exercise: [], question: [] };
-const NOTHING = { version: 2, done: NONE, finished: {}, last: null, notes: {} };
+const NOTHING = { version: 3, done: NONE, finished: {}, places: [], notes: {} };
 /** As version 1 saved it. */
 const older = (lesson: string[], more: object = {}) => JSON.stringify({ version: 1, done: { ...NONE, lesson }, last: null, notes: {}, ...more });
-const NEWER = JSON.stringify({ version: 3, whatever: true });
+/** As version 2 saved it. */
+const second = (more: object = {}) => JSON.stringify({ version: 2, done: NONE, finished: {}, last: null, notes: {}, ...more });
+const NEWER = JSON.stringify({ version: 4, whatever: true });
 const reopened = (s: ReturnType<typeof fakeStorage>) => createProgress(s.open).get();
 const asides = (s: ReturnType<typeof fakeStorage>) => [...s.kept].filter(([k]) => k !== KEY).map(([, v]) => v);
 
@@ -54,15 +56,47 @@ describe("marks", () => {
   });
 });
 
-describe("last place and notes", () => {
-  it("keeps the last place", () => {
+describe("the places he marked", () => {
+  const PATH = [
+    stage({ id: "map", number: 0, title: "O mapa", lessons: [{ id: "a" }, { id: "b" }] as Lesson[], items: [{ id: "extra", essential: false }] as ContentItem[] }),
+    stage({ id: "maths", number: 1, title: "A matemática", questions: [{ id: "a" }] as Question[] }),
+  ];
+  const [A, B, Q] = ["#/stages/map/a", "#/stages/map/b", "#/stages/maths/question:a"];
+
+  it.each([false, true])("are the steps still marked, in the order he marked them (storage blocked: %s)", (blocked) => {
     const s = fakeStorage();
+    s.blocked = blocked;
     const p = createProgress(s.open);
-    p.setLast("#/stages/map");
-    p.setLast("#/stages/maths");
-    expect(reopened(s).state).toEqual({ ...NOTHING, last: "#/stages/maths" });
+    p.follow(PATH);
+    const places = () => p.get().state.places;
+    p.setDone("lesson", "a", true);
+    p.setDone("question", "a", true);
+    p.setDone("lesson", "b", true);
+    p.setDone("item", "extra", true);
+    expect(places()).toEqual([A, Q, B]);
+    p.setDone("lesson", "a", false);
+    expect(places()).toEqual([Q, B]);
+    p.setDone("lesson", "a", true);
+    expect(places()).toEqual([Q, B, A]);
+    if (!blocked) expect(reopened(s).state.places).toEqual([Q, B, A]);
   });
 
+  it("start with the last place of a save of version 2, and nothing of it is lost", () => {
+    const kept = { done: { ...NONE, lesson: ["a", "b"] }, finished: { map: { ...NONE, lesson: ["a", "b"] } }, notes: { map: "nota" } };
+    const s = fakeStorage(second({ ...kept, last: "#/stages/maths" }));
+    const p = createProgress(s.open);
+    expect(p.get()).toEqual({ state: { ...kept, version: 3, places: ["#/stages/maths"] }, problem: null });
+    p.follow(PATH);
+    p.setDone("question", "a", true);
+    expect(reopened(s).state).toMatchObject({ version: 3, places: ["#/stages/maths", Q], notes: kept.notes });
+    // The same in a backup, with a last place or none.
+    const other = createProgress(fakeStorage().open);
+    expect(other.importText(second({ ...kept, last: null }))).toBeNull();
+    expect(other.get().state).toEqual({ ...kept, version: 3, places: [] });
+  });
+});
+
+describe("notes", () => {
   it("keeps one note per stage, and an empty one is gone", () => {
     const s = fakeStorage();
     const p = createProgress(s.open);
@@ -207,7 +241,7 @@ describe("what is added to a finished stage", () => {
     const s = fakeStorage(older(["four-names"], { last: "#/stages/map", notes: { map: "nota" } }));
     const { p, seen, fresh } = site(s, map("four-names", "b", "c"));
     expect([seen(), fresh()]).toEqual([{ done: 1, total: 3, hasNew: true, state: "in_progress" }, ["b", "c"]]);
-    expect(p.get()).toEqual({ state: { version: 2, done: { ...NONE, lesson: ["four-names"] }, finished: had("four-names"), last: "#/stages/map", notes: { map: "nota" } }, problem: null });
+    expect(p.get()).toEqual({ state: { version: 3, done: { ...NONE, lesson: ["four-names"] }, finished: had("four-names"), places: ["#/stages/map"], notes: { map: "nota" } }, problem: null });
     p.setNote("map", "outra");
     expect(reopened(s)).toEqual(p.get());
     const none = site(fakeStorage(older([])), map("four-names", "b"));
@@ -254,7 +288,7 @@ describe("progress saved when the site had thirteen stages", () => {
     expect(withNote.map((s) => [s.id, s.title])).toEqual(Object.entries(THEN));
     expect(withNote.map((s) => state.notes[s.id])).toEqual(withNote.map((s) => s.title));
     expect(stages.filter((s) => !withNote.includes(s)).map((s) => [s.number, s.id])).toEqual([[10, "everyday"], [14, "brain"]]);
-    expect(parseRoute(state.last ?? "")).toEqual({ name: "stage", id: "agents" });
+    expect(parseRoute(state.places[0] ?? "")).toEqual({ name: "stage", id: "agents" });
     expect(stages.filter((s) => stageProgress(s, state).done > 0).map((s) => s.id)).toEqual(["map"]);
   });
 });
@@ -263,9 +297,9 @@ describe("export and import", () => {
   function filled() {
     const s = fakeStorage();
     const p = createProgress(s.open);
+    p.follow([stage({ id: "map", number: 0, title: "O mapa", lessons: [{ id: "a" }, { id: "z" }] as Lesson[] })]);
     p.setDone("lesson", "a", true);
     p.setDone("question", "q", true);
-    p.setLast("#/stages/map");
     p.setNote("map", "nota");
     return { s, p };
   }
@@ -292,9 +326,11 @@ describe("export and import", () => {
     ["version zero", file({ version: 0 }), "broken"],
     ["a missing kind", file({ done: { lesson: [] } }), "broken"],
     ["an id that is not one", file({ done: { ...NOTHING.done, item: ["ok", 3] } }), "broken"],
-    ["a last place outside the site", file({ last: "javascript:alert(1)" }), "broken"],
+    ["a place outside the site", file({ places: ["#/stages/map", "javascript:alert(1)"] }), "broken"],
+    ["no word of the places", file({ places: undefined }), "broken"],
+    ["a last place of version 2 outside the site", second({ last: "javascript:alert(1)" }), "broken"],
     ["a note that is not text", file({ notes: { map: 1 } }), "broken"],
-    ["a note under a name that is no id", '{"version":2,"done":{"lesson":[],"item":[],"exercise":[],"question":[]},"finished":{},"last":null,"notes":{"__proto__":"x"}}', "broken"],
+    ["a note under a name that is no id", '{"version":3,"done":{"lesson":[],"item":[],"exercise":[],"question":[]},"finished":{},"places":[],"notes":{"__proto__":"x"}}', "broken"],
     ["no word of what is finished", file({ finished: undefined }), "broken"],
     ["a finished stage that lacks a kind", file({ finished: { map: { lesson: [] } } }), "broken"],
     ["a finished stage under a name that is no id", file({ finished: { "O mapa": NONE } }), "broken"],

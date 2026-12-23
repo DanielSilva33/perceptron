@@ -60,9 +60,8 @@ function Continue({ on, anyDone }: { on: Resume | null; anyDone: boolean }) {
     return <Card className="roadmap-rest"><strong>{title}</strong><p className="muted">{body}</p></Card>;
   }
   const { kind, stage, step } = on;
-  const to = step.kind === "lesson" ? href.lesson(stage.id, step.id) : href.part(stage.id, { kind: step.kind, id: step.id });
   return (
-    <CardLink tone="accent" className="roadmap-continue" href={to}>
+    <CardLink tone="accent" className="roadmap-continue" href={href.step(stage.id, step)}>
       <span className="roadmap-kind">{text.roadmap.resume[kind]}</span>
       <strong>{text.stage.numbered(stage.number, stage.title)}</strong>
       <span>{text.stage.step[step.kind](plain(step.title), stage.lessons.findIndex((l) => l.id === step.id) + 1)}</span>
