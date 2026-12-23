@@ -5,6 +5,7 @@ const TOKENIZER: OutsideLink = { title: "Let's build the GPT Tokenizer", author:
 const WORDS: OutsideLink = { title: "Processamento de Linguagem Natural, capítulo 4: Sequência de caracteres e palavras", author: "Maria José Bocorny Finatto, Helena de Medeiros Caseli, Lucelene Lopes e Amanda Rassi", url: "https://brasileiraspln.com/livro-pln/3a-edicao/parte-palavras/cap-caracteres-palavras/cap-caracteres-palavras.html", checkedOn: "2026-12-22" };
 const MEANING: OutsideLink = { title: "Processamento de Linguagem Natural, capítulo 10: Semântica distribucional", author: "Eloize Rossi Marques Seno, Daniela Claro, Laila Mota e Jessica Rodrigues", url: "https://brasileiraspln.com/livro-pln/3a-edicao/parte-significado/cap-semantica-distribucional/cap-semantica-distribucional.html", checkedOn: "2026-12-22" };
 const WORD2VEC: OutsideLink = { title: "The Illustrated Word2vec", author: "Jay Alammar", url: "https://jalammar.github.io/illustrated-word2vec/", checkedOn: "2026-12-22" };
+const UNIVESP: OutsideLink = { title: "Processamento de Linguagem Natural - Embeddings", author: "UNIVESP", url: "https://www.youtube.com/watch?v=oMT1ohKN238", checkedOn: "2026-12-23" };
 const EXPLAINER: OutsideLink = { title: "Transformer Explainer: LLM Transformer Model Visually Explained", author: "Aeree Cho, Grace C. Kim, Alexander Karpekov e outros (Georgia Tech)", url: "https://poloclub.github.io/transformer-explainer/", checkedOn: "2026-12-22" };
 const UNFAIRNESS: OutsideLink = { title: "Language Model Tokenizers Introduce Unfairness Between Languages", author: "Aleksandar Petrov, Emanuele La Malfa, Philip H.S. Torr e Adel Bibi", url: "https://arxiv.org/abs/2305.15425", checkedOn: "2026-12-22" };
 const GPT4O: OutsideLink = { title: "Hello GPT-4o", author: "OpenAI", url: "https://openai.com/index/hello-gpt-4o/", checkedOn: "2026-12-22" };
@@ -220,6 +221,10 @@ export const textToNumbers: Stage = {
       why: "Mostra um [embedding](glossary:embedding) com cores e desenhos, e como o treino o tira das palavras vizinhas.",
     },
     {
+      ...UNIVESP, id: "univesp-embeddings", type: "video", language: "pt", level: "intermediate", minutes: 20, access: "free", essential: true,
+      why: "Aula em português, de uma universidade pública, só sobre [embeddings](glossary:embedding), a representação das palavras em números. Se você não acompanha inglês, é a aula para essa parte da etapa.",
+    },
+    {
       ...TOKENIZER, id: "karpathy-tokenizer", type: "video", language: "en", level: "intermediate", minutes: 133, access: "free", essential: false,
       why: "Para quem programa: o tokenizador do GPT escrito do zero, do treino à decodificação. Longo, bom para ver em partes.",
     },
@@ -230,10 +235,6 @@ export const textToNumbers: Stage = {
     {
       ...PRICING, id: "claude-pricing", type: "article", language: "en", level: "beginner", minutes: 10, access: "free", essential: false,
       why: "Uma tabela de preços de verdade, com exemplos de cálculo. Serve para refazer as contas da lição com os valores de hoje.",
-    },
-    {
-      ...GPT4O, id: "hello-gpt-4o", type: "article", language: "en", level: "beginner", minutes: 10, access: "free", essential: false,
-      why: "Vá direto à parte sobre o tokenizador: a mesma ideia em 20 línguas, com a contagem de cada uma, também em português.",
     },
     {
       ...UNFAIRNESS, id: "tokenizer-unfairness", type: "paper", language: "en", level: "advanced", minutes: 45, access: "free", essential: false,
