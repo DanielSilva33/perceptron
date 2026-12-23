@@ -1,6 +1,6 @@
 // The content check: every mistake found in the content, each with its place. content.test.ts runs it in the gate; the
 // site itself does not load it.
-import { ACCESS, ITEM_TYPES, LANGUAGES, LEVELS } from "./types";
+import { ACCESS, DRAWINGS, ITEM_TYPES, LANGUAGES, LEVELS } from "./types";
 import type { Block, Content, ContentItem, Exercise, Lesson, OutsideLink, Question, Stage, Term } from "./types";
 
 /** The most a stage may have. Fewer and better. */
@@ -195,6 +195,12 @@ export function problems(site: Content): string[] {
   };
   for (const [kind, all] of Object.entries(ids)) {
     for (const one of new Set(all.filter((x, i) => all.indexOf(x) !== i))) found.push(`${kind} "${one}": repeated id`);
+  }
+
+  for (const s of stages) {
+    for (const l of s.lessons) {
+      if (!l.body.some((b) => (DRAWINGS as readonly string[]).includes(b.kind))) found.push(`lesson "${l.id}": no drawing (${DRAWINGS.join(", ")})`);
+    }
   }
 
   const targets = new Set((["glossary", "stage", "lesson"] as const).flatMap((kind) => ids[kind].map((one) => `${kind}:${one}`)));

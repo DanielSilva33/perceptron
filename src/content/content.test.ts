@@ -112,6 +112,14 @@ describe("the content check", () => {
     expect(having({ "stages[1].number": 2 })).toEqual(['stage "maths": number 2 in place 1']);
   });
 
+  it("fails on a lesson with no drawing, and takes any kind of drawing for one", () => {
+    const body = good().stages[0]?.lessons[0]?.body ?? [];
+    const drawings = body.filter((b) => !["text", "list", "table"].includes(b.kind));
+    expect(drawings.map((b) => b.kind)).toEqual(["diagram", "plot", "bars", "grid", "network"]);
+    expect(having({ "stages[0].lessons[0].body": body.filter((b) => !drawings.includes(b)) })).toEqual(['lesson "one": no drawing (diagram, plot, bars, grid, network)']);
+    for (const one of drawings) expect(having({ "stages[0].lessons[0].body": [body[0], one] })).toEqual([]);
+  });
+
   it("fails on a drawing that does not say what it shows", () => {
     const body = "stages[0].lessons[0].body";
     const [bar, cell, network] = [`${body}[5].groups[0].bars[0]`, `${body}[6].rows[0].cells`, `${body}[7]`];

@@ -30,6 +30,9 @@ export interface OutsideLink {
   checkedOn: IsoDate;
 }
 
+/** The kinds of block that draw. Every lesson has at least one: check.ts refuses a lesson with none. */
+export const DRAWINGS = ["diagram", "plot", "bars", "grid", "network"] as const;
+
 export type Block =
   | { kind: "text"; text: Prose }
   | { kind: "list"; items: readonly Prose[] }
