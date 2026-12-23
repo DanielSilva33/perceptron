@@ -4,7 +4,7 @@
 #   ULTRON_PLAYWRIGHT=<path to playwright> scripts/check.sh [--skip-npm-ci]
 #
 # --skip-npm-ci  reuse node_modules instead of a clean install
-# The parts and smoke steps need Playwright and Chrome; without them the gate fails, it does not skip. PERCEPTRON_CHROME (a Chrome
+# The parts and the two smoke steps need Playwright and Chrome; without them the gate fails, it does not skip. PERCEPTRON_CHROME (a Chrome
 # to run) and PORT (for the site under test) are read by them; the default is this machine's Chrome and a free port.
 set -uo pipefail
 
@@ -78,7 +78,9 @@ step build build
 step docker-context docker_context
 step parts npm run --silent parts
 # This site, not one that a SMOKE_URL left in the environment points at.
-step smoke env -u SMOKE_URL npm run --silent smoke
+step smoke env -u SMOKE_URL -u SMOKE_WALK npm run --silent smoke
+# The walk the public address gets, here against the same build, with its requests counted.
+step smoke-light npm run --silent smoke-light
 
 if ((${#failed[@]})); then
 	echo "check: FAILED ${failed[*]} ($checked)"

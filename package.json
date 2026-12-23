@@ -17,6 +17,7 @@
     "test": "vitest run --reporter=default --reporter=./scripts/every-test-ran.mjs",
     "parts": "node scripts/parts.mjs",
     "smoke": "node scripts/smoke.mjs",
+    "smoke-light": "node scripts/smoke-light.mjs",
     "check": "scripts/check.sh"
   },
   "dependencies": {
