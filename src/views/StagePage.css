@@ -1,4 +1,3 @@
-.stage { max-width: 860px; }
 .stage > section { margin-top: var(--sp-32); }
 .stage > section > h2 { font-size: var(--text-3xl); }
 .stage-head { display: grid; grid-template-columns: auto auto minmax(80px, 1fr) auto; gap: var(--sp-14); align-items: center; color: var(--muted); font-size: var(--text-sm); }

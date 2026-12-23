@@ -115,6 +115,13 @@
   --control-x: 12px;
   --card-y: 18px;
   --card-x: 20px;
+
+  /* The column of a page, the wider one of a page with a list, and what goes beside it. */
+  --page: 860px;
+  --page-wide: 1040px;
+  --page-aside: 212px;
+  --page-gap: 48px;
+
   --disabled: 0.45;
 }
 /* On a phone, a finger needs 44px. */

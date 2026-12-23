@@ -26,7 +26,7 @@ export function Library({ stages }: { stages: readonly Stage[] }) {
   const all = entries(stages);
   if (all.length === 0) {
     return (
-      <Page title={text.nav.library} lead={t.lead}>
+      <Page wide title={text.nav.library} lead={t.lead}>
         <EmptyState title={t.empty.title}><p>{t.empty.body}</p></EmptyState>
       </Page>
     );
@@ -46,7 +46,7 @@ export function Library({ stages }: { stages: readonly Stage[] }) {
   const shown = filter(all, filters, made.done);
   const out = shown.length === 0 ? wayOut(all, filters, made.done) : [];
   return (
-    <Page title={text.nav.library} lead={t.lead}>
+    <Page wide title={text.nav.library} lead={t.lead}>
       <div className="library">
         <div className="library-filters" role="group" aria-label={t.filters}>
           {FILTERS.map((f) => (

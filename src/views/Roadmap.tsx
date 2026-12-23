@@ -17,13 +17,13 @@ export function Roadmap({ stages }: { stages: readonly Stage[] }) {
   const path = stages.map((stage) => ({ stage, progress: stageProgress(stage, state) }));
   if (stages.length === 0) {
     return (
-      <Page title={text.nav.roadmap} lead={text.roadmap.lead}>
+      <Page wide title={text.nav.roadmap} lead={text.roadmap.lead}>
         <EmptyState title={text.roadmap.empty.title}><p>{text.roadmap.empty.body}</p></EmptyState>
       </Page>
     );
   }
   return (
-    <Page title={text.nav.roadmap} lead={text.roadmap.lead}>
+    <Page wide title={text.nav.roadmap} lead={text.roadmap.lead}>
       <div className="roadmap">
         <div className="roadmap-top">
           <Total path={path} />

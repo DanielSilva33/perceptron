@@ -1,1 +1,13 @@
 .page-lead { flex-basis: 100%; margin-top: calc(-1 * var(--sp-8)); color: var(--muted); }
+
+/* The one rule for where a page sits: in the middle of the space beside the menu, together with what it has at its side. */
+.page { container-type: inline-size; }
+.page-frame { display: grid; grid-template-columns: minmax(0, var(--page)); justify-content: center; column-gap: var(--page-gap); }
+.page-wide { grid-template-columns: minmax(0, var(--page-wide)); }
+.page-column { grid-area: 1 / 1; min-width: 0; }
+.page-aside { display: none; }
+/* 1120px is --page, --page-gap and --page-aside: a query takes no variable. It is the space inside the page's padding. */
+@container (min-width: 1120px) {
+  .page-frame:has(> .page-aside) { grid-template-columns: var(--page) var(--page-aside); }
+  .page-aside { grid-area: 1 / 2; display: block; }
+}

@@ -28,7 +28,7 @@ const PARTS: Record<keyof typeof words.parts, { has: readonly State[]; draw: (on
 
 export function Parts() {
   return (
-    <Page title={words.title}>
+    <Page wide title={words.title}>
       <div className="parts">
         <span />
         {STATES.map((s) => <span key={s} className="parts-head">{words.states[s]}</span>)}
