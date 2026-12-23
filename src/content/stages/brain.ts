@@ -401,7 +401,7 @@ export const brain: Stage = {
             "Um programa que roda como você, fora da cerca, pode o que você pode, até dar o sim no seu lugar.",
           ],
         },
-        { kind: "text", text: "Três erros nossos, já corrigidos:" },
+        { kind: "text", text: "Três erros nossos, já corrigidos. Cada um começa pelo que acreditávamos:" },
         {
           kind: "table",
           head: ["O que acreditávamos", "O que era verdade", "O que guardar"],
