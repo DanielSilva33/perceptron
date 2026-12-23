@@ -409,5 +409,4 @@ export const assistant: Stage = {
       answer: "São 2.000 × 4 + 4 × 2.000 = 16.000, em vez de 4 milhões: 0,4%. E não ajuda: ele deixa o treino mais barato, mas aprende o que os exemplos mostram, com os erros. Veja [LoRA](lesson:lora).",
     },
   ],
-  complete: true,
 };

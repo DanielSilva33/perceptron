@@ -432,5 +432,4 @@ export const transformers: Stage = {
       answer: "Que é uma pista, não uma prova. Aquele peso é de uma cabeça, em um bloco, e ainda há as outras cabeças, as redes pequenas e as somas. Um estudo achou pesos bem diferentes com previsões equivalentes, e ainda se discute se o peso serve de explicação.",
     },
   ],
-  complete: true,
 };

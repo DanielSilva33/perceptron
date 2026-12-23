@@ -322,5 +322,4 @@ export const textToNumbers: Stage = {
       answer: "O tokenizador novo pode cortar os seus textos em mais pedaços. Também vale ver se as respostas ficaram mais longas. Compare o custo por tarefa, medido com os seus textos em português.",
     },
   ],
-  complete: true,
 };

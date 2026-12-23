@@ -658,5 +658,4 @@ export const brain: Stage = {
       answer: "Quando foi a última cópia boa, se ela pode ser restaurada e se o aviso chega até você quando ela falha. Só dá para saber restaurando uma e fazendo o alarme tocar de propósito. Veja [Segurança](lesson:who-gave-the-order).",
     },
   ],
-  complete: true,
 };

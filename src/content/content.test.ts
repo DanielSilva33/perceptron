@@ -9,6 +9,8 @@ const item = (id: string, essential = false): ContentItem => ({
   language: "en", level: "beginner", minutes: 50, access: "free", why: "Mostra [tokens](glossary:token) em uso.",
 });
 
+const three = (id: string) => ["a", "b", "c"].map((n) => ({ id: `${id}-${n}`, question: "Por quê?", answer: "Por isso." }));
+
 /** A small site with one of everything and no mistake. New on every call, so a test can break its own. */
 const good = (): Content => ({
   stages: [
@@ -29,11 +31,21 @@ const good = (): Content => ({
         standing: { known: "Isto.", simplified: "Aquilo.", debated: "Nada." },
         sources: [{ title: "Paper", author: "Autora", url: "https://example.org/p", checkedOn: "2026-12-22" }],
       }],
-      items: [item("class")],
+      items: [item("class", true), item("b"), item("c"), item("d")],
       exercise: { id: "try", title: "Tente", minutes: 20, task: [{ kind: "text", text: "Faça." }], doneWhen: "Funcionou." },
-      questions: [{ id: "why", question: "Por quê?", answer: "Por isso." }],
+      questions: three("map"),
     }),
-    stage({ id: "maths", number: 1, title: "A matemática" }),
+    stage({
+      id: "maths", number: 1, title: "A matemática", why: "Sim.",
+      lessons: [{
+        id: "two", title: "Duas", minutes: 3, sources: [],
+        body: [{ kind: "diagram", caption: "Fluxo", steps: [{ title: "A", text: "a" }, { title: "B", text: "b" }] }],
+        standing: { known: "Isto.", simplified: "Aquilo.", debated: "Nada." },
+      }],
+      items: [item("e", true), item("f"), item("g"), item("h")],
+      exercise: { id: "sum", title: "Some", minutes: 20, task: [{ kind: "text", text: "Faça." }], doneWhen: "Funcionou." },
+      questions: three("maths"),
+    }),
   ],
   glossary: [{ id: "token", term: "Token", definition: "Um pedaço de texto." }],
 });
@@ -140,11 +152,11 @@ describe("the content check", () => {
   it("fails on a repeated id of any kind, in the same stage or in another", () => {
     const first = good().stages[0];
     expect(having({ "stages[1].id": "map" })).toContain('stage "map": repeated id');
-    expect(having({ "stages[1].lessons": first?.lessons, "stages[1].why": "Sim." })).toEqual(['lesson "one": repeated id']);
-    expect(having({ "stages[1].items": first?.items })).toEqual(['item "class": repeated id']);
-    expect(having({ "stages[0].items[1]": item("class") })).toEqual(['item "class": repeated id']);
+    expect(having({ "stages[1].lessons": first?.lessons })).toEqual(['lesson "one": repeated id']);
+    expect(having({ "stages[1].items[0]": first?.items[0] })).toEqual(['item "class": repeated id']);
+    expect(having({ "stages[0].items[1].id": "class" })).toEqual(['item "class": repeated id']);
     expect(having({ "stages[1].exercise": first?.exercise })).toEqual(['exercise "try": repeated id']);
-    expect(having({ "stages[1].questions": first?.questions })).toEqual(['question "why": repeated id']);
+    expect(having({ "stages[1].questions[0]": first?.questions[0] })).toEqual(['question "map-a": repeated id']);
     expect(having({ "glossary[1]": good().glossary[0] })).toEqual(['glossary "token": repeated id']);
   });
 
@@ -171,26 +183,24 @@ describe("the content check", () => {
     }
   });
 
-  it("fails on a stage that says it is complete and is not", () => {
-    const said = (what: string) => `stage "map": says it is complete with ${what}`;
-    const items = [item("a", true), item("b"), item("c"), item("d")];
-    const questions = ["a", "b", "c"].map((id) => ({ id, question: "Sim?", answer: "Sim." }));
-    const whole = { "stages[0].complete": true, "stages[0].items": items, "stages[0].questions": questions };
-    expect(having(whole)).toEqual([]);
-    expect(having({ ...whole, "stages[0].items": items.slice(1) })).toEqual([said("0 essential items, at least 1"), said("3 items, at least 4")]);
-    expect(having({ ...whole, "stages[0].questions": questions.slice(1) })).toEqual([said("2 questions, at least 3")]);
-    expect(having({ ...whole, "stages[0].exercise": null })).toEqual([said("no exercise")]);
-    expect(having({ "stages[1].complete": true })).toContain('stage "maths": says it is complete with 0 lessons, at least 1');
-    expect(having({ "stages[0].complete": "yes" })).toEqual(["stages[0].complete: not true or false"]);
+  it("fails on a stage with a part still to be written", () => {
+    const said = (what: string) => `stage "maths": ${what}`;
+    const { items = [], questions = [] } = good().stages[1] ?? {};
+    expect(having({ "stages[1].lessons": [] })).toEqual([said("0 lessons, at least 1")]);
+    expect(having({ "stages[1].exercise": null })).toEqual([said("no exercise")]);
+    expect(having({ "stages[1].questions": [] })).toEqual([said("0 questions, at least 3")]);
+    expect(having({ "stages[1].questions": questions.slice(1) })).toEqual([said("2 questions, at least 3")]);
+    expect(having({ "stages[1].items": items.slice(1) })).toEqual([said("0 essential items, at least 1"), said("3 items, at least 4")]);
   });
 
   it("fails on more than four essential items, eight items or five questions in a stage", () => {
-    const items = (n: number, essential: boolean) => Array.from({ length: n }, (_, i) => item(`i${i}`, essential));
+    /** `n` items, the first `essential` of them essential. */
+    const items = (n: number, essential: number) => Array.from({ length: n }, (_, i) => item(`i${i}`, i < essential));
     const questions = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `q${i}`, question: "Sim?", answer: "Sim." }));
-    expect(having({ "stages[0].items": [...items(4, true), item("extra")] })).toEqual([]);
-    expect(having({ "stages[0].items": items(5, true) })).toEqual(['stage "map": 5 essential items, at most 4']);
-    expect(having({ "stages[0].items": items(8, false) })).toEqual([]);
-    expect(having({ "stages[0].items": items(9, false) })).toEqual(['stage "map": 9 items, at most 8']);
+    expect(having({ "stages[0].items": items(5, 4) })).toEqual([]);
+    expect(having({ "stages[0].items": items(5, 5) })).toEqual(['stage "map": 5 essential items, at most 4']);
+    expect(having({ "stages[0].items": items(8, 1) })).toEqual([]);
+    expect(having({ "stages[0].items": items(9, 1) })).toEqual(['stage "map": 9 items, at most 8']);
     expect(having({ "stages[0].questions": questions(5) })).toEqual([]);
     expect(having({ "stages[0].questions": questions(6) })).toEqual(['stage "map": 6 questions, at most 5']);
   });

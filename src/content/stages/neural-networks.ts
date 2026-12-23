@@ -310,5 +310,4 @@ export const neuralNetworks: Stage = {
       answer: "Porque “aproxima” não diz com quantos neurônios. Para certas funções, uma camada só precisa de um número enorme, e várias em fila, de poucos. Que isso ajude em fotos e textos é o que se vê na prática, não algo provado para toda tarefa.",
     },
   ],
-  complete: true,
 };

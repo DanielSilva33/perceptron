@@ -301,5 +301,4 @@ export const map: Stage = {
       answer: "Ele escreve o que é provável, e um título e um autor com a forma certa são prováveis. Nenhum passo do laço confere se o livro existe. É uma [alucinação](glossary:hallucination), e o tom seguro não diz nada sobre ela.",
     },
   ],
-  complete: true,
 };

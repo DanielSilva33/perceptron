@@ -374,5 +374,4 @@ export const everyday: Stage = {
       answer: "O grande. O médio dá (2 + 20) ÷ 8 = R$ 2,75, e o grande, (6 + 20) ÷ 10 = R$ 2,60. Quanto mais caro o seu tempo, mais vale acertar de primeira. Veja [Qual modelo para qual trabalho](lesson:which-model).",
     },
   ],
-  complete: true,
 };

@@ -19,7 +19,7 @@ const items = (stage: string, n: number): ContentItem[] => Array.from({ length: 
 }));
 
 const stage = (id: string, number: number, title: string, n: number): Stage => ({
-  id, number, title, question: "Que pergunta esta etapa responde?", why: null, complete: false, lessons: [], items: items(id, n), exercise: null, questions: [],
+  id, number, title, question: "Que pergunta esta etapa responde?", why: null, lessons: [], items: items(id, n), exercise: null, questions: [],
 });
 
 export const SAMPLE: readonly Stage[] = [stage("one", 0, "Primeira etapa", 6), stage("two", 1, "Segunda etapa", 5), stage("three", 2, "Terceira etapa", 0)];

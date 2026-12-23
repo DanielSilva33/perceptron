@@ -5,7 +5,7 @@ import type { Block, Content, ContentItem, Exercise, Lesson, OutsideLink, Questi
 
 /** The most a stage may have. Fewer and better. */
 const MOST = { essential: 4, items: 8, questions: 5 };
-/** The least a stage has when it says it is complete. */
+/** The least a stage has. None is published half written. */
 const LEAST = { lessons: 1, essential: 1, items: 4, questions: 3 };
 
 type Check = (value: unknown, path: string) => string[];
@@ -166,7 +166,6 @@ const stage = shape<Stage>({
   number: rule(Number.isInteger, "not a whole number"),
   why: orNull(prose),
   lessons: list(lesson), items: list(item), exercise: orNull(exercise), questions: list(question),
-  complete: flag,
 });
 const content = shape<Content>({ stages: list(stage), glossary: list(shape<Term>({ id, term: line, definition: prose })) });
 
@@ -217,13 +216,12 @@ export function problems(site: Content): string[] {
     most(essential, MOST.essential, "essential items");
     most(s.items.length, MOST.items, "items");
     most(s.questions.length, MOST.questions, "questions");
-    if (!s.complete) return;
-    const least = (n: number, min: number, what: string) => { if (n < min) say(`says it is complete with ${n} ${what}, at least ${min}`); };
+    const least = (n: number, min: number, what: string) => { if (n < min) say(`${n} ${what}, at least ${min}`); };
     least(s.lessons.length, LEAST.lessons, "lessons");
     least(essential, LEAST.essential, "essential items");
     least(s.items.length, LEAST.items, "items");
     least(s.questions.length, LEAST.questions, "questions");
-    if (!s.exercise) say("says it is complete with no exercise");
+    if (!s.exercise) say("no exercise");
   });
   return found;
 }

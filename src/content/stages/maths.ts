@@ -323,5 +323,4 @@ export const maths: Stage = {
       answer: "Não. O [softmax](glossary:softmax) garante só que os números ficam entre 0 e 1 e somam 1. Se eles combinam com a frequência real dos acertos é outra pergunta, que só se responde medindo.",
     },
   ],
-  complete: true,
 };

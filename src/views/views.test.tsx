@@ -10,7 +10,7 @@ import { go, render, unmount } from "@/test/render";
 import { stage } from "@/test/stage";
 import { text } from "@/text";
 
-const STAGES = [FULL, stage({ id: "short", number: 1, title: "Curta", lessons: [lesson("three")], complete: true }), stage({ id: "empty", number: 2, title: "Vazia" })];
+const STAGES = [FULL, stage({ id: "short", number: 1, title: "Curta", lessons: [lesson("three")] }), stage({ id: "empty", number: 2, title: "Vazia" })];
 const words = (el: Element | null | undefined) => el?.textContent ?? "";
 const click = (el: Element | null | undefined) => act(() => (el as HTMLElement).click());
 const check = (el: Element, name: string) => el.querySelector<HTMLInputElement>(`input[aria-label="${name}"]`);

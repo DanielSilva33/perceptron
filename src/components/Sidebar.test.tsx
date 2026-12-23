@@ -36,7 +36,7 @@ describe("Sidebar", () => {
   it("shows the state of each stage by a word and a shape, and changes with a mark", () => {
     const two = { lessons: [lesson("one"), lesson("two")] };
     const el = render(<Sidebar route={{ name: "roadmap" }} page="Trilha" stages={[
-      stage({ id: "whole", number: 0, title: "Inteira", ...two, complete: true }),
+      stage({ id: "whole", number: 0, title: "Inteira", ...two }),
       stage({ id: "part", number: 1, title: "Em parte", ...two }),
       stage({ id: "empty", number: 2, title: "Vazia" }),
     ]} />);

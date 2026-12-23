@@ -424,5 +424,4 @@ export const memory: Stage = {
       answer: "Não. A conversa estava no contexto, e o contexto acabou com a sessão. Os pesos não guardaram nada. Faltou escrever o que importa em um lugar de fora e reler no começo da sessão nova. Veja [A memória de um agente](lesson:agent-memory).",
     },
   ],
-  complete: true,
 };

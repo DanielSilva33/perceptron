@@ -418,5 +418,4 @@ export const trust: Stage = {
       answer: "Não. Ela é outro texto que ele gerou, e pode não bater com o que aconteceu dentro, como na soma de 36 + 59. Guarde as entradas e o resultado, compare o acerto por grupo de pessoas e deixe uma decisão assim com uma pessoa e regras escritas. Veja [Olhar por dentro](lesson:two-paths-inside).",
     },
   ],
-  complete: true,
 };

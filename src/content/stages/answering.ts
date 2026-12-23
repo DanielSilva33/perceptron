@@ -389,5 +389,4 @@ export const answering: Stage = {
       answer: "Com 16 bits, são 26 GB; com 8, 13 GB; com 4, 6,5 GB. Só o último cabe. Falta o KV cache, que cresce com a conversa, e falta testar se a versão de 4 bits ainda serve para a sua tarefa. Veja [Quantização](lesson:quantization).",
     },
   ],
-  complete: true,
 };

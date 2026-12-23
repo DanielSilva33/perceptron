@@ -404,5 +404,4 @@ export const training: Stage = {
       answer: "Este número não prova isso. Com cinco fatores, 0,8 × 0,8 × … dá 33%, e 0,9 × 0,9 × … dá 59%: uma melhora menor em cada token já explica o salto. Pode haver algo novo, mas é preciso medir com outra régua para saber. Veja [O que emerge](lesson:sudden-abilities).",
     },
   ],
-  complete: true,
 };

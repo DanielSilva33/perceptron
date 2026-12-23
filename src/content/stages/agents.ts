@@ -458,5 +458,4 @@ export const agents: Stage = {
       answer: "Com tantas perguntas, ele passa a aceitar sem ler. Deixe livre o que se desfaz, como ler e testar, proíba no programa o que nunca deve acontecer e pergunte só no resto: apagar, publicar, gastar. Veja [Paradas e aprovações](lesson:stops-and-approvals).",
     },
   ],
-  complete: true,
 };

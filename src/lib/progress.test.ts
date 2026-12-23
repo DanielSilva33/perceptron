@@ -117,7 +117,6 @@ describe("stageProgress", () => {
     items: [id<ContentItem>("x", { essential: true }), id<ContentItem>("extra", { essential: false })],
     exercise: id<Exercise>("x"),
     questions: [id<Question>("x"), id<Question>("y")],
-    complete: true,
   });
 
   it("is done only when every lesson, essential item, exercise and question is", () => {
@@ -145,14 +144,6 @@ describe("stageProgress", () => {
 
   it("never calls a stage with no content done", () => {
     expect(stageProgress(stage({ id: "trust", number: 12, title: "Confiança" }), NOTHING as never)).toEqual({ done: 0, total: 0, hasNew: false, state: "preparing" });
-    expect(stageProgress(stage({ id: "trust", number: 12, title: "Confiança", complete: true }), NOTHING as never).state).toBe("preparing");
-  });
-
-  it("calls a stage done when all it has today is marked, with more to be written or not", () => {
-    const p = createProgress(fakeStorage().open);
-    const part = { ...full, complete: false };
-    for (const [kind, one] of [["lesson", "x"], ["item", "x"], ["exercise", "x"], ["question", "x"], ["question", "y"]] as const) p.setDone(kind, one, true);
-    expect(stageProgress(part, p.get().state)).toEqual({ done: 5, total: 5, hasNew: false, state: "done" });
   });
 });
 

@@ -333,5 +333,4 @@ export const learning: Stage = {
       answer: "Sozinha, não diz nada sobre dados novos. Pode ser um modelo que decorou, como a curva que prevê 7 minutos para 5 km. Também não prova que ele é ruim: só a medida em dados que ele não viu responde.",
     },
   ],
-  complete: true,
 };

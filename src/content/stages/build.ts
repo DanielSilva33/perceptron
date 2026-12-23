@@ -433,5 +433,4 @@ export const build: Stage = {
       answer: "Com só isso, não. Uma tarefa a mais pode ser acaso. O custo por tarefa pronta vai de 2,40 ÷ 16 = R$ 0,15 para 4,80 ÷ 17 = R$ 0,28. Rode mais casos e veja qual tarefa mudou: se for uma em que errar sai muito caro, a resposta pode ser outra. Veja [Uma mudança por vez](lesson:one-change-at-a-time).",
     },
   ],
-  complete: true,
 };
