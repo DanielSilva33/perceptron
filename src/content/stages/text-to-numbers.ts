@@ -114,7 +114,7 @@ export const textToNumbers: Stage = {
           kind: "plot",
           caption: "Três palavras em um mapa inventado, de dois números",
           description: "Três setas saem do mesmo ponto. As de gato e cachorro apontam quase para o mesmo lado, para a direita. A de imposto aponta quase toda para cima.",
-          x: "nº 1", y: "nº 2", sameScale: true, lines: [],
+          x: "nº 1", y: "nº 2", sameScale: true, points: [], lines: [],
           arrows: [{ label: "gato", from: [0, 0], to: [4, 1] }, { label: "cachorro", from: [0, 0], to: [3, 2] }, { label: "imposto", from: [0, 0], to: [1, 4] }],
         },
         { kind: "text", text: "Para medir, usa-se a [semelhança de cosseno](glossary:cosine-similarity): o [produto escalar](lesson:dot-product), dividido pelo tamanho das duas setas. Dá 1 quando apontam para o mesmo lado e 0 quando formam um ângulo reto." },

@@ -171,7 +171,7 @@ export const learning: Stage = {
           kind: "plot",
           caption: "Dois modelos treinados com as mesmas quatro entregas",
           description: "Uma reta sobe devagar, da esquerda para a direita, até 21 minutos em 5 quilômetros. Uma curva tracejada cruza a reta várias vezes, sobe até perto de 17 minutos em 4 quilômetros e depois despenca para 7 minutos em 5 quilômetros.",
-          x: "km", y: "minutos", sameScale: false, arrows: [],
+          x: "km", y: "minutos", sameScale: false, points: [], arrows: [],
           lines: [{ label: "reta", points: [[0, 3], [5, 21]] }, { label: "curva", points: MEMORISED }],
         },
         {
@@ -200,7 +200,7 @@ export const learning: Stage = {
           kind: "plot",
           caption: "A perda ao longo do treino, com números inventados",
           description: "Duas curvas caem juntas no começo. A do treino continua a cair até o fim. A da validação, tracejada, para de cair perto da época 8 e volta a subir.",
-          x: "época", y: "perda", sameScale: false, arrows: [],
+          x: "época", y: "perda", sameScale: false, points: [], arrows: [],
           // From the end to the start, so the label is at the start, off the other curve.
           lines: [{ label: "treino", points: [...TRAINING_LOSS].reverse() }, { label: "validação", points: VALIDATION_LOSS }],
         },

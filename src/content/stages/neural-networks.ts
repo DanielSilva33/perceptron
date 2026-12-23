@@ -58,7 +58,7 @@ export const neuralNetworks: Stage = {
           kind: "plot",
           caption: "A ReLU, desenhada: uma reta com uma dobra",
           description: "A ReLU fica em zero até o meio do desenho, dobra e sobe em linha reta.",
-          x: "soma", y: "saída", sameScale: false, arrows: [],
+          x: "soma", y: "saída", sameScale: false, points: [], arrows: [],
           lines: [{ label: "ReLU", points: [[-4, 0], [0, 0], [4, 4]] }],
         },
         { kind: "text", text: "Uma dobra só parece pouco. Mas muitas dobras, em lugares diferentes, desenham quase qualquer forma, como uma curva feita de pedaços de reta." },
@@ -172,7 +172,7 @@ export const neuralNetworks: Stage = {
           kind: "plot",
           caption: "A mesma dobra, aplicada três vezes",
           description: "Uma linha em zigue-zague, com quatro dentes iguais, que sobe de zero a um e volta a zero quatro vezes.",
-          x: "entrada", y: "saída", sameScale: false, arrows: [],
+          x: "entrada", y: "saída", sameScale: false, points: [], arrows: [],
           lines: [{ label: "3 camadas", points: FOLDED }],
         },
         {

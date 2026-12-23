@@ -36,7 +36,7 @@ export type Block =
   | { kind: "table"; head: readonly string[]; rows: readonly (readonly Prose[])[] }
   /** Steps drawn in a line, each leading to the next. */
   | { kind: "diagram"; caption: string; steps: readonly { title: string; text: Prose }[] }
-  /** Arrows and lines on two axes, for an idea that is a shape. */
+  /** Arrows, lines and points on two axes, for an idea that is a shape. */
   | {
     kind: "plot";
     caption: string;
@@ -49,6 +49,30 @@ export type Block =
     sameScale: boolean;
     lines: readonly { label: string; points: readonly Point[] }[];
     arrows: readonly { label: string; from: Point; to: Point }[];
+    /** Things that happened. `expected` is the height a model gives there: a line joins the two, as long as the error. */
+    points: readonly { label: string; at: Point; expected: number | null }[];
+  }
+  /** Amounts side by side. A bar starts at zero, and one as long as the drawing is `most` of its group. */
+  | { kind: "bars"; caption: string; groups: readonly { title: string; most: number; bars: readonly { label: string; value: number; text: string }[] }[] }
+  /** Weights as shades: the stronger, the further from zero, and full at `most`. The number is in the cell. A cell with
+   * no value is one that cannot have any, as the future under a mask. */
+  | {
+    kind: "grid";
+    caption: string;
+    /** What the first column has. */
+    corner: string;
+    most: number;
+    columns: readonly string[];
+    rows: readonly { label: string; cells: readonly { value: number | null; text: string }[] }[];
+  }
+  /** Circles in columns, joined by arrows. An arrow goes from one label to another, to either side. */
+  | {
+    kind: "network";
+    caption: string;
+    /** What the drawing shows, for who cannot see it. It says every label and every value. */
+    description: string;
+    layers: readonly (readonly { label: string; value: string }[])[];
+    links: readonly { from: string; to: string; label: string }[];
   };
 
 export type Point = readonly [x: number, y: number];

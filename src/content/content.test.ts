@@ -21,7 +21,10 @@ const good = (): Content => ({
           { kind: "list", items: ["Um [token](glossary:token)."] },
           { kind: "table", head: ["A", "B"], rows: [["1", "2"]] },
           { kind: "diagram", caption: "Fluxo", steps: [{ title: "A", text: "a" }, { title: "B", text: "b" }] },
-          { kind: "plot", caption: "Desenho", description: "Uma reta e uma seta.", x: "x", y: "y", sameScale: true, lines: [{ label: "reta", points: [[0, 0], [1, 2]] }], arrows: [{ label: "a", from: [0, 0], to: [2, 1] }] },
+          { kind: "plot", caption: "Desenho", description: "Uma reta e uma seta.", x: "x", y: "y", sameScale: true, lines: [{ label: "reta", points: [[0, 0], [1, 2]] }], arrows: [{ label: "a", from: [0, 0], to: [2, 1] }], points: [{ label: "p", at: [1, 1], expected: 2 }] },
+          { kind: "bars", caption: "Barras", groups: [{ title: "Chance", most: 100, bars: [{ label: "sim", value: 90.5, text: "90,5%" }, { label: "não", value: 9.5, text: "9,5%" }] }] },
+          { kind: "grid", caption: "Pesos", corner: "Quem", most: 1, columns: ["a", "b"], rows: [{ label: "a", cells: [{ value: -0.5, text: "−0,5" }, { value: null, text: "futuro" }] }] },
+          { kind: "network", caption: "Rede", description: "A entrada, 2, vai para a saída com peso 3 e dá 6.", layers: [[{ label: "entrada", value: "2" }], [{ label: "saída", value: "6" }]], links: [{ from: "entrada", to: "saída", label: "3" }] },
         ],
         standing: { known: "Isto.", simplified: "Aquilo.", debated: "Nada." },
         sources: [{ title: "Paper", author: "Autora", url: "https://example.org/p", checkedOn: "2026-12-22" }],
@@ -96,10 +99,10 @@ describe("the content check", () => {
     expect(having({ "stages[0].title": " " })).toEqual(["stages[0].title: empty, or not text"]);
     expect(having({ "stages[0].id": "O Mapa" })).toEqual(["stages[0].id: not an id (lower case, digits and hyphens)"]);
     expect(having({ [body]: [] })).toEqual([`${body}: 0 in the list, at least 1`]);
-    expect(having({ [`${body}[0]`]: { kind: "film" } })).toEqual([`${body}[0].kind: not one of text, list, table, diagram, plot`]);
+    expect(having({ [`${body}[0]`]: { kind: "film" } })).toEqual([`${body}[0].kind: not one of text, list, table, diagram, plot, bars, grid, network`]);
     for (const bad of [[1], [1, "2"], [1, Number.NaN], "1,2"]) expect(having({ [`${body}[4].arrows[0].to`]: bad })).toEqual([`${body}[4].arrows[0].to: not a point (two numbers)`]);
     expect(having({ [`${body}[4].lines[0].points`]: [[0, 0]] })).toEqual([`${body}[4].lines[0].points: 1 in the list, at least 2`]);
-    expect(having({ [`${body}[4].lines`]: [], [`${body}[4].arrows`]: [] })).toEqual([`${body}[4]: a plot with nothing drawn`]);
+    expect(having({ [`${body}[4].lines`]: [], [`${body}[4].arrows`]: [], [`${body}[4].points`]: [] })).toEqual([`${body}[4]: a plot with nothing drawn`]);
     expect(having({ [`${body}[2].rows`]: [["1"]] })).toEqual([`${body}[2].rows[0]: 1 cells under 2 headings`]);
     expect(having({ [`${one}.level`]: "easy" })).toEqual([`${one}.level: not one of beginner, intermediate, advanced`]);
     expect(having({ [`${one}.minutes`]: 0 })).toEqual([`${one}.minutes: not a whole number of minutes`]);
@@ -107,6 +110,23 @@ describe("the content check", () => {
     expect(having({ [`${one}.url`]: "example.org" })).toEqual([`${one}.url: not a web address`]);
     expect(having({ "stages[0].why": null })).toEqual(['stage "map": has lessons and does not say why it matters']);
     expect(having({ "stages[1].number": 2 })).toEqual(['stage "maths": number 2 in place 1']);
+  });
+
+  it("fails on a drawing that does not say what it shows", () => {
+    const body = "stages[0].lessons[0].body";
+    const [bar, cell, network] = [`${body}[5].groups[0].bars[0]`, `${body}[6].rows[0].cells`, `${body}[7]`];
+    expect(having({ [`${bar}.value`]: 80 })).toEqual([`${bar}.text: "90,5%" does not say 80`]);
+    expect(having({ [`${bar}.text`]: "190,5%" })).toEqual([`${bar}.text: "190,5%" does not say 90,5`]);
+    expect(having({ [`${bar}.value`]: -1 })).toEqual([`${bar}.value: not an amount (zero or more)`]);
+    expect(having({ [`${bar}.value`]: 101 })).toEqual([`${bar}.value: 101 is over the most, 100`]);
+    expect(having({ [`${body}[5].groups[0].most`]: 0 })).toEqual([`${body}[5].groups[0].most: not more than zero`]);
+    expect(having({ [`${cell}[0].text`]: "0,5" })).toEqual([`${cell}[0].text: "0,5" does not say −0,5`]);
+    expect(having({ [`${cell}[0].value`]: -2 })).toEqual([`${cell}[0].value: -2 is over the most, 1`]);
+    expect(having({ [`${body}[6].columns`]: ["a", "b", "c"] })).toEqual([`${body}[6].rows[0]: 2 cells under 3 columns`]);
+    expect(having({ [`${network}.links[0].to`]: "fim" })).toEqual([`${network}.links[0].to: no circle "fim"`]);
+    expect(having({ [`${network}.layers[1][0].value`]: "5" })).toEqual([`${network}.description: does not say "5"`]);
+    expect(having({ [`${network}.description`]: "A entrada, 2, vai para a saída com peso 13 e dá 6." })).toEqual([`${network}.description: does not say "3"`]);
+    expect(having({ [`${network}.layers[1][0].label`]: "entrada", [`${network}.links[0].to`]: "entrada" })).toEqual([`${network}.layers: "entrada" is there twice`]);
   });
 
   it("fails on a repeated id of any kind, in the same stage or in another", () => {

@@ -1,0 +1,6 @@
+.network circle { fill: var(--surface); stroke: var(--info); stroke-width: 2; }
+.network .network-value { font-weight: var(--weight-semibold); }
+.network-link line { stroke: var(--accent); stroke-width: 2; }
+.network-head { fill: var(--accent); }
+/* The number of an arrow, cut out of the lines that pass behind it. */
+.network-weight { stroke: var(--surface-2); stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }

@@ -1,8 +1,8 @@
 import { Fragment, useRef, type ReactNode } from "react";
 import { Page } from "@/components/Page";
 import { readPaging } from "@/lib/pages";
-import { Button, ButtonLink, Card, CardLink, Check, MenuItem, Pages, Pill, Select, TextArea, TextField } from "@/ui";
-import { words } from "./sample";
+import { Bars, Button, ButtonLink, Card, CardLink, Check, MenuItem, Network, Pages, Pill, Select, ShadeGrid, TextArea, TextField } from "@/ui";
+import { DRAWN, words } from "./sample";
 import "./Parts.css";
 
 const STATES = ["rest", "hover", "focus", "on", "disabled"] as const;
@@ -13,7 +13,7 @@ const ICON = "M3.5 3.5h9v9h-9z";
 
 /** Every shared part in every state it has. Hover and focus are the browser's own: scripts/parts.mjs turns them on.
  * A card that is no link takes the focus when an address opens the page at it. */
-const PARTS: Record<Exclude<keyof typeof words.parts, "pages">, { has: readonly State[]; draw: (on: boolean, disabled: boolean) => ReactNode }> = {
+const PARTS: Record<Exclude<keyof typeof words.parts, "pages" | "bars" | "grid" | "network">, { has: readonly State[]; draw: (on: boolean, disabled: boolean) => ReactNode }> = {
   button: { has: ["rest", "hover", "focus", "disabled"], draw: (_, disabled) => <Button disabled={disabled}>{w}</Button> },
   link: { has: ["rest", "hover", "focus"], draw: () => <ButtonLink href="#">{w}</ButtonLink> },
   check: { has: STATES, draw: (on, disabled) => <Check name={w} checked={on} disabled={disabled} onChange={nothing}>{w}</Check> },
@@ -48,6 +48,13 @@ export function Parts() {
         {/* Made of the parts above, so it has no states of its own; it is measured with them. */}
         <span className="parts-head">{words.parts.pages}</span>
         <div className="parts-row"><Pages paging={readPaging(new URLSearchParams("page=7&size=10"), 132)} top={top} onChange={nothing} /></div>
+        {/* What a lesson draws: nothing to press, so no states. */}
+        <span className="parts-head">{words.parts.bars}</span>
+        <div className="parts-row"><Bars groups={DRAWN.bars} /></div>
+        <span className="parts-head">{words.parts.grid}</span>
+        <div className="parts-row"><ShadeGrid {...DRAWN.grid} /></div>
+        <span className="parts-head">{words.parts.network}</span>
+        <div className="parts-row"><Network {...DRAWN.network} /></div>
       </div>
     </Page>
   );

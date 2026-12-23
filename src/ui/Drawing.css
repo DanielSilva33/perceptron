@@ -1,0 +1,6 @@
+/* The surface and the words of everything that is drawn, so every kind has one look. */
+.drawing { width: 100%; max-width: 520px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-card); }
+.drawing-svg { display: block; height: auto; }
+.drawing-svg text { fill: var(--text); font-family: var(--sans); font-size: 12px; }
+/* A phone shows the same drawing smaller, so its words are drawn larger. */
+@media (max-width: 760px) { .drawing-svg text { font-size: 15px; } }

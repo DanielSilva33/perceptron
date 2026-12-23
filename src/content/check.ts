@@ -34,6 +34,9 @@ const id = rule((v) => typeof v === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.tes
 const minutes = rule((v) => Number.isInteger(v) && Number(v) > 0, "not a whole number of minutes");
 const flag = rule((v) => typeof v === "boolean", "not true or false");
 const point = rule((v) => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite), "not a point (two numbers)");
+const amount = rule((v) => Number.isFinite(v) && Number(v) >= 0, "not an amount (zero or more)");
+const full = rule((v) => Number.isFinite(v) && Number(v) > 0, "not more than zero");
+const number = rule(Number.isFinite, "not a number");
 const oneOf = (values: readonly string[]) => rule((v) => values.includes(v as string), `not one of ${values.join(", ")}`);
 const url = rule((v) => typeof v === "string" && /^https?:\/\/[^\s/]\S*$/.test(v) && URL.canParse(v), "not a web address");
 
@@ -59,6 +62,24 @@ const shape = <T>(fields: Fields<T>): Check => (v, path) => {
   return Object.entries<Check>(fields).flatMap(([key, check]) => check((v as Record<string, unknown>)[key], path ? `${path}.${key}` : key));
 };
 
+/** What is wrong between a value and the words for it: the reader sees one drawn and the other written. */
+function drawn(value: number, most: number, text: string, path: string): string[] {
+  if (Math.abs(value) > most) return [`${path}.value: ${value} is over the most, ${most}`];
+  const said = value.toLocaleString("pt-BR", { maximumFractionDigits: 20 }).replace("-", "−");
+  const whole = [...text.matchAll(/−?\d+(?:[.,]\d+)*/g)].some(([one]) => one === said);
+  return whole ? [] : [`${path}.text: "${text}" does not say ${said}`];
+}
+
+/** Whether the words say `one` by itself: the 2 of "12" does not count. */
+function says(words: string, one: string): boolean {
+  const inside = (c: string | undefined) => c !== undefined && /[\p{L}\d]/u.test(c);
+  for (let i = words.indexOf(one); i >= 0; i = words.indexOf(one, i + 1)) {
+    const before = words[i - 1];
+    if (!inside(before) && before !== "−" && !inside(words[i + one.length])) return true;
+  }
+  return false;
+}
+
 type BlockOf<K extends Block["kind"]> = Omit<Extract<Block, { kind: K }>, "kind">;
 const blocks: { [K in Block["kind"]]: Check } = {
   text: shape<BlockOf<"text">>({ text: prose }),
@@ -75,10 +96,49 @@ const blocks: { [K in Block["kind"]]: Check } = {
       caption: line, description: line, x: line, y: line, sameScale: flag,
       lines: list(shape<BlockOf<"plot">["lines"][number]>({ label: line, points: list(point, 2) })),
       arrows: list(shape<BlockOf<"plot">["arrows"][number]>({ label: line, from: point, to: point })),
+      points: list(shape<BlockOf<"plot">["points"][number]>({ label: line, at: point, expected: orNull(number) })),
     })(v, path);
     if (found.length > 0) return found;
-    const { lines, arrows } = v as BlockOf<"plot">;
-    return lines.length + arrows.length > 0 ? [] : [`${path}: a plot with nothing drawn`];
+    const { lines, arrows, points } = v as BlockOf<"plot">;
+    return lines.length + arrows.length + points.length > 0 ? [] : [`${path}: a plot with nothing drawn`];
+  },
+  bars: (v, path) => {
+    type Group = BlockOf<"bars">["groups"][number];
+    const found = shape<BlockOf<"bars">>({
+      caption: line,
+      groups: list(shape<Group>({ title: line, most: full, bars: list(shape<Group["bars"][number]>({ label: line, value: amount, text: line }), 2) }), 1),
+    })(v, path);
+    if (found.length > 0) return found;
+    return (v as BlockOf<"bars">).groups.flatMap((g, i) => g.bars.flatMap((b, j) => drawn(b.value, g.most, b.text, `${path}.groups[${i}].bars[${j}]`)));
+  },
+  grid: (v, path) => {
+    type Row = BlockOf<"grid">["rows"][number];
+    const found = shape<BlockOf<"grid">>({
+      caption: line, corner: line, most: full, columns: list(line, 2),
+      rows: list(shape<Row>({ label: line, cells: list(shape<Row["cells"][number]>({ value: orNull(number), text: line })) }), 1),
+    })(v, path);
+    if (found.length > 0) return found;
+    const { columns, rows, most } = v as BlockOf<"grid">;
+    return rows.flatMap((r, i) => r.cells.length === columns.length
+      ? r.cells.flatMap((c, j) => (c.value === null ? [] : drawn(c.value, most, c.text, `${path}.rows[${i}].cells[${j}]`)))
+      : [`${path}.rows[${i}]: ${r.cells.length} cells under ${columns.length} columns`]);
+  },
+  network: (v, path) => {
+    const found = shape<BlockOf<"network">>({
+      caption: line, description: line,
+      layers: list(list(shape<BlockOf<"network">["layers"][number][number]>({ label: line, value: line }), 1), 2),
+      links: list(shape<BlockOf<"network">["links"][number]>({ from: line, to: line, label: line }), 1),
+    })(v, path);
+    if (found.length > 0) return found;
+    const { description, layers, links } = v as BlockOf<"network">;
+    const nodes = layers.flat();
+    const labels = nodes.map((n) => n.label);
+    const said = new Set([...nodes.flatMap((n) => [n.label, n.value]), ...links.map((l) => l.label)]);
+    return [
+      ...labels.filter((l, i) => labels.indexOf(l) !== i).map((l) => `${path}.layers: "${l}" is there twice`),
+      ...links.flatMap((l, i) => (["from", "to"] as const).filter((end) => !labels.includes(l[end])).map((end) => `${path}.links[${i}].${end}: no circle "${l[end]}"`)),
+      ...[...said].filter((one) => !says(description, one)).map((one) => `${path}.description: does not say "${one}"`),
+    ];
   },
 };
 const block: Check = (v, path) => {
