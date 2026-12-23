@@ -152,7 +152,7 @@ export const neuralNetworks: Stage = {
         },
         { kind: "text", text: "Todas são positivas, então os dois pesos devem descer. Com taxa 0,01, w₁ vira 0,76 e w₂ vira 2,92. Calcule a saída de novo: cerca de 4,44, e a perda cai de 4 para cerca de 0,19." },
         { kind: "text", text: "Multiplicar os efeitos ao longo do caminho é a [regra da cadeia](glossary:chain-rule). É toda a matemática que há aqui. A retropropagação calcula as inclinações; quem anda é a [descida do gradiente](glossary:gradient-descent)." },
-        { kind: "text", text: "Para quem já trabalha com backend (pode pular): é percorrer um grafo de dependências na ordem inversa, guardando resultados para não refazer contas. Para ver isso virar código, há o vídeo de Andrej Karpathy sobre o micrograd, no conteúdo extra da etapa [A matemática necessária](stage:maths)." },
+        { kind: "text", text: "Para quem já trabalha com backend (pode pular): é percorrer um grafo de dependências na ordem inversa, guardando resultados para não refazer contas. Para ver isso virar código, há o vídeo de Andrej Karpathy sobre o micrograd, no conteúdo extra desta etapa." },
       ],
       standing: {
         known: "A retropropagação dá o gradiente exato da perda, e reaproveita as contas de uma camada na anterior.",
@@ -217,6 +217,11 @@ export const neuralNetworks: Stage = {
     {
       ...D2L_BACKPROPAGATION, id: "d2l-backpropagation", type: "class", language: "pt", level: "advanced", minutes: 20, access: "free", essential: false,
       why: "Em português: a [retropropagação](glossary:backpropagation) em uma rede com uma camada oculta, um exemplo com números e por que treinar gasta mais memória quando a rede é mais funda.",
+    },
+    {
+      ...{ title: "The spelled-out intro to neural networks and backpropagation: building micrograd", author: "Andrej Karpathy", url: "https://www.youtube.com/watch?v=VMj-3S1tku0", checkedOn: "2026-12-22" },
+      id: "karpathy-micrograd", type: "video", language: "en", level: "advanced", minutes: 146, access: "free", essential: false,
+      why: "Para quem programa em Python: derivadas e [retropropagação](glossary:backpropagation) viram código, escrito do zero. Longo: deixe para depois das lições e veja em partes.",
     },
     {
       ...DEPTH, id: "benefits-of-depth", type: "paper", language: "en", level: "advanced", minutes: 60, access: "free", essential: false,
