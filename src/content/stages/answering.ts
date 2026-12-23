@@ -24,9 +24,19 @@ export const answering: Stage = {
       why: "Em português: defende que o modelo [alucina](glossary:hallucination) porque o treino e os testes premiam o chute mais do que o “não sei”. É a tese de uma empresa que faz modelos, não um consenso.",
     },
     {
+      title: "How I use LLMs", author: "Andrej Karpathy", url: "https://www.youtube.com/watch?v=EWvNQjAaOHw", checkedOn: "2026-12-23",
+      id: "karpathy-how-i-use-llms", type: "video", language: "en", level: "beginner", minutes: 131, access: "free", essential: false,
+      why: "A janela de contexto no uso de todo dia: por que tratar esse espaço como escasso e abrir uma conversa nova quando o assunto muda. Para esta etapa, bastam mais ou menos os 13 primeiros minutos.",
+    },
+    {
       title: "KV Caching Explained: Optimizing Transformer Inference Efficiency", author: "Hafedh Hichri (not-lain)", url: "https://huggingface.co/blog/not-lain/kv-caching", checkedOn: "2026-12-23",
       id: "hugging-face-kv-cache", type: "article", language: "en", level: "intermediate", minutes: 10, access: "free", essential: false,
       why: "Guardar as chaves e os valores dos tokens já lidos evita refazer a conta a cada passo, em troca de memória. No teste do autor, com um modelo pequeno, 61 segundos viraram 11,7.",
+    },
+    {
+      title: "Lost in the Middle: How Language Models Use Long Contexts", author: "Nelson F. Liu, Kevin Lin, John Hewitt e outros", url: "https://arxiv.org/abs/2307.03172", checkedOn: "2026-12-23",
+      id: "lost-in-the-middle", type: "paper", language: "en", level: "advanced", minutes: 45, access: "free", essential: false,
+      why: "Caber na janela não garante ser bem usado: nos testes, os modelos acertam mais quando a informação está no começo ou no fim do texto, e menos quando está no meio. O resumo já basta.",
     },
   ],
   exercise: null,
