@@ -4,6 +4,8 @@ const NETWORK: OutsideLink = { title: "But what is a neural network? | Deep lear
 const BACKPROPAGATION: OutsideLink = { title: "Backpropagation, intuitively", author: "Grant Sanderson (3Blue1Brown); texto adaptado por Josh Pullen", url: "https://www.3blue1brown.com/lessons/backpropagation", checkedOn: "2026-12-22" };
 const D2L_BACKPROPAGATION: OutsideLink = { title: "4.3 Retropropagação", author: "Dive into Deep Learning (Smola, Zhang, Lipton e Li)", url: "https://pt.d2l.ai/chapter_multilayer-perceptrons/backprop.html", checkedOn: "2026-12-22" };
 const CS231N: OutsideLink = { title: "CS231n Deep Learning for Computer Vision", author: "Stanford (CS231n)", url: "https://cs231n.github.io/neural-networks-1/", checkedOn: "2026-12-22" };
+const UNIVESP_BACKPROPAGATION: OutsideLink = { title: "Redes Neurais - Fundamentos e derivação do algoritmo de retropropagação", author: "UNIVESP", url: "https://www.youtube.com/watch?v=_Lj4DOv-4wQ", checkedOn: "2026-12-23" };
+const UNIVESP_TRAINING: OutsideLink = { title: "Redes Neurais - Métodos otimizados para treinamento das redes MLP e regularização", author: "UNIVESP", url: "https://www.youtube.com/watch?v=p26ivZRwyRM", checkedOn: "2026-12-23" };
 const DEPTH: OutsideLink = { title: "Benefits of depth in neural networks", author: "Matus Telgarsky", url: "https://arxiv.org/abs/1602.04485", checkedOn: "2026-12-22" };
 
 /** The fold of the depth lesson, applied three times: zero at the even eighths, one at the odd ones. It ends one step
@@ -199,6 +201,14 @@ export const neuralNetworks: Stage = {
     {
       ...BACKPROPAGATION, id: "3b1b-backpropagation", type: "article", language: "en", level: "intermediate", minutes: 20, access: "free", essential: true,
       why: "Explica a [retropropagação](glossary:backpropagation) sem fórmulas: o que a imagem de um 2 pede que mude em cada camada.",
+    },
+    {
+      ...UNIVESP_BACKPROPAGATION, id: "univesp-backpropagation", type: "video", language: "pt", level: "intermediate", minutes: 21, access: "free", essential: true,
+      why: "Aula em português, de uma universidade pública: dos fundamentos da rede até a dedução da [retropropagação](glossary:backpropagation). Se você não acompanha inglês, comece por ela.",
+    },
+    {
+      ...UNIVESP_TRAINING, id: "univesp-training", type: "video", language: "pt", level: "intermediate", minutes: 21, access: "free", essential: false,
+      why: "Aula em português, para depois da retropropagação: jeitos melhores de treinar uma rede com camadas ocultas, e a regularização contra o [overfitting](glossary:overfitting).",
     },
     {
       ...CS231N, id: "cs231n-neural-networks", type: "class", language: "en", level: "intermediate", minutes: 40, access: "free", essential: false,
