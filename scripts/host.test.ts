@@ -1,9 +1,23 @@
 import { expect, test } from "vitest";
-import { blockedBy, isHere } from "./host.ts";
+import { blockedBy, isHere, isLight } from "./host.ts";
 
 test("only an address of this machine gets the full walk", () => {
   for (const here of ["http://127.0.0.1:7740/", "http://127.1/", "http://localhost:4310/", "http://site.localhost/", "http://[::1]:80/", "http://0.0.0.0:80/"]) expect(isHere(here), here).toBe(true);
   for (const away of ["https://perceptron-teal.vercel.app/", "https://127.0.0.1.example.com/", "https://localhost.example.com/", "https://notlocalhost/", "http://192.0.2.1/"]) expect(isHere(away), away).toBe(false);
+});
+
+test("the address chooses the walk, and SMOKE_WALK can only ask for the light one", () => {
+  const away = "https://perceptron-teal.vercel.app/";
+  const here = "http://127.0.0.1:7740/";
+  for (const unset of [undefined, ""]) {
+    expect(isLight(away, unset)).toBe(true);
+    expect(isLight(here, unset)).toBe(false);
+    expect(isLight(null, unset)).toBe(false);
+  }
+  for (const url of [away, here, null]) {
+    expect(isLight(url, "light")).toBe(true);
+    expect(() => isLight(url, "full")).toThrow('SMOKE_WALK is "full"');
+  }
 });
 
 test("a checkpoint is a 403 or a 429 with one of its headers, and nothing else is", () => {

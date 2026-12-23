@@ -25,7 +25,7 @@
 import { mkdirSync } from "node:fs";
 import { preview } from "vite";
 import { launch } from "./chromium.mjs";
-import { isHere } from "./host.ts";
+import { isLight } from "./host.ts";
 import { Blocked, counter, light } from "./light.mjs";
 import { oddOnes } from "./look.mjs";
 import { securityHeaders } from "./security-headers.ts";
@@ -69,13 +69,6 @@ function given() {
   if (!url || !/^https?:$/.test(url.protocol)) throw new Error(`SMOKE_URL is "${said}", not an http or https address`);
   url.hash = "";
   return url.href;
-}
-
-/** Whether to take the light walk: always away from this machine, and here when asked. */
-function isLight(url) {
-  const said = process.env.SMOKE_WALK;
-  if (said && said !== "light") throw new Error(`SMOKE_WALK is "${said}", and it can only be "light"`);
-  return said === "light" || (url !== null && !isHere(url));
 }
 
 /** The browser, before anything is asked of the site: without one the fault is this machine's, and the exit code says so. */
@@ -596,7 +589,7 @@ let server, browser, summary, blocked;
 try {
   if (SHOTS) mkdirSync(SHOTS, { recursive: true });
   let base = given();
-  const lightly = isLight(base);
+  const lightly = isLight(base, process.env.SMOKE_WALK);
   if (lightly) held = [];
   // With no route to stop a request to another host, no other host has an address.
   browser = await start(lightly ? [`--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE ${base ? new URL(base).hostname : "127.0.0.1"}`] : []);
