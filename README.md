@@ -33,7 +33,7 @@ To see the site, run `docker compose up --build` and open <http://127.0.0.1:7740
 | `COMMIT_SHA=$(git rev-parse HEAD) docker compose up --build` | the same site, and `/version.json` names the commit; without it, `unknown` |
 | `SMOKE_URL=http://127.0.0.1:7740/ npm run smoke` | the same smoke against a running site: the container, or any http or https address |
 
-The parts and the smoke test need a Playwright install and Chrome. Without them the gate fails: a check that did not run is not a pass. `PERCEPTRON_CHROME=<path>` runs another Chrome, `PORT=<port>` serves the site under test there instead of on a free port, `SHOT_DIR=<dir>` saves screenshots.
+The parts and the smoke test need a Playwright install and Chrome. Without them the gate fails: a check that did not run is not a pass. The smoke starts the browser before it asks the site anything, and exits 2 when it does not start; any other failure is exit 1. `PERCEPTRON_CHROME=<path>` runs another Chrome, `PORT=<port>` serves the site under test there instead of on a free port, `SHOT_DIR=<dir>` saves screenshots.
 
 What the gate does by itself, so new content does not have to edit it:
 
