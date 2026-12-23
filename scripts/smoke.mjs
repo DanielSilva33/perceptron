@@ -7,7 +7,8 @@
 // preparation shows no progress. What is new in a stage he had finished is tagged in the trail, the menu and the page until he marks
 // it, and the tag cuts no title. A term in a lesson opens the glossary at it, and every control and card on a page has one size,
 // corner and spacing. Every page is in the middle of the space beside the menu, and a stage has its index where both fit; each
-// entry goes to its part, and the one being read follows the scroll. New stages need no change here.
+// entry goes to its part, and the one being read follows the scroll. Every lesson shows a drawing, and the words in it fit, are
+// apart and are not too small. New stages need no change here.
 //
 //   ULTRON_PLAYWRIGHT=<path to playwright> node scripts/smoke.mjs     serves dist/
 //   PORT=<port>                                                       serves it there; default: a free port
@@ -28,7 +29,7 @@ import { preview } from "vite";
 import { launch } from "./chromium.mjs";
 import { isLight } from "./host.ts";
 import { Blocked, counter, light } from "./light.mjs";
-import { oddOnes } from "./look.mjs";
+import { badDrawings, oddOnes } from "./look.mjs";
 import { securityHeaders } from "./security-headers.ts";
 
 const SHOTS = process.env.SHOT_DIR;
@@ -180,6 +181,9 @@ async function everyPage(page, base, screen, stages) {
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     check(over <= 0, `${screen} ${p.hash}: ${over} px wider than the screen`);
     for (const odd of await oddOnes(page)) fail(`${screen} ${p.hash}: ${odd}`);
+    for (const bad of await badDrawings(page)) fail(`${screen} ${p.hash}: the drawing ${bad}`);
+    const bare = await page.locator(".lesson:not(:has(figure))").count();
+    check(bare === 0, `${screen} ${p.hash}: ${bare} lessons show no drawing`);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/${screen}-${p.name}.png` });
   }
   return emptyStages;
@@ -473,7 +477,8 @@ async function index(page, base, stages) {
 
     // Down the page, all of it goes by in order; on a low screen the index is taller than it, and keeps the entry in view.
     await page.setViewportSize({ width: 1440, height: 420 });
-    await page.evaluate(() => globalThis.scrollTo(0, 0));
+    // From a new load: where an address opened the page, the index names that part, and the walk may stop at that very pixel.
+    await load(page, base + s.hash);
     await reads("", `${s.hash} at its top`);
     const walk = await page.evaluate(async () => {
       const list = document.querySelector(".stage-index");

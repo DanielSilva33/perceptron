@@ -1,7 +1,7 @@
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import { glossary, stages, type Block, type Prose as ProseText } from "@/content";
 import { href } from "@/lib/router";
-import { Card, cx } from "@/ui";
+import { Bars, Card, cx, Network, ShadeGrid } from "@/ui";
 import { Plot } from "./Plot";
 import "./Prose.css";
 
@@ -37,6 +37,10 @@ export function Prose({ children }: { children: ProseText }) {
 export function Blocks({ blocks }: { blocks: readonly Block[] }) {
   return blocks.map((b, i) => <BlockView key={i} block={b} />);
 }
+
+const Captioned = ({ caption, children }: { caption: string; children: ReactNode }) => (
+  <figure className="block"><figcaption>{caption}</figcaption>{children}</figure>
+);
 
 function BlockView({ block: b }: { block: Block }) {
   switch (b.kind) {
@@ -75,5 +79,11 @@ function BlockView({ block: b }: { block: Block }) {
       );
     case "plot":
       return <Plot plot={b} />;
+    case "bars":
+      return <Captioned caption={b.caption}><Bars groups={b.groups} /></Captioned>;
+    case "grid":
+      return <Captioned caption={b.caption}><ShadeGrid corner={b.corner} columns={b.columns} rows={b.rows} most={b.most} /></Captioned>;
+    case "network":
+      return <Captioned caption={b.caption}><Network description={b.description} layers={b.layers} links={b.links} /></Captioned>;
   }
 }

@@ -9,7 +9,7 @@ Built end to end by Ultron (board, sessions, gate, review), as its first real pr
 1. **Roadmap (home).** The fifteen stages, 0 to 14, in order, each with its goal in one line, its size, its progress and its state (not started, in progress, done). A "continue where you stopped" card on top: it goes by what he marked, never by what he opened or read (decided 2026-12-23). With no step marked it is the start, the first step of stage 0. After that it is the stage where he last marked a step: the first step not marked after that one, then what he left behind in that stage, then the next stage.
 2. **Stage page.** In this order:
    - *Why it matters*: two or three sentences, tied to backend work he knows.
-   - *Lessons*: short texts, one idea each, plain words, straight to the point. A diagram or a small table when it explains better than text.
+   - *Lessons*: short texts, one idea each, plain words, straight to the point, with its idea in a drawing. A small table when it explains better than text.
    - *Curated content*: classes, videos, articles and papers. Each has title, author or institution, type, language, level, length, link, one line on why it is worth the time, and whether it is essential or extra.
    - *Hands-on*: one small exercise with a clear end.
    - *Check yourself*: three to five questions with the answer hidden until asked.
@@ -52,6 +52,13 @@ The library and the glossary show a long list in pages, 25 entries at first, wit
 - Sources: large universities (Harvard CS50, Stanford, MIT and others), papers by their authors, engineering and research posts of companies that build models (Anthropic and others), and recognised engineers and scientists. No content farms, no paid course without a free part, no pirated copy.
 - **Every link is opened before it enters**, and its title, author and access (free or not) are checked against the page. A link that could not be opened stays out. The date of the check is stored with it.
 - Lessons say what is known, what is simplified and what is still debated. A number or a claim about a model has its source.
+- **Every lesson shows its idea in a drawing** (decided 2026-12-23), and the content check refuses one that does not. A table is no drawing. The kinds are:
+  - `diagram`: steps in a row, each leading to the next.
+  - `plot`: two axes with arrows, lines or points, and how far each point is from what a model gives.
+  - `bars`: amounts side by side from zero, such as probabilities, prices and the parts of a total.
+  - `grid`: weights as shades with the number in each cell, such as attention, the mask and an embedding.
+  - `network`: circles joined by arrows with their weight, such as a neuron, a layer and the way back.
+- A drawing uses the numbers or words the lesson already has, and the text says what to look at. The site draws it from the data, with no image file. It reads on a phone 390 wide and in black and white, a screen reader gets the same in text, and it holds the contrast of the look. A new kind enters only when several lessons need it.
 - Four to eight items per stage, at most four essential. Fewer and better.
 
 ## Look

@@ -5,7 +5,7 @@ import { Plot } from "./Plot";
 
 afterEach(unmount);
 
-const base = { kind: "plot", caption: "Legenda", description: "Duas setas em ângulo reto.", x: "x", y: "y", sameScale: true, lines: [], arrows: [] } as const;
+const base = { kind: "plot", caption: "Legenda", description: "Duas setas em ângulo reto.", x: "x", y: "y", sameScale: true, lines: [], arrows: [], points: [] } as const;
 const ends = (el: Element) => [...el.querySelectorAll(".plot-arrow line")].map((l) => ["x1", "y1", "x2", "y2"].map((a) => Number(l.getAttribute(a))));
 
 it("draws a right angle as a right angle, with y upwards", () => {
@@ -17,6 +17,17 @@ it("draws a right angle as a right angle, with y upwards", () => {
   expect(ay).toBeLessThan(0);
   expect(Math.abs(ax * bx + ay * by) / (Math.hypot(ax, ay) * Math.hypot(bx, by))).toBeLessThan(0.01);
   expect(el.querySelector("svg")?.getAttribute("aria-label")).toBe("Duas setas em ângulo reto.");
+});
+
+it("draws a point where it happened, and its error down to what the model gives", () => {
+  const el = render(<Plot plot={{ ...base, sameScale: false, lines: [{ label: "l", points: [[0, 0], [4, 4]] }], points: [{ label: "a", at: [2, 4], expected: 2 }, { label: "b", at: [4, 4], expected: null }] }} />);
+  const [a, b] = [...el.querySelectorAll(".plot-point")];
+  const n = (e: Element | null | undefined, name: string) => Number(e?.getAttribute(name));
+  const [line, dot] = [a?.querySelector("line"), a?.querySelector("circle")];
+  expect([n(line, "x1"), n(line, "y1"), n(line, "x2")]).toEqual([n(dot, "cx"), n(dot, "cy"), n(dot, "cx")]);
+  // Half way down to zero, which is where the line passes.
+  expect(n(line, "y2")).toBe((n(dot, "cy") + 230) / 2);
+  expect(b?.querySelector("line")).toBeNull();
 });
 
 it.each([

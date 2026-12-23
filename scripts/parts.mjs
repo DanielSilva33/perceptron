@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { build, preview } from "vite";
 import { launch } from "./chromium.mjs";
-import { CARDS, CONTROLS, oddOnes, PILLS } from "./look.mjs";
+import { badDrawings, CARDS, CONTROLS, oddOnes, PILLS } from "./look.mjs";
 
 const SHOTS = process.env.SHOT_DIR;
 let failures = 0;
@@ -52,6 +52,8 @@ async function sideBySide(page, base) {
   await force(page);
   for (const kind of [CONTROLS, CARDS, PILLS]) check((await page.locator(kind).count()) > 1, `nothing to compare at ${kind}`);
   for (const odd of await oddOnes(page)) check(false, odd);
+  check((await page.locator(".drawing").count()) === 3, "a kind of drawing is not on the page");
+  for (const bad of await badDrawings(page)) check(false, `the drawing ${bad}`);
   const rest = await looks(page, "rest", ["background-color", "border-top-color"]);
   for (const [state, least, props] of [
     ["hover", 8, ["background-color", "border-top-color"]],

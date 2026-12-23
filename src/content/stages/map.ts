@@ -136,6 +136,16 @@ export const map: Stage = {
           head: ["Próximo token", "Temperatura 0,5", "Temperatura 1", "Temperatura 2"],
           rows: [["quente", "91%", "70%", "52%"], ["bom", "7%", "20%", "28%"], ["frio", "2%", "10%", "20%"]],
         },
+        { kind: "text", text: "No desenho, compare a barra de “quente” com as outras duas, de uma temperatura para a outra:" },
+        {
+          kind: "bars",
+          caption: "Os mesmos três candidatos, em três temperaturas",
+          groups: [
+            { title: "Temperatura 0,5", most: 100, bars: [{ label: "quente", value: 91, text: "91%" }, { label: "bom", value: 7, text: "7%" }, { label: "frio", value: 2, text: "2%" }] },
+            { title: "Temperatura 1", most: 100, bars: [{ label: "quente", value: 70, text: "70%" }, { label: "bom", value: 20, text: "20%" }, { label: "frio", value: 10, text: "10%" }] },
+            { title: "Temperatura 2", most: 100, bars: [{ label: "quente", value: 52, text: "52%" }, { label: "bom", value: 28, text: "28%" }, { label: "frio", value: 20, text: "20%" }] },
+          ],
+        },
         { kind: "text", text: "Abaixo de 1, o favorito ganha ainda mais espaço. Acima de 1, os outros têm mais chance. A ordem da lista não muda, só a distância entre os candidatos." },
         { kind: "text", text: "Para quem já trabalha com backend (pode pular): em um teste automático, não compare a resposta com um texto fixo, letra por letra. Confira o que precisa ser verdade nela, como o formato ou um valor." },
       ],
@@ -179,6 +189,17 @@ export const map: Stage = {
       body: [
         { kind: "text", text: "Tudo o que você viu até aqui trata do que é provável. Em nenhum passo do laço há uma consulta que confirme se a frase é verdadeira." },
         { kind: "text", text: "Muitas vezes as duas coisas andam juntas: o que aparece muito em bons textos costuma ser certo. Quando elas se separam, o modelo pode inventar um livro, uma data ou uma função que não existe, com a mesma fluência de sempre. Isso se chama [alucinação](glossary:hallucination)." },
+        { kind: "text", text: "Siga no desenho uma pergunta sobre um detalhe raro, e veja em que passo alguém confere:" },
+        {
+          kind: "diagram",
+          caption: "O que é verdadeiro só entra no último passo, e ele é seu",
+          steps: [
+            { title: "Pergunta", text: "Um detalhe raro, como a página de uma citação." },
+            { title: "Provável", text: "O laço escolhe o que costuma vir em seguida. Nenhum passo consulta uma fonte." },
+            { title: "Resposta", text: "Tem a forma certa e o tom seguro. O conteúdo pode estar errado." },
+            { title: "Verdadeiro?", text: "Só se sabe quando você confere na fonte." },
+          ],
+        },
         {
           kind: "table",
           head: ["Pergunta", "O que esperar", "O que fazer"],

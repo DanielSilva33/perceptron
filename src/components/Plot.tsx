@@ -1,6 +1,7 @@
 import { useId } from "react";
 import type { Block, Point } from "@/content";
 import { cx } from "@/ui";
+import "@/ui/Drawing.css";
 import "./Plot.css";
 
 type PlotBlock = Extract<Block, { kind: "plot" }>;
@@ -10,10 +11,10 @@ const HIGH = 260;
 /** Room around the drawing for the labels. */
 const EDGE = 30;
 
-/** Arrows and lines on two axes, fitted to what they hold. The origin is always in it. */
-export function Plot({ plot: { caption, description, x, y, sameScale, lines, arrows } }: { plot: PlotBlock }) {
+/** Arrows, lines and points on two axes, fitted to what they hold. The origin is always in it. */
+export function Plot({ plot: { caption, description, x, y, sameScale, lines, arrows, points } }: { plot: PlotBlock }) {
   const head = useId();
-  const all: Point[] = [[0, 0], ...lines.flatMap((l) => l.points), ...arrows.flatMap((a) => [a.from, a.to])];
+  const all: Point[] = [[0, 0], ...lines.flatMap((l) => l.points), ...arrows.flatMap((a) => [a.from, a.to]), ...points.flatMap((p): Point[] => [p.at, [p.at[0], p.expected ?? p.at[1]]])];
   const [left, right] = range(all.map((p) => p[0]));
   const [low, high] = range(all.map((p) => p[1]));
   const fitX = (WIDE - 2 * EDGE) / (right - left);
@@ -29,7 +30,7 @@ export function Plot({ plot: { caption, description, x, y, sameScale, lines, arr
   return (
     <figure className="block">
       <figcaption>{caption}</figcaption>
-      <svg className="plot" viewBox={`0 0 ${WIDE} ${HIGH}`} role="img" aria-label={description}>
+      <svg className={cx("drawing", "drawing-svg", "plot")} viewBox={`0 0 ${WIDE} ${HIGH}`} role="img" aria-label={description}>
         <defs>
           <marker id={head} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
             <path className="plot-head" d="M0 0 8 4 0 8z" />
@@ -55,6 +56,16 @@ export function Plot({ plot: { caption, description, x, y, sameScale, lines, arr
             <g key={i} className="plot-arrow">
               <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} markerEnd={tip} />
               <text x={b.x + (back ? -6 : 6)} y={b.y + (back && b.y > a.y ? 12 : -5)} textAnchor={back ? "end" : "start"}>{label}</text>
+            </g>
+          );
+        })}
+        {points.map(({ label, at: [px, py], expected }, i) => {
+          const p = at([px, py]);
+          return (
+            <g key={i} className="plot-point">
+              {expected !== null && <line x1={p.x} y1={p.y} x2={p.x} y2={at([px, expected]).y} />}
+              <circle cx={p.x} cy={p.y} r="5" />
+              <text x={p.x - 9} y={p.y - 6} textAnchor="end">{label}</text>
             </g>
           );
         })}

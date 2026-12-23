@@ -1,9 +1,8 @@
-.plot { display: block; width: 100%; max-width: 520px; height: auto; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-card); }
-.plot text { fill: var(--text); font-family: var(--sans); font-size: 12px; }
-@media (max-width: 760px) { .plot text { font-size: 15px; } }
 .plot .plot-name { fill: var(--muted); }
 .plot-axis { stroke: var(--fill-strong); }
 .plot-line polyline { fill: none; stroke: var(--info); stroke-width: 2; }
 .plot-second polyline { stroke: var(--warn); stroke-dasharray: 5 4; }
 .plot-arrow line { stroke: var(--accent); stroke-width: 2; }
 .plot-head { fill: var(--accent); }
+.plot-point circle { fill: var(--text); }
+.plot-point line { stroke: var(--warn); stroke-width: 2; }

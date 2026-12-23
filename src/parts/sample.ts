@@ -30,11 +30,25 @@ export const SAMPLE_TERMS: readonly Term[] = Array.from({ length: 132 }, (_, i) 
   return { id: `term-${n}`, term: `Termo ${n}`, definition: `Uma frase que explica o termo ${n}, do tamanho das que o glossário tem.` };
 });
 
+/** One drawing of each kind, with every look a part of it can have. */
+export const DRAWN = {
+  bars: [{ title: "Exemplo", most: 100, bars: [{ label: "Tudo", value: 100, text: "100%" }, { label: "Pouco", value: 9, text: "9%" }, { label: "Nada", value: 0, text: "0%" }] }],
+  grid: {
+    corner: "Exemplo", most: 1, columns: ["a", "b", "c"],
+    rows: [{ label: "um", cells: [{ value: 1, text: "1" }, { value: 0.5, text: "0,5" }, { value: null, text: "futuro" }] }, { label: "dois", cells: [{ value: -1, text: "−1" }, { value: -0.5, text: "−0,5" }, { value: 0, text: "0" }] }],
+  },
+  network: {
+    description: "Duas entradas, 1 e 4, vão para a soma, 5, com peso 1 cada uma.",
+    layers: [[{ label: "Entrada 1", value: "1" }, { label: "Entrada 2", value: "4" }], [{ label: "Soma", value: "5" }]],
+    links: [{ from: "Entrada 1", to: "Soma", label: "1" }, { from: "Entrada 2", to: "Soma", label: "1" }],
+  },
+};
+
 /** The words of the page with the parts. */
 export const words = {
   title: "Shared parts, side by side",
   states: { rest: "Rest", hover: "Hover", focus: "Focus", on: "On", disabled: "Disabled" },
   none: "–",
-  parts: { button: "Button", link: "ButtonLink", check: "Check", select: "Select", field: "TextField", area: "TextArea", menu: "MenuItem", menuDone: "MenuItem, done", cardLink: "CardLink", card: "Card", pill: "Pill", pillNew: "Pill, new", pages: "Pages" },
+  parts: { button: "Button", link: "ButtonLink", check: "Check", select: "Select", field: "TextField", area: "TextArea", menu: "MenuItem", menuDone: "MenuItem, done", cardLink: "CardLink", card: "Card", pill: "Pill", pillNew: "Pill, new", pages: "Pages", bars: "Bars", grid: "ShadeGrid", network: "Network" },
   sample: "Exemplo",
 };
