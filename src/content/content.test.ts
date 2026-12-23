@@ -67,9 +67,9 @@ describe("the site's content", () => {
     expect(problems({ stages, glossary })).toEqual([]);
   });
 
-  it("has the fourteen stages, 0 to 13, each at an address the site opens, and a lesson in the first", () => {
-    expect(stages).toHaveLength(14);
-    expect(stages.map((s) => s.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+  it("has the fifteen stages, 0 to 14, each at an address the site opens, and a lesson in the first", () => {
+    expect(stages).toHaveLength(15);
+    expect(stages.map((s) => s.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
     for (const s of stages) expect(parseRoute(href.stage(s.id))).toEqual({ name: "stage", id: s.id });
     expect(stages[0]?.lessons.length).toBeGreaterThan(0);
   });

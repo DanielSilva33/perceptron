@@ -247,13 +247,13 @@ describe("progress saved when the site had thirteen stages", () => {
   };
   const saved = older(["four-names"], { last: "#/stages/agents", notes: THEN });
 
-  it("still belongs to the same stages, and the new one starts with nothing", () => {
+  it("still belongs to the same stages, and the new ones start with nothing", () => {
     const { state, problem } = createProgress(fakeStorage(saved).open).get();
     expect(problem).toBeNull();
     const withNote = stages.filter((s) => state.notes[s.id] !== undefined);
     expect(withNote.map((s) => [s.id, s.title])).toEqual(Object.entries(THEN));
     expect(withNote.map((s) => state.notes[s.id])).toEqual(withNote.map((s) => s.title));
-    expect(stages.filter((s) => !withNote.includes(s)).map((s) => [s.number, s.id])).toEqual([[10, "everyday"]]);
+    expect(stages.filter((s) => !withNote.includes(s)).map((s) => [s.number, s.id])).toEqual([[10, "everyday"], [14, "brain"]]);
     expect(parseRoute(state.last ?? "")).toEqual({ name: "stage", id: "agents" });
     expect(stages.filter((s) => stageProgress(s, state).done > 0).map((s) => s.id)).toEqual(["map"]);
   });

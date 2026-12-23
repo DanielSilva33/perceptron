@@ -54,4 +54,9 @@ export const glossary: readonly Term[] = [
   { id: "embedding", term: "Embedding", definition: "[Vetor](glossary:vector) aprendido que representa um token, uma palavra ou um texto, em que o uso parecido tende a ficar perto." },
   { id: "cosine-similarity", term: "Semelhança de cosseno", definition: "Medida de quanto dois [vetores](glossary:vector) apontam para o mesmo lado, sem contar o tamanho deles." },
   { id: "static-embedding", term: "Embedding estático", definition: "[Embedding](glossary:embedding) que é sempre o mesmo para uma palavra, qualquer que seja a frase." },
+  { id: "agent", term: "Agente", definition: "Programa em que um modelo pede para usar ferramentas, vê o resultado e escolhe o próximo passo, até a tarefa acabar." },
+  { id: "session", term: "Sessão (de um agente)", definition: "Uma conversa de trabalho com um [agente](glossary:agent), do começo até ser fechada, que não passa sozinha para a seguinte." },
+  { id: "grep", term: "Grep", definition: "Comando antigo e simples que procura um texto dentro de arquivos e mostra as linhas em que ele aparece." },
+  { id: "recall-at-5", term: "R@5 (recall at 5)", definition: "Parte das perguntas em que a resposta certa está entre os cinco primeiros resultados de uma busca." },
+  { id: "claim", term: "Posse com prazo", definition: "Marca que diz quem está com uma tarefa e até quando, para que outro possa pegá-la se o prazo acabar sem notícia." },
 ];

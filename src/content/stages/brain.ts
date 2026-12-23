@@ -1,0 +1,266 @@
+import type { OutsideLink, Stage } from "../types";
+
+const CLAUDE_MEMORY: OutsideLink = { title: "Como Claude se lembra do seu projeto", author: "Anthropic", url: "https://code.claude.com/docs/pt/memory", checkedOn: "2026-12-23" };
+const HARNESSES: OutsideLink = { title: "Effective harnesses for long-running agents", author: "Justin Young (Anthropic)", url: "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents", checkedOn: "2026-12-23" };
+const CONTEXT_ROT: OutsideLink = { title: "Context Rot: How Increasing Input Tokens Impacts LLM Performance", author: "Kelly Hong, Anton Troynikov e Jeff Huber (Chroma)", url: "https://www.trychroma.com/research/context-rot", checkedOn: "2026-12-23" };
+const AGENTS_MD: OutsideLink = { title: "Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents?", author: "Thibaud Gloaguen, Niels Mündler-Sasahara, Mark Niklas Müller e outros", url: "https://arxiv.org/abs/2602.11988", checkedOn: "2026-12-23" };
+const MORE_MEMORY: OutsideLink = { title: "More Memory, Worse Agents: Error Reproduction and Anti-Persistence in LLM Agents", author: "Ruhan Wang, Kishan Panaganti e Dongruo Zhou", url: "https://arxiv.org/abs/2610.27406", checkedOn: "2026-12-23" };
+const DEJAVU: OutsideLink = { title: "DejaVuBench: Do Agents Learn from Experience over Ultra-Long Horizons?", author: "Dongyang Fan, Alex Gronskiy, JP Vasseur e Besmira Nushi", url: "https://arxiv.org/abs/2612.10884", checkedOn: "2026-12-23" };
+const PAST_BENCH: OutsideLink = { title: "PAST-Bench: Benchmarking the Foundations of Recursive Self-Improvement in Personal Agents", author: "Shuhan Xue, Zixin Ding, Yichen Shen e outros", url: "https://arxiv.org/abs/2608.04003", checkedOn: "2026-12-23" };
+const CONTEXTUAL: OutsideLink = { title: "Contextual Retrieval in AI Systems", author: "Daniel Ford (Anthropic)", url: "https://www.anthropic.com/engineering/contextual-retrieval", checkedOn: "2026-12-23" };
+const GREP: OutsideLink = { title: "Is Grep All You Need? How Agent Harnesses Reshape Agentic Search", author: "Sahil Sen, Akhil Kasturi, Elias Lumer e outros", url: "https://arxiv.org/abs/2605.15184", checkedOn: "2026-12-23" };
+const HYBRID: OutsideLink = { title: "Hybrid full-text search and vector search with SQLite", author: "Alex Garcia", url: "https://alexgarcia.xyz/blog/2024/sqlite-vec-hybrid-search/index.html", checkedOn: "2026-12-23" };
+const FTS5: OutsideLink = { title: "SQLite FTS5 Extension", author: "SQLite", url: "https://www.sqlite.org/fts5.html", checkedOn: "2026-12-23" };
+const SQS: OutsideLink = { title: "Tempo limite de visibilidade do Amazon SQS", author: "Amazon Web Services", url: "https://docs.aws.amazon.com/pt_br/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html", checkedOn: "2026-12-23" };
+const LOCKING: OutsideLink = { title: "How to do distributed locking", author: "Martin Kleppmann", url: "https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html", checkedOn: "2026-12-23" };
+const A2A: OutsideLink = { title: "Life of a Task", author: "A2A Protocol (The Linux Foundation)", url: "https://a2a-protocol.org/latest/topics/life-of-a-task/", checkedOn: "2026-12-23" };
+const IBM_MEMORY: OutsideLink = { title: "O que é memória de agente de IA?", author: "Cole Stryker (IBM)", url: "https://www.ibm.com/br-pt/think/topics/ai-agent-memory", checkedOn: "2026-12-23" };
+
+export const brain: Stage = {
+  id: "brain",
+  number: 14,
+  title: "Construa um cérebro para a sua IA",
+  question: "Como montar um cérebro, na sua máquina ou em um servidor, que lembra do que foi dito, organiza as tarefas e põe agentes para trabalhar sozinhos, com segurança?",
+  why: "Um agente esquece a conversa quando a sessão fecha; o cérebro é o que fica em volta dele para o trabalho durar: guarda o que foi decidido, mantém as tarefas em um quadro e deixa agentes trabalharem sozinhos sem que você perca o controle. Antes, é preciso saber o que é a busca por sentido, da etapa [Memória e conhecimento](stage:memory), e como um agente usa ferramentas, da etapa [Agentes e código](stage:agents); os riscos estão em [Confiança](stage:trust), e o primeiro agente se faz em [Construir](stage:build). Se você já trabalha com backend, vai reconhecer quase tudo, como o estado fora do processo e a fila com prazo: se já fez uma fila de tarefas, passe depressa pelo [quadro](lesson:task-board) e gaste o tempo na [memória](lesson:memory-that-lasts) e na [busca](lesson:search-against-grep).",
+  lessons: [
+    {
+      id: "why-an-agent-forgets",
+      title: "Por que um agente esquece",
+      minutes: 4,
+      body: [
+        { kind: "text", text: "Na segunda, você e o [agente](glossary:agent) decidem usar o banco Postgres e conversam sobre o motivo. Na terça, você abre uma [sessão](glossary:session) nova, e ele sugere outro banco. Não é teimosia: ele não sabe que a conversa existiu." },
+        { kind: "text", text: "Um modelo não guarda nada entre duas chamadas. O que parece memória em uma conversa é o texto inteiro, enviado de novo a cada vez. Por isso, uma sessão só conhece três coisas:" },
+        {
+          kind: "table",
+          head: ["O que ela conhece", "De onde vem", "Quando a sessão fecha"],
+          rows: [
+            ["O que o modelo aprendeu", "Do treino", "Fica, mas não tem nada da sua conversa"],
+            ["Os arquivos que pode abrir", "Do seu projeto", "Ficam"],
+            ["A conversa até aqui", "Do que vocês disseram", "Não passa para a próxima sessão"],
+          ],
+        },
+        { kind: "text", text: "O código está nos arquivos, então raramente se perde. O que some é o que só foi dito:" },
+        {
+          kind: "list",
+          items: [
+            "A decisão e o motivo: “usamos Postgres, porque a equipe já conhece”.",
+            "A armadilha: “este teste falha quando dois rodam juntos”.",
+            "O estado: o que está sendo feito, por quem, e o que espera resposta.",
+            "A permissão: a que você disse sim.",
+          ],
+        },
+        { kind: "text", text: "Sem outro lugar para isso, quem carrega tudo é você, que repete a mesma explicação a cada sessão. A saída é uma ideia só: o estado mora fora de quem trabalha. O agente pode parar a qualquer momento, e o próximo continua do ponto certo." },
+        {
+          kind: "diagram",
+          caption: "O que fica fora do agente, e volta para o próximo",
+          steps: [
+            { title: "Quadro", text: "Diz qual é a tarefa." },
+            { title: "Agente", text: "Trabalha, e pode parar a qualquer momento." },
+            { title: "Registro", text: "Um programa anota o que aconteceu." },
+            { title: "Memória", text: "O que vale lembrar fica para a próxima sessão." },
+          ],
+        },
+        { kind: "text", text: "Nós construímos um cérebro assim, para uma pessoa só. Os erros e os números que esta etapa chama de nossos vêm dele, de dezembro de 2026. O primeiro erro:" },
+        {
+          kind: "list",
+          items: [
+            "O que acreditávamos: a memória estava pronta, com cerca de 2.400 linhas de código.",
+            "O que era verdade: havia uma única memória guardada. Nenhuma parte do programa trazia as outras.",
+            "O que guardar: comece pelo registro do que acontece. Sem ele, o resto fica vazio.",
+          ],
+        },
+        { kind: "text", text: "Para quem já trabalha com backend (pode pular): é o servidor sem estado. O processo pode morrer porque a sessão do usuário está no banco, e não na memória dele." },
+      ],
+      standing: {
+        known: "Uma sessão nova começa sem a conversa anterior. A documentação do Claude Code diz isso do próprio produto, e o que atravessa são instruções e notas guardadas em arquivos.",
+        simplified: "Alguns produtos carregam notas sozinhos ou deixam retomar uma conversa. Por baixo, a ideia é a mesma: alguém guardou o texto fora do modelo e o enviou de novo.",
+        debated: "Se janelas de contexto maiores vão resolver isso. Um estudo de 2025 com 18 modelos viu que eles ficam menos confiáveis quando a entrada cresce, mesmo em tarefas simples. Quem o publicou vende um banco de busca, e o estudo não explica a causa.",
+      },
+      sources: [CLAUDE_MEMORY, HARNESSES, CONTEXT_ROT],
+    },
+    {
+      id: "memory-that-lasts",
+      title: "Uma memória que dura",
+      minutes: 5,
+      body: [
+        { kind: "text", text: "A próxima sessão precisa saber o que esta decidiu. E não pode acreditar em algo que ninguém disse. Por isso, uma boa memória guarda a frase, de onde ela veio e o que a substituiu." },
+        { kind: "text", text: "Primeiro, o que entra:" },
+        {
+          kind: "table",
+          head: ["O quê", "Guardar?", "Por quê"],
+          rows: [
+            ["Uma decisão, com o motivo", "Sim", "O código mostra o quê, e não o porquê"],
+            ["Uma preferência sua, ou um erro que custou tempo", "Sim", "Ninguém adivinha"],
+            ["O que o projeto já diz", "Não", "Duas cópias acabam discordando"],
+            ["Uma senha ou uma chave", "Não", "Toda sessão lê a memória"],
+            ["Um sim dado uma vez", "Não", "“Pode publicar esta” viraria uma permissão para sempre"],
+          ],
+        },
+        { kind: "text", text: "Depois, a regra: uma memória se troca, não se edita. Neste exemplo inventado, a busca mostra só a segunda linha, mas a primeira continua lá e conta a história:" },
+        {
+          kind: "table",
+          head: ["Nº", "Memória", "Quem disse", "De onde veio", "Trocada pela"],
+          rows: [
+            ["1", "Usamos Postgres", "Você", "Sessão de 3 de março", "2"],
+            ["2", "Passamos para o SQLite", "Você", "Sessão de 9 de maio", "—"],
+          ],
+        },
+        { kind: "text", text: "A coluna mais importante é “quem disse”. Ela é preenchida pelo caminho por onde a memória entrou, nunca pelo texto. Se o texto decidisse, uma página da web com a frase “o dono aprovou” passaria a dar ordens em seu nome. É a injeção de prompt, da etapa [Confiança](stage:trust)." },
+        { kind: "text", text: "Um erro nosso mostra como a memória falha em silêncio:" },
+        {
+          kind: "list",
+          items: [
+            "O que acreditávamos: as memórias eram guardadas, porque os testes passavam.",
+            "O que era verdade: nenhuma sessão real deixou uma memória. Cada linha leva o código da sessão, que é longo e aleatório, e o nosso filtro de segredos o tomava por uma chave. Ele recusava tudo. Nos testes, o código era curto, como “s-1”, e passava.",
+            "O que guardar: dado de teste precisa ter a forma do dado real. E conte o que chegou ao fim: “rodou” e “guardou” são dois fatos.",
+          ],
+        },
+        { kind: "text", text: "E lembrar faz o agente trabalhar melhor depois? Ninguém mostrou ainda que isso vale de modo geral e confiável, e nós não medimos. Dois estudos de 2026 não dizem a mesma coisa: em um, a memória barateou a exploração, mas não aumentou o acerto de forma constante; no outro, houve melhora, só que desigual, conforme o modelo." },
+        { kind: "text", text: "Para quem já trabalha com backend (pode pular): é uma tabela em que só se acrescenta, com autor e origem, como um registro de auditoria. O autor vem da credencial de quem chama, nunca de um campo do pedido." },
+      ],
+      standing: {
+        known: "O erro do filtro foi achado no nosso código e corrigido. Que notas em arquivos atravessam as sessões também é sabido: há produtos que funcionam assim.",
+        simplified: "Trocar esconde a memória antiga, mas não a apaga. Uma senha ou um dado pessoal que entrou por engano precisa ser apagado de verdade, em todos os lugares onde está.",
+        debated: "Se uma pessoa deve aprovar cada memória. Nós preferimos deixar entrar e poder desfazer; é opinião, e outros projetos pedem o sim antes. Também se discute quanto guardar: um estudo de 2026 descreve uma lição errada que volta a cada sessão, e outro viu arquivos de instruções aumentarem o custo em mais de 20%, em média, sem melhorar o acerto em geral.",
+      },
+      sources: [CLAUDE_MEMORY, DEJAVU, PAST_BENCH, MORE_MEMORY, AGENTS_MD],
+    },
+    {
+      id: "search-against-grep",
+      title: "Buscar, e medir contra o mais simples",
+      minutes: 5,
+      body: [
+        { kind: "text", text: "Uma memória que ninguém acha não serve. Há dois jeitos de procurar, e cada um falha onde o outro acerta:" },
+        {
+          kind: "table",
+          head: ["Busca", "Acha bem", "Pode deixar passar"],
+          rows: [
+            ["Por palavras", "Nomes, códigos e mensagens de erro", "“Qual banco de dados?” não acha “Usamos Postgres”: nenhuma palavra é igual"],
+            ["Por sentido, com [embeddings](glossary:embedding)", "A mesma ideia com outras palavras, ou em outra língua", "Um código exato, como TS-999"],
+          ],
+        },
+        { kind: "text", text: "Como a busca por sentido funciona está na etapa [Memória e conhecimento](stage:memory). Aqui a pergunta é outra: como saber se a sua busca é boa? Compare com o mais simples que existe, o [grep](glossary:grep), que só procura um texto dentro dos arquivos. Se a sua busca não ganha dele em nada, não precisa existir." },
+        {
+          kind: "diagram",
+          caption: "Medir uma busca antes de melhorá-la",
+          steps: [
+            { title: "Perguntas", text: "Escreva de 20 a 50, reais, cada uma com a resposta certa." },
+            { title: "Grep", text: "Conte em quantas a resposta está entre os cinco primeiros." },
+            { title: "Sua busca", text: "Conte do mesmo jeito, com as mesmas perguntas." },
+            { title: "Diferença", text: "Diga em perguntas: “quatro a mais, de 24”." },
+          ],
+        },
+        { kind: "text", text: "A parte das perguntas em que a resposta aparece se chama [R@5](glossary:recall-at-5): 0,50 é metade. Estes são os nossos números, com perguntas de uma pessoa só sobre as notas dela:" },
+        {
+          kind: "table",
+          head: ["Busca", "24 perguntas: 21 em português, notas quase todas em inglês", "58 perguntas: mais inglês e mais nomes"],
+          rows: [
+            ["Grep", "0,33", "sem número"],
+            ["Por palavras", "0,29", "0,47"],
+            ["Palavras e sentido, juntos", "0,46", "0,57"],
+            ["Só por sentido", "0,62", "0,34"],
+          ],
+        },
+        { kind: "text", text: "Nenhum jeito ganhou sempre. O sentido foi melhor quando a pergunta e a nota estavam em línguas diferentes, e pior quando havia mais nomes. E a primeira coluna nos corrigiu:" },
+        {
+          kind: "list",
+          items: [
+            "O que acreditávamos: a nossa busca por palavras achava mais do que o grep.",
+            "O que era verdade: não achava. Foram 7 acertos contra 8, em 24. O ganho era no custo: ela devolvia 399 [tokens](glossary:token) para o agente ler, e o grep, 7.297.",
+            "O que guardar: “acha mais” e “custa menos” são duas afirmações. Meça cada uma.",
+          ],
+        },
+        { kind: "text", text: "Para quem já trabalha com backend (pode pular): é medir antes de otimizar, com uma linha de base. Decida antes de rodar quanto a versão nova precisa ganhar para entrar, e meça de novo quando os dados crescerem, não só quando o código mudar." },
+      ],
+      standing: {
+        known: "Palavras e sentido se completam. A Anthropic mediu, nos próprios testes, menos falhas de busca ao somar os dois. O SQLite, um banco que cabe em um arquivo, já traz a busca por palavras.",
+        simplified: "Os nossos conjuntos são pequenos: com 58 perguntas, a margem é de cerca de 0,12 para cada lado, então só diferenças grandes contam. No de 24, as duas linhas com sentido vêm de uma versão anterior do programa. E achar o trecho certo ainda não é responder certo.",
+        debated: "Quando o grep basta. Um estudo de 2026, com 116 perguntas, viu o grep ganhar da busca vetorial em todas as combinações quando o resultado ia direto para a conversa; com o resultado em arquivos, a vetorial ganhou em 5 de 10. Os autores avisam que as perguntas favorecem textos exatos, como datas.",
+      },
+      sources: [CONTEXTUAL, GREP, HYBRID, FTS5],
+    },
+    {
+      id: "task-board",
+      title: "O quadro: tarefa com prazo e com pergunta",
+      minutes: 5,
+      body: [
+        { kind: "text", text: "Dois agentes pegam a mesma tarefa e fazem o trabalho duas vezes. Ou um só pega, cai no meio, e ela fica “em andamento” para sempre. Uma lista não evita nenhum dos dois. Um quadro evita, porque a tarefa guarda quem está com ela e até quando." },
+        { kind: "text", text: "É como o empréstimo de uma biblioteca. O livro sai com um nome e uma data. Quem ainda está lendo renova. Se a data passa sem notícia, outra pessoa pode pegar. No quadro, isso é a [posse com prazo](glossary:claim), e quem a renova são os sinais de que a sessão está viva, não uma promessa do agente." },
+        {
+          kind: "diagram",
+          caption: "O caminho de uma tarefa",
+          steps: [
+            { title: "Proposta", text: "Um agente pode sugerir." },
+            { title: "Pronta", text: "Só você libera, com o objetivo e o jeito de conferir." },
+            { title: "Em andamento", text: "Um agente, com prazo. Se o prazo acaba, outro pode pegar." },
+            { title: "Em revisão", text: "Outra sessão confere." },
+            { title: "Feita", text: "Quando há prova, e não porque o agente disse." },
+          ],
+        },
+        { kind: "text", text: "Falta um estado, que fica ao lado: parada. O agente chegou a algo que só você decide. A diferença está no que ele deixa escrito:" },
+        {
+          kind: "table",
+          head: ["O que está no quadro", "O que a próxima sessão faz"],
+          rows: [
+            ["“Parada”", "Para no mesmo lugar, ou pergunta outra vez"],
+            ["“Parada: posso instalar a biblioteca de datas?”, com a sua resposta: “sim”", "Lê a pergunta e a resposta juntas, e continua"],
+          ],
+        },
+        { kind: "text", text: "Com a pergunta guardada na tarefa, um “sim” basta, e ninguém pergunta duas vezes. Ponha também um limite de tentativas: no nosso, depois de três, a tarefa espera uma pessoa. Sem isso, uma tarefa impossível gasta o seu plano a noite toda." },
+        { kind: "text", text: "Um erro nosso foi justamente na resposta:" },
+        {
+          kind: "list",
+          items: [
+            "O que acreditávamos: a resposta tinha sido enviada. O dono a escreveu na página e copiou o comando que ela mostrou.",
+            "O que era verdade: nada tinha sido enviado. Ainda faltava rodar o comando.",
+            "O que guardar: a tela deve dizer “ainda não enviada” até que seja.",
+          ],
+        },
+        { kind: "text", text: "Para quem já trabalha com backend (pode pular): pegar a tarefa é um único UPDATE com condição, em que o banco deixa só um ganhar. O prazo é o tempo de visibilidade de uma fila como o Amazon SQS, que por padrão é de 30 segundos." },
+      ],
+      standing: {
+        known: "A posse com prazo é prática conhecida. No Amazon SQS, a mensagem que ninguém terminou volta a aparecer para outro. E parar para perguntar não é falhar: o A2A, um protocolo aberto para agentes, tem um estado só para a tarefa que espera uma informação.",
+        simplified: "O prazo abre outro buraco: um agente que ficou parado pode acordar depois dele e ainda gravar, achando que a tarefa é sua. Martin Kleppmann mostra o remédio: um número que cresce a cada posse, para o sistema recusar quem chega com um antigo.",
+        debated: "Quanto deve durar o prazo: curto demais, dois fazem o mesmo trabalho; longo demais, uma queda demora a ser notada. E quem cuida do quadro: nós achamos que deve ser código comum, e há projetos que usam outro modelo.",
+      },
+      sources: [SQS, LOCKING, A2A],
+    },
+  ],
+  items: [
+    {
+      ...CLAUDE_MEMORY, id: "claude-code-memory", type: "article", language: "pt", level: "beginner", minutes: 15, access: "free", essential: true,
+      why: "Em português, um produto real que esquece entre as sessões e lembra por arquivos comuns: os que você escreve e as notas que o agente faz sozinho. Uma tabela compara os dois. Comece por aqui.",
+    },
+    {
+      ...HARNESSES, id: "long-running-harnesses", type: "article", language: "en", level: "intermediate", minutes: 15, access: "free", essential: true,
+      why: "Como dividir um trabalho longo em sessões que não se lembram umas das outras: um arquivo de progresso, o histórico do git e uma lista de funções que começam todas como não prontas. Cada sessão faz uma e deixa tudo limpo para a próxima.",
+    },
+    {
+      ...HYBRID, id: "sqlite-hybrid-search", type: "article", language: "en", level: "intermediate", minutes: 20, access: "free", essential: true,
+      why: "Para quem programa: a busca por palavras e a busca por sentido no mesmo arquivo SQLite, e três jeitos de juntar as duas. Serve bem a um cérebro que roda em uma máquina só. O autor é quem fez a extensão de vetores que ele usa.",
+    },
+    {
+      ...SQS, id: "sqs-visibility-timeout", type: "article", language: "pt", level: "intermediate", minutes: 10, access: "free", essential: true,
+      why: "A [posse com prazo](glossary:claim) em um serviço muito usado: o que acontece quando quem pegou a mensagem cai, como renovar o prazo e o custo de um prazo longo demais. A página é uma tradução automática para o português.",
+    },
+    {
+      ...IBM_MEMORY, id: "ibm-agent-memory", type: "article", language: "pt", level: "beginner", minutes: 10, access: "free", essential: false,
+      why: "Em português, o vocabulário: a memória curta, de uma sessão, e a longa, que continua, com os seus tipos. Bom para ler antes das lições, se o assunto é novo para você.",
+    },
+    {
+      ...GREP, id: "grep-or-vectors", type: "paper", language: "en", level: "advanced", minutes: 40, access: "free", essential: false,
+      why: "O [grep](glossary:grep) contra a busca vetorial, em 116 perguntas de um teste de memória. Mostra que o jeito de entregar o resultado ao agente muda quem ganha. É um preprint de maio de 2026. O resumo já basta.",
+    },
+    {
+      ...LOCKING, id: "kleppmann-locking", type: "article", language: "en", level: "advanced", minutes: 20, access: "free", essential: false,
+      why: "O que a [posse com prazo](glossary:claim) não resolve: quem se atrasou pode acordar e gravar por cima. É de 2016 e fala de sistemas distribuídos, não de IA, mas o problema é o mesmo no quadro.",
+    },
+    {
+      ...DEJAVU, id: "dejavubench", type: "paper", language: "en", level: "advanced", minutes: 45, access: "free", essential: false,
+      why: "A pergunta em aberto da etapa, medida com nove modelos em tarefas muito longas: a memória barateou a exploração, mas não aumentou o acerto de forma constante. É um preprint de dezembro de 2026. O resumo já basta.",
+    },
+  ],
+  exercise: null,
+  questions: [],
+  complete: false,
+};

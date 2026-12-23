@@ -13,6 +13,7 @@ import { everyday } from "./everyday";
 import { agents } from "./agents";
 import { trust } from "./trust";
 import { build } from "./build";
+import { brain } from "./brain";
 
 /** The stages, in the order of the roadmap. */
 export const stages: readonly Stage[] = [
@@ -30,4 +31,5 @@ export const stages: readonly Stage[] = [
   agents,
   trust,
   build,
+  brain,
 ];
