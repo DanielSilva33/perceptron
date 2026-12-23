@@ -33,6 +33,15 @@ export const textToNumbers: Stage = {
             ["Por pedaço", "feliz · mente", "Um meio-termo: é preciso decidir quais pedaços"],
           ],
         },
+        { kind: "text", text: "O desenho conta os pedaços de cada corte. Quanto mais longa a barra, mais longo fica o texto para o modelo:" },
+        {
+          kind: "bars",
+          caption: "Em quantas partes fica “felizmente”",
+          groups: [{
+            title: "Partes", most: 10,
+            bars: [{ label: "Por palavra: felizmente", value: 1, text: "1" }, { label: "Por letra: f · e · l · i · z · m · e · n · t · e", value: 10, text: "10" }, { label: "Por pedaço: feliz · mente", value: 2, text: "2" }],
+          }],
+        },
         { kind: "text", text: "O português tem mais de 800 mil palavras, conta o livro aberto “Processamento de Linguagem Natural”, que também dá o exemplo de “felizmente”. É demais para dar um lugar a cada uma. E ainda há nomes, gírias, erros de digitação e código." },
         { kind: "text", text: "Os modelos de linguagem ficam com o meio-termo, chamado [subpalavra](glossary:subword). O que é comum ganha um pedaço só; o que é raro se monta com pedaços menores. Assim, nada fica de fora. A peça que corta é o [tokenizador](glossary:tokenizer)." },
         { kind: "text", text: "Para quem já trabalha com backend (pode pular): é o problema de um dicionário de compressão. Entradas demais custam memória, entradas de menos deixam a saída longa." },
@@ -92,6 +101,17 @@ export const textToNumbers: Stage = {
           kind: "table",
           head: ["Token", "Número", "Embedding (inventado, com 4 números)"],
           rows: [["gato", "17", "(0,9, 0,1, −0,3, 0,4)"], ["cachorro", "842", "(0,8, 0,2, −0,2, 0,5)"], ["imposto", "18", "(−0,6, 0,7, 0,9, −0,1)"]],
+        },
+        { kind: "text", text: "No desenho, a cor é mais forte quanto mais longe o número está de zero, e muda quando ele é negativo. Compare as linhas: “gato” e “cachorro” têm quase o mesmo padrão, e “imposto”, outro." },
+        {
+          kind: "grid",
+          caption: "Os três embeddings da tabela, lado a lado",
+          corner: "Token", most: 1, columns: ["nº 1", "nº 2", "nº 3", "nº 4"],
+          rows: [
+            { label: "gato", cells: [{ value: 0.9, text: "0,9" }, { value: 0.1, text: "0,1" }, { value: -0.3, text: "−0,3" }, { value: 0.4, text: "0,4" }] },
+            { label: "cachorro", cells: [{ value: 0.8, text: "0,8" }, { value: 0.2, text: "0,2" }, { value: -0.2, text: "−0,2" }, { value: 0.5, text: "0,5" }] },
+            { label: "imposto", cells: [{ value: -0.6, text: "−0,6" }, { value: 0.7, text: "0,7" }, { value: 0.9, text: "0,9" }, { value: -0.1, text: "−0,1" }] },
+          ],
         },
         { kind: "text", text: "“Gato” e “imposto” são vizinhos no número, por acaso. No embedding, quem fica perto de “gato” é “cachorro”. É essa lista que entra na rede." },
         { kind: "text", text: "No GPT-2 small, a tabela tem 50.257 linhas de 768 números: mais de 38 milhões de [parâmetros](glossary:parameter). Ninguém os preenche. Começam ao acaso, e o treino os ajusta como quaisquer outros pesos." },
@@ -171,6 +191,15 @@ export const textToNumbers: Stage = {
           head: ["Modelo", "Entrada, por milhão", "Saída, por milhão", "2.000 de entrada e 500 de saída"],
           rows: [["Claude Sonnet 5.6", "US$ 2", "US$ 10", "0,004 + 0,005 = US$ 0,009"], ["Claude Opus 5.6", "US$ 4", "US$ 20", "0,008 + 0,010 = US$ 0,018"]],
         },
+        { kind: "text", text: "O desenho separa a chamada do Sonnet. No primeiro grupo, a barra da saída é a mais curta; no segundo, é a mais longa:" },
+        {
+          kind: "bars",
+          caption: "Uma chamada ao Claude Sonnet 5.6: quantos tokens, e quanto custam. Cada grupo tem a sua escala",
+          groups: [
+            { title: "Tokens", most: 2000, bars: [{ label: "Entrada", value: 2000, text: "2.000" }, { label: "Saída", value: 500, text: "500" }] },
+            { title: "Preço", most: 0.005, bars: [{ label: "Entrada", value: 0.004, text: "US$ 0,004" }, { label: "Saída", value: 0.005, text: "US$ 0,005" }] },
+          ],
+        },
         { kind: "text", text: "Uma chamada parece de graça. Dez mil por dia, no primeiro modelo, são US$ 90 por dia. Repare também que 500 tokens de saída custaram mais do que 2.000 de entrada: nos dois, a saída custa cinco vezes a entrada." },
         { kind: "text", text: "E uma conversa cresce. Como o modelo lê tudo de novo a cada mensagem, o histórico conta outra vez como entrada. A décima pergunta custa mais do que a primeira, mesmo que seja igual." },
         { kind: "text", text: "Para quem já trabalha com backend (pode pular): trate token como trata tráfego ou tempo de CPU. Registre entrada e saída por chamada, ponha um limite na saída e olhe a média por recurso do produto, não só a fatura." },
@@ -189,6 +218,12 @@ export const textToNumbers: Stage = {
       body: [
         { kind: "text", text: "Se o vocabulário vem do que é frequente no texto de treino, a língua que aparece mais ganha pedaços maiores. As outras são montadas com pedaços menores, e mais deles. A mesma ideia, dita em duas línguas, pode ter preços diferentes." },
         { kind: "text", text: "Um estudo de 2023 mediu isso: o mesmo texto pode pedir até 15 vezes mais tokens em uma língua do que em outra. O efeito aparece no preço, na demora e em quanto texto cabe de uma vez. Isso é o pior caso entre as línguas comparadas, não o do português: o resumo do estudo não dá um número para ele." },
+        { kind: "text", text: "O desenho põe esse pior caso lado a lado. As duas barras são o mesmo texto:" },
+        {
+          kind: "bars",
+          caption: "O mesmo texto em duas línguas, no pior caso do estudo",
+          groups: [{ title: "Quantas vezes mais tokens", most: 15, bars: [{ label: "Na língua que pede menos", value: 1, text: "1" }, { label: "Na língua que pede mais", value: 15, text: "até 15" }] }],
+        },
         { kind: "text", text: "E o português? A OpenAI publicou frases de exemplo em 20 línguas, ao trocar o seu tokenizador:" },
         {
           kind: "table",

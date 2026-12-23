@@ -123,6 +123,7 @@ export const brain: Stage = {
             ["2", "Passamos para o SQLite", "Você", "Sessão de 9 de maio", "—"],
           ],
         },
+        { kind: "text", text: "O desenho mostra a troca, uma data de cada vez:" },
         {
           kind: "diagram",
           caption: "Siga a número 1: ela deixa de valer, mas ninguém muda o texto dela nem a apaga",

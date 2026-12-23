@@ -87,6 +87,13 @@ export const transformers: Stage = {
             ["banco", "(0; 1)", "2×0 + 1×1 = 1", "2,72", "2,72 ÷ 11,11 = 24%"],
           ],
         },
+        { kind: "text", text: "No desenho, a cor mais forte é o peso maior. “Banco” ouve sobretudo “praça”:" },
+        {
+          kind: "grid",
+          caption: "Quanto “banco” ouve de cada token",
+          corner: "Quem pergunta", most: 100, columns: ["praça", "tem", "banco"],
+          rows: [{ label: "banco", cells: [{ value: 67, text: "67%" }, { value: 9, text: "9%" }, { value: 24, text: "24%" }] }],
+        },
         { kind: "text", text: "Por fim, a soma com pesos: cada token entrega o seu valor, na medida do seu peso. Digamos que o primeiro número do valor fale de lugar, e o segundo, de dinheiro." },
         {
           kind: "table",
@@ -121,6 +128,17 @@ export const transformers: Stage = {
           kind: "table",
           head: ["Quem pergunta", "praça", "tem", "banco"],
           rows: [["praça", "100%", "0% (futuro)", "0% (futuro)"], ["tem", "50%", "50%", "0% (futuro)"], ["banco", "67%", "9%", "24%"]],
+        },
+        { kind: "text", text: "No desenho, as casas de borda tracejada são o futuro, que a máscara esconde. Elas ficam acima da diagonal, e o triângulo colorido é o que cada token pode ver:" },
+        {
+          kind: "grid",
+          caption: "Os pesos da frase toda, com a máscara",
+          corner: "Quem pergunta", most: 100, columns: ["praça", "tem", "banco"],
+          rows: [
+            { label: "praça", cells: [{ value: 100, text: "100%" }, { value: null, text: "0% (futuro)" }, { value: null, text: "0% (futuro)" }] },
+            { label: "tem", cells: [{ value: 50, text: "50%" }, { value: 50, text: "50%" }, { value: null, text: "0% (futuro)" }] },
+            { label: "banco", cells: [{ value: 67, text: "67%" }, { value: 9, text: "9%" }, { value: 24, text: "24%" }] },
+          ],
         },
         { kind: "text", text: "“Banco” é o último, então vê tudo, e a conta da lição anterior não muda. Já em “O banco da praça”, o token “banco” não vê “praça”, que vem depois. Quem pode juntar as duas pistas é o token “praça”, e é a partir dele que o modelo continua o texto." },
         { kind: "text", text: "Para quem já trabalha com backend (pode pular): é como ler um log só até a sua posição. E há um ganho: um token antigo nunca depende de um novo, então parte da conta pode ser guardada. É a base do KV cache, da etapa [Como ele responde](stage:answering)." },
@@ -305,6 +323,21 @@ export const transformers: Stage = {
             ["Saída", "usa de novo a tabela de embeddings", "0"],
             ["Total", "a soma", "124.439.808"],
           ],
+        },
+        { kind: "text", text: "No desenho, a largura toda é o total. Os blocos ocupam cerca de dois terços, a tabela de embeddings, quase um terço, e o resto mal aparece:" },
+        {
+          kind: "bars",
+          caption: "Onde estão os 124.439.808 parâmetros do GPT-2 small",
+          groups: [{
+            title: "Parâmetros", most: 124439808,
+            bars: [
+              { label: "Blocos", value: 85054464, text: "85.054.464" },
+              { label: "Embeddings dos tokens", value: 38597376, text: "38.597.376" },
+              { label: "Posições", value: 786432, text: "786.432" },
+              { label: "Última normalização", value: 1536, text: "1.536" },
+              { label: "Saída", value: 0, text: "0" },
+            ],
+          }],
         },
         { kind: "text", text: "São os 124 milhões que o Transformer Explainer informa. Repare no que não está na tabela: os pesos da atenção, como o 67% de “praça”. Eles são o resultado de uma conta, não parâmetros." },
         { kind: "text", text: "Um modelo maior pode ter o mesmo desenho, com outros tamanhos. No GPT-3, o 3Blue1Brown conta 175 bilhões: cerca de um terço na atenção e dois terços nas redes pequenas. A tabela de embeddings, que no GPT-2 small é quase um terço do total, ali tem 617.558.016 números, menos de 1%." },

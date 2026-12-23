@@ -188,6 +188,12 @@ export const maths: Stage = {
           head: ["Próximo token", "Nota da rede", "Depois do softmax"],
           rows: [["quente", "2", "67%"], ["bom", "1", "24%"], ["frio", "0", "9%"]],
         },
+        { kind: "text", text: "Desenhadas, as três probabilidades são partes de um todo. Junte as barras, uma no fim da outra, e elas enchem a largura inteira, que é 100%:" },
+        {
+          kind: "bars",
+          caption: "A mesma lista, depois do softmax",
+          groups: [{ title: "Probabilidade do próximo token", most: 100, bars: [{ label: "quente", value: 67, text: "67%" }, { label: "bom", value: 24, text: "24%" }, { label: "frio", value: 9, text: "9%" }] }],
+        },
         { kind: "text", text: "Falta uma palavra: condicional. A chance de “quente” não é fixa; ela depende do que veio antes. Depois de “O café está” é alta; depois de “O sorvete está”, é baixa. O que um LLM calcula é a probabilidade do próximo token, dado o texto até ali." },
         { kind: "text", text: "Para quem já trabalha com backend (pode pular): é como normalizar pesos de um balanceador para que somem 100%. A diferença é que o softmax aceita notas negativas, e o que conta é a distância entre as notas, não a proporção entre elas." },
       ],
