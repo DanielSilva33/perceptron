@@ -7,6 +7,7 @@ const DERIVATIVES: OutsideLink = { title: "The paradox of the derivative", autho
 const DESCENT: OutsideLink = { title: "Gradient descent, how neural networks learn", author: "Grant Sanderson (3Blue1Brown); texto adaptado por Josh Pullen", url: "https://www.3blue1brown.com/lessons/gradient-descent", checkedOn: "2026-12-22" };
 const GPT: OutsideLink = { title: "Transformers, the tech behind LLMs | Deep Learning Chapter 5", author: "Grant Sanderson (3Blue1Brown); texto adaptado por Justin Sun", url: "https://www.3blue1brown.com/lessons/gpt", checkedOn: "2026-12-22" };
 const EXPLAINER: OutsideLink = { title: "Transformer Explainer: LLM Transformer Model Visually Explained", author: "Aeree Cho, Grace C. Kim, Alexander Karpekov e outros (Georgia Tech)", url: "https://poloclub.github.io/transformer-explainer/", checkedOn: "2026-12-22" };
+const UNIVESP: OutsideLink = { title: "Geometria Analítica e Álgebra Linear - Aula 08 - Vetores no Plano e no Espaço", author: "UNIVESP", url: "https://www.youtube.com/watch?v=GzDLLoLljII", checkedOn: "2026-12-23" };
 const D2L_ALGEBRA: OutsideLink = { title: "1.3 Álgebra Linear", author: "Dive into Deep Learning (Smola, Zhang, Lipton e Li)", url: "https://pt.d2l.ai/chapter_preliminaries/linear-algebra.html", checkedOn: "2026-12-22" };
 const D2L_CALCULUS: OutsideLink = { title: "1.4 Cálculo", author: "Dive into Deep Learning (Smola, Zhang, Lipton e Li)", url: "https://pt.d2l.ai/chapter_preliminaries/calculus.html", checkedOn: "2026-12-22" };
 const D2L_PROBABILITY: OutsideLink = { title: "1.6 Probabilidade e Estatística", author: "Dive into Deep Learning (Smola, Zhang, Lipton e Li)", url: "https://pt.d2l.ai/chapter_preliminaries/probability.html", checkedOn: "2026-12-22" };
@@ -253,6 +254,10 @@ export const maths: Stage = {
       why: "Em português, com código: começa com moedas e chega à probabilidade condicional. As primeiras seções bastam para esta etapa.",
     },
     {
+      ...UNIVESP, id: "univesp-vectors", type: "video", language: "pt", level: "beginner", minutes: 21, access: "free", essential: false,
+      why: "Aula em português, de um curso de engenharia de uma universidade pública: vetores no plano e no espaço. Se você não acompanha inglês, comece por ela.",
+    },
+    {
       ...D2L_ALGEBRA, id: "d2l-linear-algebra", type: "class", language: "pt", level: "intermediate", minutes: 35, access: "free", essential: false,
       why: "Em português, com código para rodar: vetores, matrizes e produto escalar, com exercícios. Pode pular a parte de autovetores.",
     },
@@ -264,11 +269,6 @@ export const maths: Stage = {
       ...{ title: "The spelled-out intro to neural networks and backpropagation: building micrograd", author: "Andrej Karpathy", url: "https://www.youtube.com/watch?v=VMj-3S1tku0", checkedOn: "2026-12-22" },
       id: "karpathy-micrograd", type: "video", language: "en", level: "advanced", minutes: 146, access: "free", essential: false,
       why: "Para quem programa em Python: derivadas e gradiente viram código, escrito do zero. Fica ainda melhor depois da etapa [Redes neurais](stage:neural-networks).",
-    },
-    {
-      ...{ title: "The Matrix Calculus You Need For Deep Learning", author: "Terence Parr e Jeremy Howard", url: "https://arxiv.org/abs/1802.01528", checkedOn: "2026-12-22" },
-      id: "matrix-calculus", type: "paper", language: "en", level: "advanced", minutes: 90, access: "free", essential: false,
-      why: "As fórmulas que esta etapa deixou de fora, para quem já fez um semestre de cálculo. Serve mais para consultar do que para ler de uma vez.",
     },
   ],
   exercise: {
