@@ -103,7 +103,7 @@ export const everyday: Stage = {
           caption: "O mesmo trecho em lugares diferentes do texto: no meio, ele é menos aproveitado (inventado)",
           description: "Uma curva em forma de U. Com o trecho no lugar 1, o começo, os acertos são 75 por cento. No lugar 5, são 60. No lugar 10, o meio, são 50. No lugar 15, são 58. No lugar 20, o fim, são 70.",
           x: "lugar do trecho no texto", y: "% de acertos", sameScale: false, arrows: [], points: [],
-          lines: [{ label: "20 documentos", points: [[1, 75], [5, 60], [10, 50], [15, 58], [20, 70], [20, 82]] }],
+          lines: [{ label: "20 documentos", points: [[20, 70], [15, 58], [10, 50], [5, 60], [1, 75]] }],
         },
         { kind: "text", text: "Um texto da Anthropic descreve outro efeito: quanto mais cheia a janela, pior o modelo lembra o que está nela. Então procure o menor texto que ainda resolve. Uma pergunta ajuda a decidir sobre cada pedaço: se eu tirar isto, a resposta piora?" },
         {
@@ -336,10 +336,10 @@ export const everyday: Stage = {
       {
         kind: "list",
         items: [
-          "Pedido A: escreva só “Classifique estas mensagens” e cole as seis, com o número e sem o gabarito. Guarde a resposta.",
-          "Pedido B: escreva o seu, com [objetivo, contexto, formato e exemplo](lesson:four-parts-of-a-request). O formato é uma linha por mensagem, com o número e uma só palavra: troca, garantia ou outro. Os exemplos são seus, um de cada tipo, e nenhum pode ser uma das seis.",
+          "Pedido A: escreva só “Classifique cada mensagem em troca, garantia ou outro” e cole as seis, com o número e sem o gabarito. Não conte a regra da loja. Guarde a resposta.",
+          "Pedido B: escreva o seu, com [objetivo, contexto, formato e exemplo](lesson:four-parts-of-a-request). O contexto é a regra da loja. O formato é uma linha por mensagem, com o número e uma só palavra: troca, garantia ou outro. Os exemplos são seus, um de cada tipo, e nenhum pode ser uma das seis.",
           "Mande o B em uma conversa nova, para o modelo não ver a resposta do A.",
-          "Corrija os dois com o mesmo critério: 1 se a palavra é exatamente a do gabarito, 0 se não é. Faça uma grade, com um pedido por linha.",
+          "Corrija os dois com o mesmo critério: 1 se o tipo é o do gabarito, 0 se não é, sem descontar pelo jeito de escrever. Faça uma grade, com um pedido por linha.",
           "Mande o B mais duas vezes, cada uma em uma conversa nova. Alguma mensagem mudou de tipo?",
           "Faça a conta: se o B tem 400 tokens de entrada e 50 de saída, a US$ 2 e US$ 10 por milhão, quanto custam mil pedidos?",
         ],
