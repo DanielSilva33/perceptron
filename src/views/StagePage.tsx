@@ -4,11 +4,13 @@ import { Done } from "@/components/Done";
 import { Outside } from "@/components/Outside";
 import { Page } from "@/components/Page";
 import { Blocks, plain, Prose } from "@/components/Prose";
+import { StageIndex } from "@/components/StageIndex";
 import { NewTag, StageStatus } from "@/components/StageStatus";
 import type { ContentItem, Exercise, Id, Lesson, Question, Stage } from "@/content";
 import { stageSize, stepId } from "@/lib/path";
 import { isNew, progress, stageProgress, useProgress, type Kind } from "@/lib/progress";
-import { href } from "@/lib/router";
+import { indexIds, lessonId, readingAt } from "@/lib/reading";
+import { href, useSamePageVisits } from "@/lib/router";
 import { text } from "@/text";
 import { Button, ButtonLink, Card, EmptyState, ProgressBar, TextArea } from "@/ui";
 import "./StagePage.css";
@@ -17,7 +19,7 @@ import "./StagePage.css";
  * `at` is the id of the step it opens at. */
 export function StagePage({ stage, at, next }: { stage: Stage | undefined; at?: string; next?: Stage }) {
   const { state } = useProgress();
-  const body = usePlace(stage, at);
+  const current = usePlace(stage, at);
   const back = <ButtonLink href={href.roadmap}>{text.backToRoadmap}</ButtonLink>;
   if (!stage) {
     return (
@@ -40,8 +42,8 @@ export function StagePage({ stage, at, next }: { stage: Stage | undefined; at?: 
   const essential = items.filter((i) => i.essential);
   const extra = items.filter((i) => !i.essential);
   return (
-    <Page title={stage.title} lead={stage.question}>
-      <div className="stage" ref={body}>
+    <Page title={stage.title} lead={stage.question} aside={now.state !== "preparing" && <StageIndex stage={stage} current={current} />}>
+      <div className="stage">
         <div className="stage-head">
           <StageStatus progress={now} />
           {now.state !== "preparing" && (
@@ -89,42 +91,63 @@ export function StagePage({ stage, at, next }: { stage: Stage | undefined; at?: 
   );
 }
 
-const lessonId = (id: Id) => stepId({ kind: "lesson", id });
-
 /**
- * Opens the page at the step in the address, and keeps the lesson he is reading as the last place. The page as it
- * opens says nothing about where he reads, so only what he scrolls to after that counts.
+ * Opens the page at the step in the address, keeps the lesson he is reading as the last place, and returns the id of the
+ * part he is reading. The page as it opens says nothing about where he reads, so only what he scrolls to after that is kept.
  */
-function usePlace(stage: Stage | undefined, at: string | undefined) {
-  const body = useRef<HTMLDivElement>(null);
+function usePlace(stage: Stage | undefined, at: string | undefined): string | null {
+  const [current, setCurrent] = useState<string | null>(null);
+  /** Where the page stood when an address opened it at a part. While it stands there, that part is the one he reads. */
+  const opened = useRef<{ part: string; y: number } | null>(null);
+  // An entry of the index may be the address he is already at, after a scroll away from it.
+  const visits = useSamePageVisits();
+
   useEffect(() => {
+    if (!stage) return;
+    const ids = indexIds(stage);
+    const read = () => {
+      const y = window.scrollY;
+      if (opened.current?.y === y) return opened.current.part;
+      const { scrollHeight, clientHeight: height } = document.documentElement;
+      const tops = ids.flatMap((id) => document.getElementById(id) ?? []).map((e) => ({ id: e.id, top: e.getBoundingClientRect().top }));
+      return readingAt(tops, { height, past: y, left: scrollHeight - height - y });
+    };
+
+    opened.current = null;
     const step = at && document.getElementById(at);
     if (step) {
       step.scrollIntoView();
       step.focus({ preventScroll: true });
+      // An item or a question is in the part that starts before it.
+      const part = ids.findLast((id) => {
+        const e = document.getElementById(id);
+        return e === step || (e && e.compareDocumentPosition(step) & Node.DOCUMENT_POSITION_FOLLOWING);
+      });
+      if (part) opened.current = { part, y: window.scrollY };
     }
-  }, [at]);
+    setCurrent(read());
 
-  const stageId = stage?.id;
-  useEffect(() => {
-    if (!stageId) return;
-    let opened = false;
-    // A line near the top of the screen: the lesson that crosses it is the one he reads.
-    const seen = new IntersectionObserver((entries) => {
-      const reading = opened && entries.find((e) => e.isIntersecting);
-      opened = true;
-      if (reading) progress.setLast(href.lesson(stageId, reading.target.id.slice(lessonId("").length)));
-    }, { rootMargin: "-20% 0px -80% 0px" });
-    for (const el of body.current?.querySelectorAll(".lesson") ?? []) seen.observe(el);
-    return () => seen.disconnect();
-  }, [stageId]);
-  return body;
+    const follow = () => {
+      const part = read();
+      setCurrent(part);
+      const lesson = stage.lessons.find((l) => lessonId(l.id) === part);
+      const place = lesson && href.lesson(stage.id, lesson.id);
+      if (place && place !== progress.get().state.last) progress.setLast(place);
+    };
+    window.addEventListener("scroll", follow, { passive: true });
+    window.addEventListener("resize", follow);
+    return () => {
+      window.removeEventListener("scroll", follow);
+      window.removeEventListener("resize", follow);
+    };
+  }, [stage, at, visits]);
+  return current;
 }
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id}>
-      <h2 id={id}>{title}</h2>
+      <h2 id={id} tabIndex={-1}>{title}</h2>
       {children}
     </section>
   );

@@ -7,3 +7,4 @@
 .menu-item:hover > svg, .menu-item[aria-current] > svg { stroke: var(--text); }
 .menu-number { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: var(--radius-xs); background: var(--surface-2); border: 1px solid var(--border); color: var(--text-soft); font: var(--weight-semibold) var(--text-3xs)/1 var(--sans); }
 .menu-item[aria-current] > .menu-number { background: var(--text); color: var(--side); border-color: var(--text); }
+.menu-mark { flex: none; display: inline-grid; color: var(--muted); }

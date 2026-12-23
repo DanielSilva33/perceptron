@@ -17,6 +17,7 @@ export function App({ stages, terms = glossary }: { stages: readonly Stage[]; te
   const studying = stage?.id;
   const lesson = route.name === "stage" ? stage?.lessons.find((l) => l.id === route.lesson)?.id : undefined;
   const part = route.name === "stage" ? route.part : undefined;
+  const section = route.name === "stage" ? route.section : undefined;
 
   useEffect(() => progress.follow(stages), [stages]);
 
@@ -31,7 +32,7 @@ export function App({ stages, terms = glossary }: { stages: readonly Stage[]; te
   return (
     <Shell route={route} page={pageName(route, stage)} stages={stages}>
       {route.name === "roadmap" && <Roadmap stages={stages} />}
-      {route.name === "stage" && <StagePage stage={stage} at={lesson ? stepId({ kind: "lesson", id: lesson }) : part && stepId(part)} next={stage && stages[stages.indexOf(stage) + 1]} />}
+      {route.name === "stage" && <StagePage stage={stage} at={lesson ? stepId({ kind: "lesson", id: lesson }) : part ? stepId(part) : section} next={stage && stages[stages.indexOf(stage) + 1]} />}
       {route.name === "library" && <Library stages={stages} />}
       {route.name === "glossary" && <Glossary terms={terms} term={route.term} />}
       {route.name === "not_found" && <NotFound path={route.path} />}

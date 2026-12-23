@@ -1,6 +1,6 @@
 // From ultron/web, src/components/Shell.tsx; changed: names the tab, a new page starts at its top with the focus on it,
 // a page that breaks leaves the menu up, and a problem with the saved progress is told on every page.
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import type { Stage } from "@/content";
 import type { Route } from "@/lib/router";
 import { useProgress } from "@/lib/progress";
@@ -21,12 +21,10 @@ export function Shell({ route, page, stages, children }: { route: Route; page: s
   }, [page]);
 
   // The browser does neither for a hash it finds no element for. Not on the first page: a fresh load keeps its own focus.
-  useEffect(() => {
+  // Before the effects of the page, so one that opens at a lesson then goes there.
+  useLayoutEffect(() => {
     if (shown.current === at) return;
     shown.current = at;
-    // A page that opens at a lesson has already put the focus there.
-    const focused = document.activeElement;
-    if (focused !== main.current && main.current?.contains(focused)) return;
     window.scrollTo(0, 0);
     main.current?.focus({ preventScroll: true });
   }, [at]);
@@ -37,8 +35,9 @@ export function Shell({ route, page, stages, children }: { route: Route; page: s
       <Sidebar route={route} page={page} stages={stages} />
       <main ref={main} id="main-content" tabIndex={-1} className="main">
         {problem && <Notice title={text.progress.problems[problem].title}>{text.progress.problems[problem].body}</Notice>}
-        {/* Keyed: a new address gets a new page, even after one that broke. */}
-        <ErrorBoundary key={at}>{children}</ErrorBoundary>
+        {/* Keyed: a new address gets a new page, even after one that broke. A stage is one page at all its addresses: going
+            from one part to another keeps the answers he opened. */}
+        <ErrorBoundary key={route.name === "stage" ? `stage ${route.id}` : at}>{children}</ErrorBoundary>
       </main>
       <Footer />
     </div>

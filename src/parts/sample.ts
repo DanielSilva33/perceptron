@@ -29,6 +29,6 @@ export const words = {
   title: "Shared parts, side by side",
   states: { rest: "Rest", hover: "Hover", focus: "Focus", on: "On", disabled: "Disabled" },
   none: "–",
-  parts: { button: "Button", link: "ButtonLink", check: "Check", select: "Select", field: "TextField", area: "TextArea", menu: "MenuItem", cardLink: "CardLink", card: "Card", pill: "Pill", pillNew: "Pill, new" },
+  parts: { button: "Button", link: "ButtonLink", check: "Check", select: "Select", field: "TextField", area: "TextArea", menu: "MenuItem", menuDone: "MenuItem, done", cardLink: "CardLink", card: "Card", pill: "Pill", pillNew: "Pill, new" },
   sample: "Exemplo",
 };

@@ -5,7 +5,8 @@
 // menu is cut; what he marks and the lesson where he stopped are on the roadmap after a load, and in the menu at once. A stage in
 // preparation shows no progress. What is new in a stage he had finished is tagged in the trail, the menu and the page until he marks
 // it, and the tag cuts no title. A term in a lesson opens the glossary at it, and every control and card on a page has one size,
-// corner and spacing. New stages need no change here.
+// corner and spacing. Every page is in the middle of the space beside the menu, and a stage has its index where both fit; each
+// entry goes to its part, and the one being read follows the scroll. New stages need no change here.
 //
 //   ULTRON_PLAYWRIGHT=<path to playwright> node scripts/smoke.mjs     serves dist/
 //   PORT=<port>                                                       serves it there; default: a free port
@@ -367,6 +368,116 @@ async function terms(page, base, stages) {
   check(stages.length === 0, "no lesson has a link to a term, so nothing tried one");
 }
 
+/** Every page is in the middle of the space beside the menu, with its title; the index is there only where it fits whole. */
+async function middle(page, base, stages) {
+  const seen = { yes: 0, no: 0 };
+  for (const p of [...PAGES, ...stages]) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(base + p.hash);
+    await h1(page, p.h1);
+    const index = page.locator(".stage-index");
+    const written = p.name.startsWith("stage-") && (await page.locator(".stage-head .progress").count()) > 0;
+    seen[written ? "yes" : "no"]++;
+    // 1408 is where they begin to fit: the menu, the page's padding, the content, the gap and the index.
+    for (const width of [390, 1280, 1407, 1408, 1440, 1920]) {
+      const at = `${p.hash} at ${width} px`;
+      await page.setViewportSize({ width, height: 900 });
+      const got = await page.evaluate(() => {
+        const box = (s) => {
+          const e = document.querySelector(s);
+          return e?.checkVisibility() ? e.getBoundingClientRect() : null;
+        };
+        const [main, column, aside, title] = ["main", ".page-column", ".page-aside", "h1"].map(box);
+        const root = document.documentElement;
+        return {
+          left: column.left - main.left, right: main.right - (aside ?? column).right, column: column.width, title: title.left - column.left,
+          aside: aside?.width ?? 0, gap: aside ? aside.left - column.right : 0, over: root.scrollWidth - root.clientWidth,
+        };
+      });
+      check(Math.abs(got.left - got.right) <= 1, `${at}: ${got.left} px on the left and ${got.right} on the right`);
+      check(got.title === 0, `${at}: the title starts ${got.title} px from the content`);
+      check(got.over <= 0, `${at}: ${got.over} px wider than the screen`);
+      const shows = written && width >= 1408;
+      check((await index.isVisible()) === shows, `${at}: the index is ${shows ? "not there" : "there"}`);
+      if (shows) check(got.column === 860 && got.gap === 48 && got.aside === 212, `${at}: the content is ${got.column} px, the gap ${got.gap} and the index ${got.aside}`);
+      if (SHOTS && [1440, 1920].includes(width)) await page.screenshot({ path: `${SHOTS}/middle-${width}-${p.name}.png` });
+    }
+  }
+  check(stages.length === 0 || seen.yes > 0, "no stage is written, so nothing tried an index");
+}
+
+/** Each entry of an index goes to its part with the keyboard and the way back works; the one being read follows the scroll. */
+async function index(page, base, stages) {
+  const nav = page.getByRole("navigation", { name: "Nesta etapa" });
+  const current = () => nav.locator("[aria-current]").evaluateAll((all) => all.map((a) => a.getAttribute("href")).join());
+  const reads = (hash, why) => page.waitForFunction((h) => [...document.querySelectorAll(".stage-index [aria-current]")].map((a) => a.getAttribute("href")).join() === h, hash, { timeout: 2000 })
+    .catch(async () => fail(`${why}: the index says he reads "${await current()}", not "${hash}"`));
+  for (const s of stages) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await load(page, base + s.hash);
+    if (!(await nav.isVisible())) continue;
+    const links = await nav.locator("a").evaluateAll((all) => all.map((a) => a.getAttribute("href")));
+    let before = s.hash;
+    for (const to of links) {
+      await nav.locator(`a[href="${to}"]`).focus();
+      await page.keyboard.press("Enter");
+      await reads(to, `${to} from the keyboard`);
+      const got = await page.evaluate(() => ({ hash: globalThis.location.hash, id: document.activeElement.id, top: document.activeElement.getBoundingClientRect().top, height: globalThis.innerHeight }));
+      const id = to.replace(`${s.hash}/`, "").replace(/^section:/, "");
+      check(got.hash === to && [id, `lesson-${id}`].includes(got.id), `${to}: the address is ${got.hash} and the focus is on ${got.id}`);
+      check(got.top >= 0 && got.top < got.height - 40, `${to}: the part is ${got.top} px from the top of the screen`);
+      check((await ring(page)).startsWith("solid 2px"), `${to}: the part has the ring ${await ring(page)}`);
+      await page.goBack();
+      await page.waitForFunction((h) => globalThis.location.hash === h, before);
+      if (before !== s.hash) await reads(before, `the way back from ${to}`);
+      await page.goForward();
+      await reads(to, `forward to ${to}`);
+      before = to;
+    }
+    // The entry of the address he is at, after a scroll away from it.
+    await page.evaluate(() => globalThis.scrollTo(0, 0));
+    await reads("", `${s.hash} at its top`);
+    await nav.locator("a").last().click();
+    await reads(links.at(-1), `${links.at(-1)} again`);
+
+    // Down the page, all of it goes by in order; on a low screen the index is taller than it, and keeps the entry in view.
+    await page.setViewportSize({ width: 1440, height: 420 });
+    await page.evaluate(() => globalThis.scrollTo(0, 0));
+    await reads("", `${s.hash} at its top`);
+    const walk = await page.evaluate(async () => {
+      const list = document.querySelector(".stage-index");
+      const seen = [];
+      const hidden = [];
+      const root = document.documentElement;
+      const frame = () => new Promise((r) => globalThis.requestAnimationFrame(() => globalThis.setTimeout(r)));
+      for (let y = 0, end = root.scrollHeight - root.clientHeight; ; y = Math.min(y + 60, end)) {
+        globalThis.scrollTo(0, y);
+        await frame();
+        const a = list.querySelector("[aria-current]");
+        if (a && seen.at(-1) !== a.getAttribute("href")) {
+          seen.push(a.getAttribute("href"));
+          const [e, l] = [a.getBoundingClientRect(), list.getBoundingClientRect()];
+          if (e.top < l.top - 1 || e.bottom > l.bottom + 1 || l.top < 0 || l.bottom > globalThis.innerHeight) hidden.push(a.textContent);
+        }
+        if (y >= end) return { seen, hidden, tall: list.scrollHeight > list.clientHeight };
+      }
+    });
+    check(walk.seen.join() === links.join(), `${s.hash}: down the page the index says he reads ${walk.seen.join(", ")}`);
+    check(walk.hidden.length === 0, `${s.hash}: the index hides the entry he reads: ${walk.hidden.join(", ")}`);
+    if (links.length > 9) check(walk.tall, `${s.hash}: the index of ${links.length} entries does not scroll by itself on a low screen`);
+
+    const lesson = page.locator(".lesson").first();
+    if ((await lesson.count()) === 0) continue;
+    const mark = nav.locator("a").first();
+    const look = () => mark.evaluate((a) => `${a.querySelector("span").textContent} ${globalThis.getComputedStyle(a.querySelector(".menu-mark circle")).fill}`);
+    const toDo = await look();
+    await lesson.getByRole("checkbox").check();
+    const done = await look();
+    check(toDo.includes("(não concluída) none") && done.includes("(concluída) rgb(232, 255, 89)"), `${s.hash}: the mark of a lesson is "${toDo}", then "${done}"`);
+    await lesson.getByRole("checkbox").uncheck();
+  }
+}
+
 const NOTICE = "Seu progresso não está sendo salvo";
 
 /** The last stage opened is still known after a full load, and nobody is told of a problem there is not. */
@@ -405,7 +516,12 @@ try {
   await licences(base);
   browser = await launch();
   // Each screen has its own storage, so they run side by side; both run to their end, whatever happens to the other.
-  const runs = await Promise.allSettled(Object.entries({ desktop, phone }).map(async ([screen, walk]) => {
+  const beside = [middle, index].map(async (walk) => {
+    const page = await open(browser, base, "desktop");
+    await walk(page, base, await menuStages(page, base));
+    await page.context().close();
+  });
+  const runs = await Promise.allSettled([...beside, ...Object.entries({ desktop, phone }).map(async ([screen, walk]) => {
     const page = await open(browser, base, screen);
     const stages = await menuStages(page, base);
     const emptyStages = await everyPage(page, base, screen, stages);
@@ -419,7 +535,7 @@ try {
     await blockedStorage(page, base, stages);
     await page.context().close();
     summary = `${PAGES.length} pages and ${stages.length} stages (${emptyStages} still empty) at ${Object.keys(SCREENS).length} widths, ${base} built from ${commit}`;
-  }));
+  })]);
   for (const r of runs) if (r.status === "rejected") fail(r.reason instanceof Error ? r.reason.message : String(r.reason));
 } catch (e) {
   fail(e instanceof Error ? e.message : String(e));

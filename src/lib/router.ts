@@ -10,16 +10,20 @@ export interface Part {
   id: string;
 }
 
+/** The parts of a stage's page after its lessons, in its order. Each has an address, so the index can go to it. */
+export const SECTIONS = ["items", "exercise", "questions", "note"] as const;
+export type Section = (typeof SECTIONS)[number];
+
 export type Route =
   | { name: "roadmap" }
-  | { name: "stage"; id: string; lesson?: string; part?: Part }
+  | { name: "stage"; id: string; lesson?: string; part?: Part; section?: Section }
   | { name: "library" }
   | { name: "glossary"; term?: string }
   | { name: "not_found"; path: string };
 
 // Only these two pages take a query: `useQuery` reads it. It is not in the route, so a filter does not open a new page.
 const LISTS = /^\/(library|glossary(?:\/([a-z0-9]+(?:-[a-z0-9]+)*))?)(?:\?.*)?$/;
-const STAGE = /^\/stages\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\/(?:(item|exercise|question):)?([a-z0-9]+(?:-[a-z0-9]+)*))?$/;
+const STAGE = /^\/stages\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\/(?:(item|exercise|question|section):)?([a-z0-9]+(?:-[a-z0-9]+)*))?$/;
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#/, "") || "/";
@@ -30,6 +34,10 @@ export function parseRoute(hash: string): Route {
   const [, id, kind, at] = STAGE.exec(path) ?? [];
   if (!id) return { name: "not_found", path };
   if (!at) return { name: "stage", id };
+  if (kind === "section") {
+    const section = SECTIONS.find((s) => s === at);
+    return section ? { name: "stage", id, section } : { name: "not_found", path };
+  }
   return kind ? { name: "stage", id, part: { kind: kind as Part["kind"], id: at } } : { name: "stage", id, lesson: at };
 }
 
@@ -44,6 +52,8 @@ export const href = {
   lesson: (stage: string, lesson: string) => `#/stages/${stage}/${lesson}`,
   /** The same, at another part of it. The kind is in it: an exercise may have the id of a lesson. */
   part: (stage: string, { kind, id }: Part) => `#/stages/${stage}/${kind}:${id}`,
+  /** The same, at the title of one of its parts. */
+  section: (stage: string, section: Section) => `#/stages/${stage}/section:${section}`,
 };
 
 function subscribe(cb: () => void): () => void {

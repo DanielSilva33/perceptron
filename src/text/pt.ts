@@ -80,6 +80,8 @@ export const pt = {
     standing: { known: "O que se sabe", simplified: "O que está simplificado", debated: "O que ainda se discute" },
     sources: "Fontes",
     noSources: "Esta lição ainda não tem fontes.",
+    /** The list of the parts of the page. A mark goes after the title of a lesson, for who hears the page. */
+    index: { title: "Nesta etapa", done: "(concluída)", toDo: "(não concluída)" },
     note: { title: "Suas notas", placeholder: "O que você quer lembrar desta etapa. Fica salvo neste navegador." },
     marks: { lesson: "Lição concluída", item: "Concluído", exercise: "Exercício concluído", question: "Pergunta concluída" },
     markOf: (mark: string, name: string) => `${mark}: ${name}`,

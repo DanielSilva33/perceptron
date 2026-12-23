@@ -22,6 +22,7 @@ beforeEach(() => {
 afterEach(() => {
   unmount();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("Roadmap", () => {
@@ -211,20 +212,100 @@ describe("StagePage", () => {
     expect(progress.get().state.last).toBe(href.stage("short"));
   });
 
-  it("keeps the lesson he scrolls to, and not the one the page opened on", async () => {
-    let tell: (entries: { isIntersecting: boolean; target: Element | null }[]) => void = () => {};
-    vi.stubGlobal("IntersectionObserver", class {
-      constructor(cb: typeof tell) { tell = cb; }
-      observe() {}
-      disconnect() {}
+  /** Lays the page out, which happy-dom does not: each part 1000 px after the one before, on a screen of 1000. */
+  const PARTS = ["lesson-one", "lesson-two", "items", "exercise", "questions", "note"];
+  const scrollTo = (y: number) => act(() => {
+    vi.stubGlobal("scrollY", y);
+    window.dispatchEvent(new Event("scroll"));
+  });
+  const layOut = () => {
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      return new DOMRect(0, 1000 * (PARTS.indexOf(this.id) + 1) - window.scrollY, 800, 900);
     });
+    vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(1000);
+    vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(7000);
+  };
+  const entries = (el: Element) => [...el.querySelectorAll(".stage-index a")];
+  const reading = (el: Element) => entries(el).filter((a) => a.hasAttribute("aria-current")).map((a) => [a.getAttribute("href"), a.getAttribute("aria-current")]);
+
+  it("keeps the lesson he scrolls to, and not the one the page opened on", async () => {
+    layOut();
+    render(<App stages={STAGES} />);
+    await go(href.stage("full"));
+    expect(progress.get().state.last).toBe(href.stage("full"));
+    scrollTo(2000);
+    expect(progress.get().state.last).toBe(href.lesson("full", "two"));
+    scrollTo(4000);
+    expect(progress.get().state.last).toBe(href.lesson("full", "two"));
+  });
+
+  it("lists its lessons and its other parts in the index, each a link, and only the ones it has", async () => {
     const el = render(<App stages={STAGES} />);
     await go(href.stage("full"));
-    const cross = (id: string) => act(() => tell([{ isIntersecting: true, target: el.querySelector(`#lesson-${id}`) }]));
-    cross("one");
-    expect(progress.get().state.last).toBe(href.stage("full"));
-    cross("two");
-    expect(progress.get().state.last).toBe(href.lesson("full", "two"));
+    const nav = el.querySelector(".stage-index");
+    expect(words(document.getElementById(nav?.getAttribute("aria-labelledby") ?? ""))).toBe("Nesta etapa");
+    expect(entries(el).map((a) => [a.getAttribute("href"), words(a)])).toEqual([
+      [href.lesson("full", "one"), "Título one (não concluída)"],
+      [href.lesson("full", "two"), "Título two (não concluída)"],
+      [href.section("full", "items"), "Conteúdo selecionado"],
+      [href.section("full", "exercise"), "Mão na massa"],
+      [href.section("full", "questions"), "Confira o que aprendeu"],
+      [href.section("full", "note"), "Suas notas"],
+    ]);
+    await go(href.stage("short"));
+    expect(entries(el).map(words)).toEqual(["Título three (não concluída)", "Suas notas"]);
+  });
+
+  it("has no index in a stage in preparation, or that is not there", async () => {
+    const el = render(<App stages={[...STAGES, stage({ id: "bare", number: 3, title: "Só extra", items: [item("extra", false)] })]} />);
+    for (const id of ["empty", "bare", "nope"]) {
+      await go(href.stage(id));
+      expect(el.querySelector("h1")).not.toBeNull();
+      expect(el.querySelector(".stage-index")).toBeNull();
+    }
+  });
+
+  it("changes the mark of a lesson in the index as he marks it, in shape and in words", async () => {
+    const el = render(<App stages={STAGES} />);
+    await go(href.stage("full"));
+    const look = () => [words(entries(el)[0]), entries(el)[0]?.querySelector(".state-solid") !== null, words(entries(el)[1])];
+    const box = check(el, `${text.stage.marks.lesson}: Título one`);
+    expect(look()).toEqual(["Título one (não concluída)", false, "Título two (não concluída)"]);
+    click(box);
+    expect(look()).toEqual(["Título one (concluída)", true, "Título two (não concluída)"]);
+    click(box);
+    expect(look()).toEqual(["Título one (não concluída)", false, "Título two (não concluída)"]);
+  });
+
+  it("says in the index which part he is reading, as he scrolls", async () => {
+    layOut();
+    const el = render(<App stages={STAGES} />);
+    await go(href.stage("full"));
+    expect(reading(el)).toEqual([]);
+    const seen = [1000, 2000, 3000, 4000, 5000, 6000, 1000].map((y) => {
+      scrollTo(y);
+      return reading(el);
+    });
+    const [one, two, ...rest] = entries(el).map((a) => a.getAttribute("href"));
+    expect(seen).toEqual([one, two, ...rest, one].map((to) => [[to, "location"]]));
+  });
+
+  it("goes from one part to another of the same page, with the focus there and the answers as he left them", async () => {
+    const el = render(<App stages={STAGES} />);
+    await go(href.stage("full"));
+    click(el.querySelector('[aria-controls="answer-q"]'));
+    for (const [to, id] of [[href.section("full", "note"), "note"], [href.lesson("full", "one"), "lesson-one"], [href.section("full", "items"), "items"]] as const) {
+      await go(to);
+      expect([document.activeElement?.id, reading(el)]).toEqual([id, [[to, "location"]]]);
+    }
+    // A question is in the part of the questions.
+    await go(href.part("full", { kind: "question", id: "q" }));
+    expect([document.activeElement?.id, reading(el)]).toEqual(["question-q", [[href.section("full", "questions"), "location"]]]);
+    expect(el.querySelector("#answer-q")?.hasAttribute("hidden")).toBe(false);
+    // Opened at a part that is no lesson, the last place is still the lesson.
+    expect(progress.get().state.last).toBe(href.lesson("full", "one"));
+    await go(href.stage("full"));
+    expect(document.activeElement).toBe(el.querySelector("main"));
   });
 });
 

@@ -20,6 +20,7 @@ const PARTS: Record<keyof typeof words.parts, { has: readonly State[]; draw: (on
   field: { has: ["rest", "hover", "focus", "disabled"], draw: (_, disabled) => <TextField label={w} placeholder={w} disabled={disabled} /> },
   area: { has: ["rest", "hover", "focus", "disabled"], draw: (_, disabled) => <TextArea aria-label={w} placeholder={w} disabled={disabled} /> },
   menu: { has: ["rest", "hover", "focus", "on"], draw: (on) => <MenuItem href="#" current={on} icon={ICON}>{w}</MenuItem> },
+  menuDone: { has: ["rest", "hover", "focus", "on"], draw: (on) => <MenuItem href="#" current={on && "location"} done={on}>{w}</MenuItem> },
   cardLink: { has: ["rest", "hover", "focus", "on"], draw: (on) => <CardLink href="#" tone={on ? "accent" : undefined}>{w}</CardLink> },
   card: { has: ["rest", "focus", "on"], draw: (on) => <Card tabIndex={-1} tone={on ? "accent" : undefined}>{w}</Card> },
   pill: { has: ["rest", "on"], draw: (on) => <Pill tone={on ? "accent" : undefined}>{w}</Pill> },
