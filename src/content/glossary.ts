@@ -71,6 +71,7 @@ export const glossary: readonly Term[] = [
   { id: "logit", term: "Logit", definition: "Nota que o modelo dá a cada token do [vocabulário](glossary:vocabulary) antes de o [softmax](glossary:softmax) a transformar em probabilidade." },
   { id: "agent", term: "Agente", definition: "Programa em que um modelo pede para usar ferramentas, vê o resultado e escolhe o próximo passo, até a tarefa acabar." },
   { id: "session", term: "Sessão (de um agente)", definition: "Uma conversa de trabalho com um [agente](glossary:agent), do começo até ser fechada, que não passa sozinha para a seguinte." },
+  { id: "harness", term: "Harness", definition: "Programa em volta de um modelo, que monta o que ele lê, executa as ferramentas que ele pede, devolve os resultados e aplica as permissões e os limites." },
   { id: "grep", term: "Grep", definition: "Comando antigo e simples que procura um texto dentro de arquivos e mostra as linhas em que ele aparece." },
   { id: "recall-at-5", term: "R@5 (recall at 5)", definition: "Parte das perguntas em que a resposta certa está entre os cinco primeiros resultados de uma busca." },
   { id: "claim", term: "Posse com prazo", definition: "Marca que diz quem está com uma tarefa e até quando, para que outro possa pegá-la se o prazo acabar sem notícia." },
