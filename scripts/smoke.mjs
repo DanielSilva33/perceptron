@@ -12,14 +12,21 @@
 //   PORT=<port>                                                       serves it there; default: a free port
 //   PERCEPTRON_CHROME=<path to a Chrome or Chromium>                  drives that one; default: the Chrome installed
 //   SMOKE_URL=http://127.0.0.1:7740/ ...                              checks a running site instead, at any http or https address
+//   SMOKE_WALK=light                                                  takes the light walk on this machine too
 //   SHOT_DIR=<dir>                                                    also saves screenshots
+//
+// All of that is the full walk, for this machine only: it makes hundreds of requests, and a host on the internet takes them
+// for an attack. A SMOKE_URL that is not this machine gets the light walk (light.mjs), and nothing gives it the full one.
 //
 // Playwright is not a dependency: ULTRON_PLAYWRIGHT points at an install.
 //
-// Exit 0: all is right. 2: the browser did not start, and the site was asked nothing. 1: any other failure.
+// Exit 0: all is right. 2: the site was not judged, because the browser did not start or the host blocked the light walk.
+// 1: any other failure.
 import { mkdirSync } from "node:fs";
 import { preview } from "vite";
 import { launch } from "./chromium.mjs";
+import { isHere } from "./host.ts";
+import { Blocked, counter, light } from "./light.mjs";
 import { oddOnes } from "./look.mjs";
 import { securityHeaders } from "./security-headers.ts";
 
@@ -39,9 +46,12 @@ const SCREENS = {
 };
 
 let failures = 0;
+// The light walk keeps its failures to the end: when the host blocks it, they come from the block and not from the site.
+let held = null;
 const fail = (msg) => {
   failures++;
-  console.error(`smoke: FAIL ${msg}`);
+  if (held) held.push(msg);
+  else console.error(`smoke: FAIL ${msg}`);
 };
 const check = (ok, msg) => ok || fail(msg);
 
@@ -61,10 +71,17 @@ function given() {
   return url.href;
 }
 
+/** Whether to take the light walk: always away from this machine, and here when asked. */
+function isLight(url) {
+  const said = process.env.SMOKE_WALK;
+  if (said && said !== "light") throw new Error(`SMOKE_WALK is "${said}", and it can only be "light"`);
+  return said === "light" || (url !== null && !isHere(url));
+}
+
 /** The browser, before anything is asked of the site: without one the fault is this machine's, and the exit code says so. */
-async function start() {
+async function start(args) {
   try {
-    return await launch();
+    return await launch(args);
   } catch (e) {
     // Only the first line: Playwright's message goes on with its whole log.
     const [why] = (e instanceof Error ? e.message : String(e)).split("\n");
@@ -74,9 +91,9 @@ async function start() {
 }
 
 /** The commit the site says it was built from. Asked from here: the CSP lets no page ask. */
-async function version(base) {
+async function version(base, get = fetch) {
   const url = new URL("version.json", base);
-  const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+  const res = await get(url, { signal: AbortSignal.timeout(10_000) });
   const commit = res.ok ? (await res.json().catch(() => null))?.commit : null;
   check(typeof commit === "string" && /^([0-9a-f]{7,64}|unknown)$/.test(commit), `${url} answers ${res.status} and names no commit`);
   return commit;
@@ -90,12 +107,19 @@ async function licences(base) {
   for (const one of ["Daniel Silva", "CC BY 4.0", "The Harnaissance contributors", "SIL OPEN FONT LICENSE"]) check(said.includes(one), `${url} answers ${res.status} and does not have "${one}"`);
 }
 
-/** A page of its own context that reports everything that must not happen. */
-async function open(browser, base, screen) {
+async function checkHeaders(res) {
+  const got = await res.allHeaders();
+  check(Object.keys(HEADERS).length >= 6, "docker/security-headers.conf lost a header");
+  for (const [name, value] of Object.entries(HEADERS)) check(got[name.toLowerCase()] === value, `header ${name} is ${got[name.toLowerCase()]}`);
+}
+
+/** A page of its own context that reports everything that must not happen. `watch` takes the place of the route. */
+async function open(browser, base, screen, watch) {
   const ctx = await browser.newContext({ ...SCREENS[screen], reducedMotion: "reduce" });
   const home = new URL(base).host;
   // Nothing leaves the machine, not even a request that is about to fail the run.
-  await ctx.route((url) => url.host !== home, (r) => {
+  if (watch) watch(ctx);
+  else await ctx.route((url) => url.host !== home, (r) => {
     fail(`${screen}: request to another host: ${r.request().url()}`);
     return r.abort();
   });
@@ -118,13 +142,17 @@ const h1 = (page, name) => heading(page, 1, name);
 /** A full load, as from a bookmark, to the end: an error after the first paint counts too. */
 async function load(page, url) {
   await page.goto("about:blank");
-  await page.goto(url, { waitUntil: "networkidle" });
+  return page.goto(url, { waitUntil: "networkidle" });
 }
 
-/** The stages, from the menu: a link's first span is the title its page must show. */
-async function menuStages(page, base) {
+async function openStages(page, base) {
   await load(page, base);
   await h1(page, "Trilha");
+  return menuStages(page);
+}
+
+/** The stages, from the menu of the open page: a link's first span is the title its page must show. */
+async function menuStages(page) {
   const stages = await page.locator('nav a[href^="#/stages/"]').evaluateAll((links) => links.map((a) => ({ hash: a.getAttribute("href"), h1: a.querySelector("span")?.textContent })));
   return stages.map((s) => {
     if (!s.h1) throw new Error(`the menu link to ${s.hash} has no title in a span`);
@@ -171,10 +199,7 @@ const ring = (page) => page.evaluate(() => {
 const focusIsOn = (page, selector) => page.evaluate((s) => document.activeElement?.matches(s) ?? false, selector);
 
 async function desktop(page, base, stages) {
-  const res = await page.goto(base);
-  const got = await res.allHeaders();
-  check(Object.keys(HEADERS).length >= 6, "docker/security-headers.conf lost a header");
-  for (const [name, value] of Object.entries(HEADERS)) check(got[name.toLowerCase()] === value, `header ${name} is ${got[name.toLowerCase()]}`);
+  await checkHeaders(await page.goto(base));
 
   await page.keyboard.press("Tab");
   check(await focusIsOn(page, ".skip-link"), "the first Tab does not reach the skip link");
@@ -516,28 +541,19 @@ async function blockedStorage(page, base, stages) {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${page.viewportSize().width}-blocked.png` });
 }
 
-let server, browser, summary;
-try {
-  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-  let base = given();
-  browser = await start();
-  if (!base) {
-    // Port 0: the system picks a free one, so two gates can run at once. mpa: a file that is not there is a 404, as in
-    // nginx; the default answers it with the site's own page.
-    server = await preview({ appType: "mpa", logLevel: "error", preview: { host: "127.0.0.1", port: port(), strictPort: true, headers: HEADERS } });
-    base = `http://127.0.0.1:${server.httpServer.address().port}/`;
-  }
+async function fullWalk(browser, base) {
+  let summary;
   const commit = await version(base);
   await licences(base);
   // Each screen has its own storage, so they run side by side; both run to their end, whatever happens to the other.
   const beside = [middle, index].map(async (walk) => {
     const page = await open(browser, base, "desktop");
-    await walk(page, base, await menuStages(page, base));
+    await walk(page, base, await openStages(page, base));
     await page.context().close();
   });
   const runs = await Promise.allSettled([...beside, ...Object.entries({ desktop, phone }).map(async ([screen, walk]) => {
     const page = await open(browser, base, screen);
-    const stages = await menuStages(page, base);
+    const stages = await openStages(page, base);
     const emptyStages = await everyPage(page, base, screen, stages);
     await walk(page, base, stages);
     await cards(page, base, stages);
@@ -551,11 +567,57 @@ try {
     summary = `${PAGES.length} pages and ${stages.length} stages (${emptyStages} still empty) at ${Object.keys(SCREENS).length} widths, ${base} built from ${commit}`;
   })]);
   for (const r of runs) if (r.status === "rejected") fail(r.reason instanceof Error ? r.reason.message : String(r.reason));
+  return summary;
+}
+
+/** One screen after the other, as one visitor. The counter can end it at any point, whatever the page waits for. */
+async function lightWalk(browser, base) {
+  const count = counter(base, fail);
+  const walk = async () => {
+    const commit = await version(base, count.get);
+    let addresses;
+    for (const screen of Object.keys(SCREENS)) {
+      const page = await open(browser, base, screen, count.watch);
+      addresses = await light(page, base, screen, { check, h1, load, checkHeaders, menuStages });
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/light-${screen}.png` });
+      await page.context().close();
+    }
+    return `the light walk: ${addresses} addresses at ${Object.keys(SCREENS).length} widths, ${base} built from ${commit}`;
+  };
+  const summary = await Promise.race([walk(), count.ended]).catch((e) => {
+    if (e instanceof Blocked) throw e;
+    fail(e instanceof Error ? e.message : String(e));
+  });
+  console.log(`smoke: the light walk made ${count.made()} requests`);
+  return summary;
+}
+
+let server, browser, summary, blocked;
+try {
+  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+  let base = given();
+  const lightly = isLight(base);
+  if (lightly) held = [];
+  // With no route to stop a request to another host, no other host has an address.
+  browser = await start(lightly ? [`--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE ${base ? new URL(base).hostname : "127.0.0.1"}`] : []);
+  if (!base) {
+    // Port 0: the system picks a free one, so two gates can run at once. mpa: a file that is not there is a 404, as in
+    // nginx; the default answers it with the site's own page.
+    server = await preview({ appType: "mpa", logLevel: "error", preview: { host: "127.0.0.1", port: port(), strictPort: true, headers: HEADERS } });
+    base = `http://127.0.0.1:${server.httpServer.address().port}/`;
+  }
+  summary = await (lightly ? lightWalk : fullWalk)(browser, base);
 } catch (e) {
-  fail(e instanceof Error ? e.message : String(e));
+  if (e instanceof Blocked) blocked = e.message;
+  else fail(e instanceof Error ? e.message : String(e));
 } finally {
   await browser?.close();
   await server?.close();
 }
+if (blocked) {
+  console.error(`smoke: ${blocked}`);
+  process.exit(2);
+}
+for (const msg of held ?? []) console.error(`smoke: FAIL ${msg}`);
 if (failures === 0) console.log(`smoke: ok, ${summary}`);
 process.exit(failures === 0 ? 0 : 1);

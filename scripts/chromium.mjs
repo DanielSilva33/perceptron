@@ -11,7 +11,7 @@ function loadChromium() {
   }
 }
 
-export function launch() {
+export function launch(args = []) {
   const chrome = process.env.PERCEPTRON_CHROME;
-  return loadChromium().launch(chrome ? { executablePath: chrome } : { channel: "chrome" });
+  return loadChromium().launch({ args, ...(chrome ? { executablePath: chrome } : { channel: "chrome" }) });
 }
