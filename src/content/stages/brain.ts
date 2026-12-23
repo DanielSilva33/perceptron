@@ -33,6 +33,17 @@ const GITLAB: OutsideLink = { title: "Postmortem of database outage of January 3
 const DATA_INTEGRITY: OutsideLink = { title: "Data Integrity: Principles and Best Practices", author: "Raymond Blum e Rhandeev Singh (Google SRE)", url: "https://sre.google/sre-book/data-integrity/", checkedOn: "2026-12-23" };
 const SQLITE_BACKUP: OutsideLink = { title: "SQLite Backup API", author: "SQLite", url: "https://www.sqlite.org/backup.html", checkedOn: "2026-12-23" };
 const PYTHON_SQLITE: OutsideLink = { title: "sqlite3 — interface DB-API 2.0 interface para bancos de dados SQLite", author: "Python Software Foundation", url: "https://docs.python.org/pt-br/3/library/sqlite3.html", checkedOn: "2026-12-23" };
+const CLAUDE_CODE: OutsideLink = { title: "Como Claude Code funciona", author: "Anthropic", url: "https://code.claude.com/docs/pt/how-claude-code-works", checkedOn: "2026-12-23" };
+const CLAUDE_CODE_TERMS: OutsideLink = { title: "Glossary - Claude Code Docs", author: "Anthropic", url: "https://code.claude.com/docs/en/glossary", checkedOn: "2026-12-23" };
+const TOOL_USE: OutsideLink = { title: "How tool use works", author: "Anthropic", url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works", checkedOn: "2026-12-23" };
+const PERMISSIONS: OutsideLink = { title: "Configurar permissões", author: "Anthropic", url: "https://code.claude.com/docs/pt/permissions", checkedOn: "2026-12-23" };
+const AGENT_LOOP: OutsideLink = { title: "How the agent loop works", author: "Anthropic", url: "https://code.claude.com/docs/en/agent-sdk/agent-loop", checkedOn: "2026-12-23" };
+const CODEX_LOOP: OutsideLink = { title: "Unrolling the Codex agent loop", author: "Michael Bolin (OpenAI)", url: "https://openai.com/index/unrolling-the-codex-agent-loop/", checkedOn: "2026-12-23" };
+const HARNESS_ANATOMY: OutsideLink = { title: "The Anatomy of an Agent Harness", author: "Vivek Trivedy (LangChain)", url: "https://www.langchain.com/blog/the-anatomy-of-an-agent-harness", checkedOn: "2026-12-23" };
+const HARNESS_ENGINEERING: OutsideLink = { title: "Harness engineering for coding agent users", author: "Birgitta Böckeler", url: "https://martinfowler.com/articles/harness-engineering.html", checkedOn: "2026-12-23" };
+const AGENT_EVALS: OutsideLink = { title: "Demystifying evals for AI agents", author: "Mikaela Grace, Jeremy Hadfield, Rodrigo Olivares e Jiri De Jonghe (Anthropic)", url: "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents", checkedOn: "2026-12-23" };
+const AI_HARNESS: OutsideLink = { title: "What is an AI Agent Harness?", author: "Databricks", url: "https://www.databricks.com/blog/ai-harness", checkedOn: "2026-12-23" };
+const HARNESS_TAX: OutsideLink = { title: "HarnessTax: How Much Does the Harness Matter for Coding Agents?", author: "Melissa Z. Pan, Shuo Yang, Negar Arabzadeh e outros", url: "https://arxiv.org/abs/2612.05657", checkedOn: "2026-12-23" };
 
 export const brain: Stage = {
   id: "brain",
@@ -95,6 +106,65 @@ export const brain: Stage = {
         debated: "Se janelas de contexto maiores vão resolver isso. Um estudo de 2025 com 18 modelos viu que eles ficam menos confiáveis quando a entrada cresce, mesmo em tarefas simples. Quem o publicou vende um banco de busca, e o estudo não explica a causa.",
       },
       sources: [CLAUDE_MEMORY, HARNESSES, CONTEXT_ROT],
+    },
+    {
+      id: "what-a-harness-is",
+      title: "Harness: o programa em volta do modelo",
+      minutes: 5,
+      body: [
+        { kind: "text", text: "Você pede a um agente de código: “conserte o teste que falha”. Ele abre arquivos, roda os testes e muda o código. Mas um modelo só recebe texto e escreve texto. Quem abriu os arquivos e rodou os testes?" },
+        { kind: "text", text: "Foi o [harness](glossary:harness): o programa em volta do modelo. Ele monta o que o modelo lê, oferece as ferramentas, executa as que o modelo pede, devolve o resultado e repete o ciclo. Também é ele que aplica as permissões e os limites, e que encerra o trabalho. Em inglês, a palavra é a do arreio, que liga a força do cavalo à carroça." },
+        { kind: "text", text: "Três nomes que se confundem, com o Claude Code como exemplo:" },
+        {
+          kind: "list",
+          items: [
+            "O modelo é o Claude: lê o texto e escreve o próximo passo.",
+            "O harness é o Claude Code: o programa que chama o modelo e executa o que ele pede.",
+            "O [agente](glossary:agent) são os dois juntos, trabalhando em uma tarefa.",
+          ],
+        },
+        { kind: "text", text: "Em cada parte do trabalho, um faz uma coisa e o outro faz outra:" },
+        {
+          kind: "table",
+          head: ["Parte", "O que o modelo faz", "O que o harness faz"],
+          rows: [
+            ["Leitura", "Lê só o que recebe", "Junta as instruções, a conversa e os resultados"],
+            ["Ferramentas", "Escolhe uma e escreve o pedido", "Oferece a lista, executa e devolve o resultado"],
+            ["Permissão", "Pode pedir qualquer coisa", "Deixa, recusa ou pergunta a você"],
+            ["Fim", "Responde sem pedir mais nada", "Encerra o ciclo, ou o corta em um limite ou quando você interrompe"],
+          ],
+        },
+        {
+          kind: "diagram",
+          caption: "Siga o pedido “rode os testes”: o modelo só o escreve, e quem o executa é o harness",
+          steps: [
+            { title: "Harness", text: "Envia ao modelo a sua tarefa, as instruções e a lista de ferramentas." },
+            { title: "Modelo", text: "Escreve um pedido: “rode os testes”." },
+            { title: "Harness", text: "Confere a permissão, roda os testes e envia a conversa de novo, agora com o resultado." },
+            { title: "Modelo", text: "Lê o erro e pede para mudar um arquivo. O ciclo se repete." },
+            { title: "Fim", text: "O modelo responde sem pedir ferramenta, e o harness mostra a resposta a você." },
+          ],
+        },
+        { kind: "text", text: "Saber quem faz o quê diz onde pôr uma regra. “Não apague nada”, escrito nas instruções, muda o que o modelo tenta fazer. Uma regra de permissão muda o que o harness deixa acontecer, mesmo que o modelo se engane. Para um agente sozinho, ainda falta a [cerca](lesson:agent-in-a-fence), que fica por fora dos dois. E confira os limites: no kit da Anthropic que traz o mesmo ciclo do Claude Code, os tetos de voltas e de gasto vêm desligados." },
+        { kind: "text", text: "E o cérebro? Nesta etapa, o harness cuida de uma [sessão](glossary:session), e o cérebro é o que continua entre uma e outra: a [memória](lesson:memory-that-lasts), o [quadro](lesson:task-board) e a decisão de [quando começar](lesson:limit-is-a-wait). Os dois se encontram no texto: o que o cérebro guardou só chega ao modelo se o harness o puser no que ele lê." },
+        { kind: "text", text: "Essa divisão é a nossa. Cada autor põe o limite da palavra em um lugar:" },
+        {
+          kind: "list",
+          items: [
+            "Vivek Trivedy, da LangChain, chama de harness tudo o que não é o modelo. Assim, o cérebro também seria harness.",
+            "Birgitta Böckeler separa o harness que já vem no agente do que você monta em volta dele. O cérebro ficaria no segundo.",
+            "Em testes de IA, um harness de avaliação é outra coisa: a infraestrutura que roda os testes do começo ao fim.",
+          ],
+        },
+        { kind: "text", text: "Até “cérebro” muda de dono: a Databricks chama assim o modelo, e aqui ele é o que fica em volta. Ao ler um texto, veja primeiro o que o autor pôs dentro da palavra." },
+        { kind: "text", text: "Para quem já trabalha com backend (pode pular): o modelo é um serviço sem estado, e o harness é o cliente com um while. Enquanto a resposta trouxer um pedido de ferramenta, ele valida, executa, acrescenta o resultado à conversa e chama de novo. O ciclo por dentro é assunto da etapa [Agentes e código](stage:agents)." },
+      ],
+      standing: {
+        known: "O modelo pede, e um programa executa: a documentação da Anthropic diz isso do Claude, e a OpenAI descreve o mesmo ciclo no Codex, o seu agente de código. No Claude Code, quem aplica as regras de permissão é o programa, e não o modelo.",
+        simplified: "A separação não é tão limpa. Na API do Claude, algumas ferramentas, como a busca na web, rodam nos servidores da Anthropic, e não no seu programa. E, segundo a LangChain, produtos como o Claude Code e o Codex têm modelos que passaram por uma parte do treino já com o harness.",
+        debated: "Além do limite da palavra, quanto o harness pesa. Um estudo de dezembro de 2026 comparou três deles, com oito modelos e quatro conjuntos de testes: com o mesmo modelo, trocar o harness mudou pouco o acerto e muito mais o custo. Ele fala de agentes de código, e não de todo agente.",
+      },
+      sources: [CLAUDE_CODE, CLAUDE_CODE_TERMS, TOOL_USE, PERMISSIONS, AGENT_LOOP, CODEX_LOOP, HARNESS_ANATOMY, HARNESS_ENGINEERING, AGENT_EVALS, AI_HARNESS, HARNESS_TAX],
     },
     {
       id: "memory-that-lasts",
