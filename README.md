@@ -2,7 +2,7 @@
 
 A free site to learn in depth how artificial intelligence works: how a model is built, how it learns, how it answers and writes code, and how to use one well. It is a roadmap of fourteen stages, from "what is an LLM" to a small GPT built from scratch, written for a backend engineer who is new to the theory. The site is in Brazilian Portuguese.
 
-**Open it: <https://perceptron-teal.vercel.app>.** There is no account and no analytics. What you mark as done and the notes you write stay in your browser. The site is still being written: most stages are in preparation.
+**Open it: <https://perceptron-teal.vercel.app>.** There is no account and no analytics. What you mark as done and the notes you write stay in your browser. The site is still being written: stages 0 to 4 are whole, 5 to 9 have their curated content and no lessons yet, and 10 to 13 are in preparation.
 
 Made by [Daniel Silva](https://github.com/DanielSilva33).
 
@@ -18,7 +18,7 @@ To report an error, suggest a source or send a change: [`CONTRIBUTING.md`](CONTR
 
 What the site is and its limits: [`docs/SPEC.md`](docs/SPEC.md).
 
-So far: stages 0 to 4 whole, the look, the addresses, the gate, the content model, the roadmap, the stage pages and the module that saves the progress. On a stage page he marks what is done and writes a note; there is no control yet to export or import. The library lists every curated item with five filters. The glossary lists the terms with a search, and a term in a lesson opens it at that term. Both show a long list in pages.
+So far: stages 0 to 4 whole, why it matters and the curated content of stages 5 to 9, the look, the addresses, the gate, the content model, the roadmap, the stage pages and the module that saves the progress. On a stage page he marks what is done and writes a note; there is no control yet to export or import. The library lists every curated item with five filters. The glossary lists the terms with a search, and a term in a lesson opens it at that term. Both show a long list in pages.
 
 ## Run
 
