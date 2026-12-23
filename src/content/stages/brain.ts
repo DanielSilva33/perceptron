@@ -70,7 +70,7 @@ export const brain: Stage = {
         { kind: "text", text: "Sem outro lugar para isso, quem carrega tudo é você, que repete a mesma explicação a cada sessão. A saída é uma ideia só: o estado mora fora de quem trabalha. O agente pode parar a qualquer momento, e o próximo continua do ponto certo." },
         {
           kind: "diagram",
-          caption: "O que fica fora do agente, e volta para o próximo",
+          caption: "Siga o que foi decidido: o agente pode parar, e a memória chega ao próximo",
           steps: [
             { title: "Quadro", text: "Diz qual é a tarefa." },
             { title: "Agente", text: "Trabalha, e pode parar a qualquer momento." },
@@ -170,7 +170,7 @@ export const brain: Stage = {
         { kind: "text", text: "Como a busca por sentido funciona está na etapa [Memória e conhecimento](stage:memory). Aqui a pergunta é outra: como saber se a sua busca é boa? Compare com o mais simples que existe, o [grep](glossary:grep), que só procura um texto dentro dos arquivos. Se a sua busca não ganha dele em nada, não precisa existir." },
         {
           kind: "diagram",
-          caption: "Medir uma busca antes de melhorá-la",
+          caption: "Siga as perguntas: são as mesmas nas duas buscas, e por isso dá para comparar",
           steps: [
             { title: "Perguntas", text: "Escreva de 20 a 50, reais, cada uma com a resposta certa." },
             { title: "Grep", text: "Conte em quantas a resposta está entre os cinco primeiros." },
@@ -216,7 +216,7 @@ export const brain: Stage = {
         { kind: "text", text: "É como o empréstimo de uma biblioteca. O livro sai com um nome e uma data. Quem ainda está lendo renova. Se a data passa sem notícia, outra pessoa pode pegar. No quadro, isso é a [posse com prazo](glossary:claim), e quem a renova são os sinais de que a sessão está viva, não uma promessa do agente." },
         {
           kind: "diagram",
-          caption: "O caminho de uma tarefa",
+          caption: "Siga a tarefa: só você a libera, e só uma prova a termina",
           steps: [
             { title: "Proposta", text: "Um agente pode sugerir." },
             { title: "Pronta", text: "Só você libera, com o objetivo e o jeito de conferir." },
@@ -261,13 +261,12 @@ export const brain: Stage = {
         { kind: "text", text: "Você libera uma tarefa e vai dormir. O [agente](glossary:agent) roda comandos que ninguém leu, em uma máquina que guarda as suas chaves. Antes de deixá-lo sozinho, decida o que ele não alcança." },
         { kind: "text", text: "A versão mais simples já põe ordem no trabalho:" },
         {
-          kind: "diagram",
-          caption: "Uma tarefa sem ninguém ao lado, na versão simples",
-          steps: [
-            { title: "Cópia", text: "O programa copia o projeto para uma pasta nova." },
-            { title: "Ambiente limpo", text: "O agente começa sem as suas variáveis, onde pode haver senhas." },
-            { title: "Prazo", text: "Depois de 30 minutos, por exemplo, o programa o encerra." },
-            { title: "Entrega", text: "Só vale o que virou commit. Sem commit, nada foi entregue." },
+          kind: "list",
+          items: [
+            "Cópia: o programa copia o projeto para uma pasta nova.",
+            "Ambiente limpo: o agente começa sem as suas variáveis, onde pode haver senhas.",
+            "Prazo: depois de 30 minutos, por exemplo, o programa o encerra.",
+            "Entrega: só vale o que virou commit. Sem commit, nada foi entregue.",
           ],
         },
         { kind: "text", text: "Mas isso não é uma cerca. O agente ainda roda como você e pode abrir qualquer arquivo seu: a pasta nova é onde ele começa, não onde ele fica preso. A [cerca de verdade](glossary:sandbox) é imposta pelo sistema operacional, por um contêiner ou por uma máquina virtual, e fecha três lados:" },
@@ -278,6 +277,17 @@ export const brain: Stage = {
             ["Arquivos", "Abre e muda tudo o que você pode", "Lê o projeto e só grava na própria cópia"],
             ["Rede", "Vai a qualquer endereço", "Só vai aos endereços de uma lista"],
             ["Segredos", "Não recebe as suas variáveis, mas acha as chaves que estão em arquivos", "Nenhuma chave no projeto nem no ambiente"],
+          ],
+        },
+        {
+          kind: "diagram",
+          caption: "Siga as três tentativas: cada uma para em um lado da cerca, e o trabalho continua",
+          steps: [
+            { title: "Agente", text: "Trabalha sozinho, na própria cópia do projeto." },
+            { title: "Arquivos", text: "Tenta abrir um arquivo fora do projeto. O sistema recusa." },
+            { title: "Rede", text: "Tenta abrir uma página fora da lista. A conexão é barrada." },
+            { title: "Segredos", text: "Procura uma chave no projeto e no ambiente. Não há nenhuma." },
+            { title: "Entrega", text: "Termina a tarefa e faz o commit na própria cópia." },
           ],
         },
         { kind: "text", text: "Um lado só não basta. Com a rede aberta, o que ele lê pode sair. Com os arquivos abertos, ele pode escapar da cerca." },
@@ -300,7 +310,7 @@ export const brain: Stage = {
         { kind: "text", text: "“Todos os testes passam” é uma frase. O agente a escreve quando é verdade, e também quando não é. Antes de publicar, troque a frase por uma prova, que outro programa e outra sessão conferem." },
         {
           kind: "diagram",
-          caption: "Do agente até a publicação",
+          caption: "Siga o commit: o portão e o segundo leitor conferem a mesma versão",
           steps: [
             { title: "Commit", text: "O agente entrega uma versão exata, que não muda mais." },
             { title: "Portão", text: "Um programa testa essa versão em uma cópia limpa." },
@@ -446,7 +456,7 @@ export const brain: Stage = {
       ],
       standing: {
         known: "Um texto de fora pode mudar o que o modelo faz. A OWASP descreve esse risco e diz que não está claro se existe uma prevenção infalível. O que ela recomenda reduz o dano: menos acesso, um sim humano para o que é arriscado e texto de fora marcado como tal.",
-        simplified: "Uma boa cópia pede mais: ficar em outra máquina, cifrada, com a chave guardada também em outro lugar. E copiar à mão o arquivo de um banco em uso pode dar uma cópia estragada; o SQLite tem uma função própria para isso, que o Python também oferece.",
+        simplified: "Uma boa cópia pede mais: ficar em outra máquina, cifrada, com a chave guardada também em outro lugar. E copiar à mão o arquivo de um banco em uso pode dar uma cópia estragada, se alguém grava ou a energia cai no meio; o SQLite tem uma função própria para isso, que o Python também oferece.",
         debated: "Se vale confiar em um filtro de ordens escondidas. Simon Willison diz que barrar 95% dos ataques ainda é nota de reprovação: o perigo é juntar dados privados, texto de fora e um jeito de enviar. O nosso filtro de segredos, por exemplo, só conhece os formatos que lhe ensinamos.",
       },
       sources: [PROMPT_INJECTION, TRIFECTA, SANDBOX, EXCESSIVE_AGENCY, GITLAB, DATA_INTEGRITY, SQLITE_BACKUP, PYTHON_SQLITE],
