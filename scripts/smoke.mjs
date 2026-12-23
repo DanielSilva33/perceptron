@@ -581,7 +581,7 @@ async function lightWalk(browser, base) {
     if (e instanceof Blocked) throw e;
     fail(e instanceof Error ? e.message : String(e));
   });
-  console.log(`smoke: the light walk made ${count.made()} requests`);
+  console.log(`smoke: the light walk made ${count.made()} requests, without the browser's own for the icon`);
   return summary;
 }
 
