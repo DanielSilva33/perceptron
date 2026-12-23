@@ -28,16 +28,26 @@ To see the site, run `docker compose up --build` and open <http://127.0.0.1:7740
 |---|---|
 | `docker compose up --build` | the site on <http://127.0.0.1:7740>, this machine only |
 | `npm ci && npm run dev` | dev server, to change the code (Node 24) |
-| `ULTRON_PLAYWRIGHT=<path to playwright> scripts/check.sh` | the gate: clean install, types, lint, unit tests, build, the same build from only what Docker copies, the shared parts side by side, browser smoke. Prints each step's exit code, exits non-zero if any failed, and says which commit it checked. `--skip-npm-ci` reuses `node_modules` |
+| `ULTRON_PLAYWRIGHT=<path to playwright> scripts/check.sh` | the gate: clean install, types, lint, unit tests, build, the same build from only what Docker copies, the shared parts side by side, both walks of the browser smoke. Prints each step's exit code, exits non-zero if any failed, and says which commit it checked. `--skip-npm-ci` reuses `node_modules` |
 | `SHOT_DIR=<dir> npm run parts` | the shared parts side by side in every state, measured, and the library and the glossary (132 terms) with sample content. Also saves the screenshots; `parts.png` is [`docs/ui-parts.png`](docs/ui-parts.png) |
 | `COMMIT_SHA=$(git rev-parse HEAD) docker compose up --build` | the same site, and `/version.json` names the commit; without it, `unknown` |
-| `SMOKE_URL=http://127.0.0.1:7740/ npm run smoke` | the same smoke against a running site: the container, or any http or https address |
+| `npm run smoke` | the full walk of the browser smoke, against the local build in `dist/` |
+| `npm run smoke-light` | the light walk against the same build, with its requests counted by the server, and what it does when a host blocks it |
+| `SMOKE_URL=http://127.0.0.1:7740/ npm run smoke` | the full walk against a site that runs on this machine, as the container |
+| `SMOKE_URL=https://perceptron-teal.vercel.app/ npm run smoke` | the light walk against the public site, or any address that is not this machine |
 
-The parts and the smoke test need a Playwright install and Chrome. Without them the gate fails: a check that did not run is not a pass. The smoke starts the browser before it asks the site anything, and exits 2 when it does not start; any other failure is exit 1. `PERCEPTRON_CHROME=<path>` runs another Chrome, `PORT=<port>` serves the site under test there instead of on a free port, `SHOT_DIR=<dir>` saves screenshots.
+The smoke has two walks, and the address chooses:
+
+- **The full walk** is for this machine only (`localhost`, `127.*`, `[::1]`, `0.0.0.0`). It loads every page many times, at many widths: hundreds of requests in under a minute, which a host on the internet takes for an attack.
+- **The light walk** is for every other address, and nothing gives those the full one. It is one visitor on a desktop, then on a phone. Each loads the site once and then moves inside the page: the commit in `/version.json`, the security headers, every address of the menu with its title, a lesson from the index of its stage (desktop only: a phone has no index), the next page of the glossary, a search there, and a mark that is still there after one reload. A console error, a request to another host or a page wider than the screen fails it. It makes at most 60 requests in all and says how many it made. `SMOKE_WALK=light` takes it on this machine too.
+
+When the host answers the light walk with a security checkpoint (403 or 429 with `x-vercel-mitigated` or `retry-after`), it stops at once, says so in one line and exits 2. It does not try again, and nothing was learned about the site: wait some minutes before another run.
+
+The parts and the smoke test need a Playwright install and Chrome. Without them the gate fails: a check that did not run is not a pass. The smoke starts the browser before it asks the site anything, and exits 2 when it does not start, as when the host blocks it: the site was not judged. Any other failure is exit 1. `PERCEPTRON_CHROME=<path>` runs another Chrome, `PORT=<port>` serves the site under test there instead of on a free port, `SHOT_DIR=<dir>` saves screenshots.
 
 What the gate does by itself, so new content does not have to edit it:
 
-- The smoke runs its walks side by side: the two screens, where every page sits at six widths, and the index of every stage. It opens every stage in the menu, loads every image (lazy ones too), and expects the roadmap's empty state only while there are no stages. Stage pages that are still empty are counted in its summary, not failed.
+- The full walk of the smoke does its parts side by side: the two screens, where every page sits at six widths, and the index of every stage. It opens every stage in the menu, loads every image (lazy ones too), and expects the roadmap's empty state only while there are no stages. Stage pages that are still empty are counted in its summary, not failed.
 - It builds a second time in a folder with only what the `Dockerfile` copies and `.dockerignore` lets through, and the two sites must be equal. A new folder the build reads goes in both files.
 - It measures the shared parts in the browser (`scripts/parts.mjs`): one height, corner and spacing, and one look for hover, focus and disabled. The smoke measures the size, corner and spacing of controls, cards and pills again on every page. A part or a page that differs fails.
 - A test that did not run (`skip`, `only`, `todo`, no body), a test with no assertion, and a rule switched off by a comment all fail it. Vitest finds every `*.test.*` and `*.spec.*` file, and `vitest` can be imported only in those.
@@ -47,7 +57,7 @@ What the gate does by itself, so new content does not have to edit it:
 
 The site is live at <https://perceptron-teal.vercel.app>. Vercel builds it from each push to `main`, as `vercel.json` says: the lock file's packages, the Node of `engines` in `package.json` (the same major as the `Dockerfile`), static files only. `scripts/public.test.ts` fails when its headers are not those of `docker/security-headers.conf`, when the two Node versions differ, or when a file has a home folder, an e-mail address or a key in it.
 
-After a push, `/version.json` gives the commit that is live, and `SMOKE_URL=https://perceptron-teal.vercel.app/ npm run smoke` checks it. If the commit is `unknown`, the Vercel project does not expose its system environment variables to the build. The progress is saved per address, so the public site and the local one each keep their own.
+After a push, `/version.json` gives the commit that is live, and `SMOKE_URL=https://perceptron-teal.vercel.app/ npm run smoke` checks it with the light walk. If the commit is `unknown`, the Vercel project does not expose its system environment variables to the build. The progress is saved per address, so the public site and the local one each keep their own.
 
 ## Layout
 
