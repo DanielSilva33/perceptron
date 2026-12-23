@@ -382,7 +382,7 @@ def search(question):
 
 **Known: seen in code, or measured, with the limits said here**
 - The search numbers in 2.3. They come from one person's questions over one person's notes, in two small sets, some on builds that have changed since. They say nothing about anyone else's notes.
-- The seven mistakes: each was found in the code, in a log or in a review. The first six were mended; the mends of 5 and 6 were still waiting to land when this was written. The seventh is still true.
+- The seven mistakes: each was found in the code, in a log or in a review. The first six are mended. The seventh is still true.
 - That a meaning search can pay on a public benchmark: ai-memory publishes hit@5 going from 0.666 to 0.815 over 470 questions. Theirs, on conversations, not run by us.
 - The weight of a small brain: with no model of its own, the database used 66 MB of memory and the server 13 MB (one reading, in Ultron's README).
 
