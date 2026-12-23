@@ -30,6 +30,12 @@ it("draws a point where it happened, and its error down to what the model gives"
   expect(b?.querySelector("line")).toBeNull();
 });
 
+it("writes the name of a line that ends flat above it, and of any other beside its end", () => {
+  const el = render(<Plot plot={{ ...base, sameScale: false, lines: [{ label: "flat", points: [[0, 4], [4, 4]] }, { label: "up", points: [[0, 0], [4, 4]] }] }} />);
+  // Both end at the top right, 30 from the edge.
+  expect([...el.querySelectorAll(".plot-line text")].map((t) => Number(t.getAttribute("y")))).toEqual([24, 34]);
+});
+
 it.each([
   ["on the x axis", [500, 0], [-3, 0], [9, 0]],
   ["on the y axis", [0, 500], [0, -3], [0, 9]],

@@ -41,11 +41,14 @@ export function Plot({ plot: { caption, description, x, y, sameScale, lines, arr
         <text className="plot-name" x={WIDE - 8} y={zero.y + 16} textAnchor="end">{x}</text>
         <text className="plot-name" x={zero.x + 6} y={16}>{y}</text>
         {lines.map(({ label, points }, i) => {
-          const end = at(points[points.length - 1] ?? [0, 0]);
+          const last = points[points.length - 1] ?? [0, 0];
+          const end = at(last);
+          // A line that ends flat would run through its own name, so the name goes above it.
+          const flat = points.length > 1 && points[points.length - 2]?.[1] === last[1];
           return (
             <g key={i} className={cx("plot-line", i > 0 && "plot-second")}>
               <polyline points={points.map(at).map((p) => `${p.x},${p.y}`).join(" ")} />
-              <text x={end.x + (end.x > WIDE / 2 ? -10 : 10)} y={end.y + 4} textAnchor={end.x > WIDE / 2 ? "end" : "start"}>{label}</text>
+              <text x={end.x + (end.x > WIDE / 2 ? -10 : 10)} y={end.y + (flat ? -6 : 4)} textAnchor={end.x > WIDE / 2 ? "end" : "start"}>{label}</text>
             </g>
           );
         })}
