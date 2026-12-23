@@ -5,6 +5,7 @@ import { App } from "@/App";
 import { progress } from "@/lib/progress";
 import { href } from "@/lib/router";
 import { FULL, item, lesson } from "@/test/content";
+import { SAMPLE_TERMS } from "@/parts/sample";
 import { go, render, unmount } from "@/test/render";
 import { stage } from "@/test/stage";
 import { text } from "@/text";
@@ -384,6 +385,21 @@ describe("Library", () => {
   });
 });
 
+describe("Library, with many items", () => {
+  it("has the same pages, and a filter goes to the first", async () => {
+    const many = stage({ id: "many", number: 0, title: "Muitos", items: Array.from({ length: 60 }, (_, i) => ({ ...item(`n${i}`, false), language: i < 30 ? "en" : "pt" })) });
+    const el = render(<App stages={[many]} />);
+    const look = () => [window.location.hash, words(el.querySelector('main [role="status"]')), el.querySelector(".item")?.id];
+    await go("#/library?page=3");
+    expect(look()).toEqual(["#/library?page=3", "51 a 60 de 60 itens", "item-n50"]);
+    click([...el.querySelectorAll(".pages button")].find((b) => words(b) === "Anterior"));
+    expect(look()).toEqual(["#/library?page=2", "26 a 50 de 60 itens", "item-n25"]);
+    expect(document.activeElement).toBe(el.querySelector('main [role="status"]'));
+    change([...el.querySelectorAll(".library-filters select")][2] ?? null, "pt");
+    expect(look()).toEqual(["#/library?language=pt", "1 a 25 de 30 itens (60 ao todo)", "item-n30"]);
+  });
+});
+
 describe("Glossary", () => {
   const TERMS = [{ id: "token", term: "Token", definition: "Pedaço de texto." }, { id: "llm", term: "LLM", definition: "Prevê o próximo [token](glossary:token)." }, { id: "ai", term: "IA", definition: "Área." }];
   const names = (el: Element) => [...el.querySelectorAll("dt")].map(words);
@@ -444,5 +460,56 @@ describe("Glossary", () => {
     expect(window.location.hash).toBe(href.glossary);
     expect(names(el)).toHaveLength(3);
     expect(document.activeElement).toBe(field);
+  });
+
+  describe("with 132 terms", () => {
+    const press = (el: Element, name: string) => click([...el.querySelectorAll(".pages button")].find((b) => (b.getAttribute("aria-label") ?? words(b)) === name));
+    const look = (el: Element) => [window.location.hash, words(el.querySelector(".glossary-count")), names(el)[0], words(el.querySelector(".pages [aria-current]"))];
+
+    it("shows a page at a time, and goes to the top of the list with each", async () => {
+      const el = render(<App stages={STAGES} terms={SAMPLE_TERMS} />);
+      await go(href.glossary);
+      expect(look(el)).toEqual(["#/glossary", "1 a 25 de 132 termos", "Termo 001", "1"]);
+      expect([...el.querySelectorAll(".pages option")].map(words)).toEqual(["10", "25", "50", "100"]);
+      press(el, "Próxima");
+      expect(look(el)).toEqual(["#/glossary?page=2", "26 a 50 de 132 termos", "Termo 026", "2"]);
+      expect(document.activeElement).toBe(el.querySelector(".glossary-count"));
+      press(el, "Página 6");
+      expect(look(el)).toEqual(["#/glossary?page=6", "126 a 132 de 132 termos", "Termo 126", "6"]);
+      expect([...el.querySelectorAll(".pages button:disabled")].map(words)).toEqual(["Próxima"]);
+      press(el, "Anterior");
+      expect(names(el)[0]).toBe("Termo 101");
+    });
+
+    it("keeps the first term he sees with another size, and goes to the first page with a search", async () => {
+      const el = render(<App stages={STAGES} terms={SAMPLE_TERMS} />);
+      await go("#/glossary?page=3");
+      change(el.querySelector(".pages select"), "10");
+      expect(look(el)).toEqual(["#/glossary?page=6&size=10", "51 a 60 de 132 termos", "Termo 051", "6"]);
+      change(el.querySelector('input[type="search"]'), "termo 0");
+      expect(look(el)).toEqual(["#/glossary?size=10&q=termo+0", "1 a 10 de 99 termos (132 ao todo)", "Termo 001", "1"]);
+      change(el.querySelector('input[type="search"]'), "termo 13");
+      expect([words(el.querySelector(".glossary-count")), el.querySelector(".pages")]).toEqual(["3 de 132 termos", null]);
+    });
+
+    it("opens the page of the term a link goes to, and leaves it when he asks for another", async () => {
+      const el = render(<App stages={STAGES} terms={SAMPLE_TERMS} />);
+      await go(href.term("term-090"));
+      expect(look(el)).toEqual(["#/glossary/term-090", "76 a 100 de 132 termos", "Termo 076", "4"]);
+      expect(document.activeElement?.id).toBe("term-term-090");
+      press(el, "Página 1");
+      expect(look(el)).toEqual(["#/glossary/term-090?page=1", "1 a 25 de 132 termos", "Termo 001", "1"]);
+      change(el.querySelector('input[type="search"]'), "termo");
+      expect(names(el)[0]).toBe("Termo 001");
+    });
+
+    it("has no pages while the list fits in the smallest one, and only a size to choose when it fits in one", async () => {
+      const el = render(<App stages={STAGES} terms={SAMPLE_TERMS.slice(0, 10)} />);
+      await go(href.glossary);
+      expect(el.querySelector(".pages")).toBeNull();
+      unmount();
+      const more = render(<App stages={STAGES} terms={SAMPLE_TERMS.slice(0, 11)} />);
+      expect([words(more.querySelector(".glossary-count")), more.querySelectorAll(".pages button:disabled").length]).toEqual(["11 termos", 2]);
+    });
   });
 });

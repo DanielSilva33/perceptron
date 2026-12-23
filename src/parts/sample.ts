@@ -1,5 +1,5 @@
 // Made-up content for scripts/parts.mjs: the site itself never loads it. The links go to example.org on purpose.
-import type { ContentItem, Stage } from "@/content";
+import type { ContentItem, Stage, Term } from "@/content";
 import { ITEM_TYPES, LANGUAGES, LEVELS } from "@/content/types";
 
 const items = (stage: string, n: number): ContentItem[] => Array.from({ length: n }, (_, i) => ({
@@ -24,11 +24,17 @@ const stage = (id: string, number: number, title: string, n: number): Stage => (
 
 export const SAMPLE: readonly Stage[] = [stage("one", 0, "Primeira etapa", 6), stage("two", 1, "Segunda etapa", 5), stage("three", 2, "Terceira etapa", 0)];
 
+/** As many as the glossary may have one day, in alphabetical order: "Termo 001" to "Termo 132". */
+export const SAMPLE_TERMS: readonly Term[] = Array.from({ length: 132 }, (_, i) => {
+  const n = String(i + 1).padStart(3, "0");
+  return { id: `term-${n}`, term: `Termo ${n}`, definition: `Uma frase que explica o termo ${n}, do tamanho das que o glossário tem.` };
+});
+
 /** The words of the page with the parts. */
 export const words = {
   title: "Shared parts, side by side",
   states: { rest: "Rest", hover: "Hover", focus: "Focus", on: "On", disabled: "Disabled" },
   none: "–",
-  parts: { button: "Button", link: "ButtonLink", check: "Check", select: "Select", field: "TextField", area: "TextArea", menu: "MenuItem", menuDone: "MenuItem, done", cardLink: "CardLink", card: "Card", pill: "Pill", pillNew: "Pill, new" },
+  parts: { button: "Button", link: "ButtonLink", check: "Check", select: "Select", field: "TextField", area: "TextArea", menu: "MenuItem", menuDone: "MenuItem, done", cardLink: "CardLink", card: "Card", pill: "Pill", pillNew: "Pill, new", pages: "Pages" },
   sample: "Exemplo",
 };

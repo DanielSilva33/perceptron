@@ -1,9 +1,9 @@
 // Parts: every shared part of src/ui side by side in a real Chrome, at rest, under the mouse, with the focus, on and
-// disabled. They must have one size, one corner, one spacing and one look per state. Then the library, with sample
-// content, in the same browser: the site may have no curated item yet, and the filters must work before it does.
+// disabled. They must have one size, one corner, one spacing and one look per state. Then the library and
+// the glossary, with sample content, in the same browser: the filters and the pages must work before the site has enough for them.
 //
 //   ULTRON_PLAYWRIGHT=<path to playwright> node scripts/parts.mjs
-//   SHOT_DIR=<dir>     also saves the screenshots: parts.png, and the library at both widths
+//   SHOT_DIR=<dir>     also saves the screenshots: parts.png, and the library and the glossary at both widths
 //   PORT, PERCEPTRON_CHROME  as in smoke.mjs; a port that is taken gives the next one
 //
 // It builds parts.html in a temporary folder. The site's own build does not have it.
@@ -103,6 +103,86 @@ async function library(page, base, screen) {
   check((await items.count()) === all && (await at()) === "#/library", `${screen}: clearing the filters does not show everything`);
 }
 
+/** 132 terms in pages: with the mouse and the keyboard, after a load and the way back, with a search, and from a link to one. */
+async function glossary(page, base, screen) {
+  const first = page.locator(".glossary .term dt").first();
+  const count = page.locator(".glossary-count");
+  const pages = page.getByRole("navigation", { name: "Páginas" });
+  const button = (name) => pages.getByRole("button", { name, exact: true });
+  const size = pages.getByLabel("Por página", { exact: true });
+  const fits = async (why) => {
+    for (const odd of await oddOnes(page)) check(false, `${screen} glossary, ${why}: ${odd}`);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    check(over <= 0, `${screen} glossary, ${why}: ${over} px wider than the screen`);
+  };
+  const shows = async (why, said, term, query) => {
+    await page.waitForFunction((s) => document.querySelector(".glossary-count")?.textContent === s, said, { timeout: 2000 })
+      .catch(async () => check(false, `${screen}, ${why}: the glossary says "${await count.textContent()}", not "${said}"`));
+    check((await first.textContent()) === term, `${screen}, ${why}: the first term is ${await first.textContent()}, not ${term}`);
+    const hash = await page.evaluate(() => globalThis.location.hash);
+    check(hash === `#/glossary${query}`, `${screen}, ${why}: the address is ${hash}`);
+  };
+  const onTop = async (why) => {
+    const { focus, top, bar } = await page.evaluate(() => ({
+      focus: document.activeElement?.className ?? "", top: document.querySelector(".glossary-count").getBoundingClientRect().top,
+      bar: globalThis.innerWidth <= 760 ? document.querySelector(".side").getBoundingClientRect().bottom : 0,
+    }));
+    check(focus.includes("glossary-count") && top >= bar && top < 400, `${screen}, ${why}: he is not at the top of the list: the focus is on "${focus}" and the count at ${top} px`);
+  };
+
+  await page.goto(`${base}#/glossary`);
+  await shows("at first", "1 a 25 de 132 termos", "Termo 001", "");
+  check((await size.inputValue()) === "25" && await button("Anterior").isDisabled(), `${screen}: the glossary does not start at the first page of 25`);
+  await button("Próxima").click();
+  await shows("the next page", "26 a 50 de 132 termos", "Termo 026", "?page=2");
+  await onTop("the next page");
+  await pages.scrollIntoViewIfNeeded();
+  await fits("page 2");
+  if (SHOTS) await page.screenshot({ path: join(SHOTS, `${screen}-glossary-pages.png`) });
+
+  // With the keyboard: from one control to the next, in the order they are seen.
+  await button("Anterior").focus();
+  for (const name of ["Próxima", "Página 1", "Página 2", "Página 3"]) {
+    await page.keyboard.press("Tab");
+    check(await button(name).evaluate((e) => e === document.activeElement && globalThis.getComputedStyle(e).outlineStyle === "solid"), `${screen}: Tab does not go to "${name}" with a ring on it`);
+  }
+  await page.keyboard.press("Enter");
+  await shows("page 3 with the keyboard", "51 a 75 de 132 termos", "Termo 051", "?page=3");
+  await onTop("page 3 with the keyboard");
+
+  await size.focus();
+  await size.selectOption("10");
+  await shows("10 for each page", "51 a 60 de 132 termos", "Termo 051", "?page=6&size=10");
+  check(await size.evaluate((e) => e === document.activeElement && e.getBoundingClientRect().bottom <= globalThis.innerHeight), `${screen}: another size takes the choice from under his hand`);
+  const numbers = await pages.locator("li").allTextContents();
+  check(numbers.join(" ") === "1 … 5 6 7 … 14", `${screen}: 14 pages show as ${numbers.join(" ")}`);
+  const { width, height } = page.viewportSize();
+  // The smallest phone too: the sizes are the ones of a phone there.
+  for (const at of screen === "phone" ? [320, width] : [width]) {
+    await page.setViewportSize({ width: at, height });
+    await fits(`14 pages at ${at} px`);
+    if (SHOTS) await pages.screenshot({ path: join(SHOTS, `${screen}-pages-${at}.png`) });
+  }
+  await page.reload();
+  await shows("after a load", "51 a 60 de 132 termos", "Termo 051", "?page=6&size=10");
+  await page.evaluate(() => { globalThis.location.hash = "#/library"; });
+  await page.locator(".library").waitFor();
+  await page.goBack();
+  await shows("on the way back", "51 a 60 de 132 termos", "Termo 051", "?page=6&size=10");
+
+  await page.getByRole("searchbox").fill("termo 1");
+  await shows("a search", "1 a 10 de 33 termos (132 ao todo)", "Termo 100", "?size=10&q=termo+1");
+  await page.getByRole("searchbox").fill("termo 13");
+  await shows("a search with one page", "3 de 132 termos", "Termo 130", "?size=10&q=termo+13");
+  check(!(await pages.isVisible()), `${screen}: three terms have pages`);
+
+  await page.goto(`${base}#/glossary/term-090`);
+  await shows("a link to a term", "76 a 100 de 132 termos", "Termo 076", "/term-090");
+  check(await page.locator("#term-term-090").evaluate((e) => e === document.activeElement && e.getBoundingClientRect().top >= 0 && e.getBoundingClientRect().bottom <= globalThis.innerHeight), `${screen}: a link to a term does not go to it on its page`);
+  await button("Página 1").click();
+  await shows("the first page, from a term", "1 a 25 de 132 termos", "Termo 001", "/term-090?page=1");
+}
+
 const dir = mkdtempSync(join(tmpdir(), "perceptron-parts-"));
 let server, browser;
 try {
@@ -121,6 +201,8 @@ try {
     open(1240, 900).then((p) => sideBySide(p, base)),
     open(1440, 900).then((p) => library(p, base, "desktop")),
     open(390, 844).then((p) => library(p, base, "phone")),
+    open(1440, 900).then((p) => glossary(p, base, "desktop")),
+    open(390, 844).then((p) => glossary(p, base, "phone")),
   ]);
   for (const r of runs) if (r.status === "rejected") check(false, r.reason instanceof Error ? r.reason.message : String(r.reason));
 } catch (e) {
@@ -130,5 +212,5 @@ try {
   await server?.close();
   rmSync(dir, { recursive: true, force: true });
 }
-if (failures === 0) console.log("parts: ok, one size, corner, spacing and look per state; the library filters at 2 widths");
+if (failures === 0) console.log("parts: ok, one size, corner, spacing and look per state; the library filters and the glossary has its pages at 2 widths");
 process.exit(failures === 0 ? 0 : 1);

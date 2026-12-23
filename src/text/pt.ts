@@ -1,6 +1,12 @@
 // Every word the site shows, in Brazilian Portuguese. A second language is a file of the type `Text` beside this one.
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
+/** How much of a list shows: all of it, what a search or a filter found, or one page (`from` and `to`) of either. */
+const counted = (one: string, many: string) => (shown: number, total: number, { from, to }: { from: number; to: number }) => {
+  if (to - from < shown) return `${from + 1} a ${to} de ${plural(shown, one, many)}${shown === total ? "" : ` (${total} ao todo)`}`;
+  return shown === total ? plural(total, one, many) : `${shown} de ${plural(total, one, many)}`;
+};
+
 const minutes = (n: number) => {
   if (n < 60) return `${n} min`;
   return n % 60 === 0 ? `${n / 60} h` : `${Math.floor(n / 60)} h ${n % 60} min`;
@@ -103,6 +109,16 @@ export const pt = {
     essential: "Essencial",
     extra: "Extra",
   },
+  /** The pages of a long list. */
+  pages: {
+    name: "Páginas",
+    previous: "Anterior",
+    next: "Próxima",
+    number: (n: number) => `Página ${n}`,
+    /** In place of the numbers left out. */
+    gap: "…",
+    size: "Por página",
+  },
   library: {
     lead: "Aulas, vídeos, artigos e papers de todas as etapas, em uma lista só.",
     empty: {
@@ -114,7 +130,7 @@ export const pt = {
     /** The option of each filter that filters nothing. */
     all: { stage: "Todas", type: "Todos", language: "Todos", level: "Todos", done: "Todas" },
     values: { type: itemType, language, level, done: { no: "A fazer", yes: "Concluído" } },
-    count: (shown: number, total: number) => (shown === total ? plural(total, "item", "itens") : `${shown} de ${plural(total, "item", "itens")}`),
+    count: counted("item", "itens"),
     clear: "Limpar os filtros",
     none: {
       title: "Nenhum item com estes filtros",
@@ -131,7 +147,7 @@ export const pt = {
     },
     search: "Buscar um termo",
     example: "Ex.: token",
-    count: (shown: number, total: number) => (shown === total ? plural(total, "termo", "termos") : `${shown} de ${plural(total, "termo", "termos")}`),
+    count: counted("termo", "termos"),
     none: {
       title: (search: string) => `Nenhum termo com “${search}”`,
       body: "Tente só uma parte da palavra ou o nome em inglês, ou limpe a busca para ver todos.",

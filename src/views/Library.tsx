@@ -3,17 +3,19 @@ import { ContentCard } from "@/components/ContentCard";
 import { Page } from "@/components/Page";
 import type { Stage } from "@/content";
 import { choices, entries, filter, FILTERS, NO_FILTERS, readFilters, wayOut, type Filter, type Filters } from "@/lib/library";
+import { pagingQuery, readPaging } from "@/lib/pages";
 import { useProgress } from "@/lib/progress";
 import { setQuery, useQuery } from "@/lib/router";
 import { text } from "@/text";
-import { Button, EmptyState, Select } from "@/ui";
+import { Button, EmptyState, Pages, Select } from "@/ui";
 import "./Library.css";
 
 const t = text.library;
 
-/** Every curated item, and the filters, which live in the address: a load, a bookmark or the way back keeps them. */
+/** Every curated item, and the filters and pages, which live in the address: a load, a bookmark or the way back keeps them. */
 export function Library({ stages }: { stages: readonly Stage[] }) {
-  const filters = readFilters(useQuery(), stages);
+  const query = useQuery();
+  const filters = readFilters(query, stages);
   const { state } = useProgress();
   const count = useRef<HTMLParagraphElement>(null);
 
@@ -38,12 +40,15 @@ export function Library({ stages }: { stages: readonly Stage[] }) {
     const s = stages.find((one) => one.id === value);
     return s ? text.stage.numbered(s.number, s.title) : value;
   };
+  // Another list starts at its first page.
+  const choose = (next: Filters) => setQuery({ ...next, page: "" });
   // A button that takes a filter off goes away with it, so the focus goes to what changed.
   const take = (next: Filters) => {
-    setQuery(next);
+    choose(next);
     count.current?.focus();
   };
   const shown = filter(all, filters, made.done);
+  const paging = readPaging(query, shown.length);
   const out = shown.length === 0 ? wayOut(all, filters, made.done) : [];
   return (
     <Page wide title={text.nav.library} lead={t.lead}>
@@ -56,16 +61,16 @@ export function Library({ stages }: { stages: readonly Stage[] }) {
               all={t.all[f]}
               options={values[f].map((value) => ({ value, label: name(f, value) }))}
               value={filters[f]}
-              onChange={(value) => setQuery({ ...filters, [f]: value })}
+              onChange={(value) => choose({ ...filters, [f]: value })}
             />
           ))}
         </div>
         <div className="library-count">
-          <p ref={count} tabIndex={-1} role="status">{t.count(shown.length, all.length)}</p>
+          <p ref={count} tabIndex={-1} className="pages-top" role="status">{t.count(shown.length, all.length, paging)}</p>
           <Button disabled={FILTERS.every((f) => filters[f] === "")} onClick={() => take(NO_FILTERS)}>{t.clear}</Button>
         </div>
         {shown.length > 0 ? (
-          <ul className="library-list">{shown.map(({ stage, item }) => <ContentCard key={item.id} item={item} from={stage} />)}</ul>
+          <ul className="library-list">{shown.slice(paging.from, paging.to).map(({ stage, item }) => <ContentCard key={item.id} item={item} from={stage} />)}</ul>
         ) : (
           <EmptyState
             title={t.none.title}
@@ -78,6 +83,7 @@ export function Library({ stages }: { stages: readonly Stage[] }) {
             <p>{out.length > 0 ? t.none.one : t.none.many}</p>
           </EmptyState>
         )}
+        <Pages paging={paging} top={count} onChange={(page, size) => setQuery(pagingQuery(page, size))} />
       </div>
     </Page>
   );

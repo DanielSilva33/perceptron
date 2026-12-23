@@ -23,10 +23,10 @@ function Field({ id, label, children }: { id: string; label: string; children: R
   );
 }
 
-/** One choice among a few, or none: `all` is the option for none, and its value is "". */
+/** One choice among a few. With `all`, or none: it is the option for none, and its value is "". */
 export function Select({ label, all, options, value, onChange, disabled }: {
   label: string;
-  all: string;
+  all?: string;
   options: readonly { value: string; label: string }[];
   value: string;
   onChange: (value: string) => void;
@@ -36,8 +36,8 @@ export function Select({ label, all, options, value, onChange, disabled }: {
   return (
     <Field id={id} label={label}>
       <span className="select">
-        <select id={id} className="control" value={value} data-set={value !== "" || undefined} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
-          <option value="">{all}</option>
+        <select id={id} className="control" value={value} data-set={(all !== undefined && value !== "") || undefined} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
+          {all !== undefined && <option value="">{all}</option>}
           {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
         <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" /></svg>

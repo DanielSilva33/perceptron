@@ -1,6 +1,7 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useRef, type ReactNode } from "react";
 import { Page } from "@/components/Page";
-import { Button, ButtonLink, Card, CardLink, Check, MenuItem, Pill, Select, TextArea, TextField } from "@/ui";
+import { readPaging } from "@/lib/pages";
+import { Button, ButtonLink, Card, CardLink, Check, MenuItem, Pages, Pill, Select, TextArea, TextField } from "@/ui";
 import { words } from "./sample";
 import "./Parts.css";
 
@@ -12,7 +13,7 @@ const ICON = "M3.5 3.5h9v9h-9z";
 
 /** Every shared part in every state it has. Hover and focus are the browser's own: scripts/parts.mjs turns them on.
  * A card that is no link takes the focus when an address opens the page at it. */
-const PARTS: Record<keyof typeof words.parts, { has: readonly State[]; draw: (on: boolean, disabled: boolean) => ReactNode }> = {
+const PARTS: Record<Exclude<keyof typeof words.parts, "pages">, { has: readonly State[]; draw: (on: boolean, disabled: boolean) => ReactNode }> = {
   button: { has: ["rest", "hover", "focus", "disabled"], draw: (_, disabled) => <Button disabled={disabled}>{w}</Button> },
   link: { has: ["rest", "hover", "focus"], draw: () => <ButtonLink href="#">{w}</ButtonLink> },
   check: { has: STATES, draw: (on, disabled) => <Check name={w} checked={on} disabled={disabled} onChange={nothing}>{w}</Check> },
@@ -28,6 +29,7 @@ const PARTS: Record<keyof typeof words.parts, { has: readonly State[]; draw: (on
 };
 
 export function Parts() {
+  const top = useRef<HTMLElement>(null);
   return (
     <Page wide title={words.title}>
       <div className="parts">
@@ -43,6 +45,9 @@ export function Parts() {
             ))}
           </Fragment>
         ))}
+        {/* Made of the parts above, so it has no states of its own; it is measured with them. */}
+        <span className="parts-head">{words.parts.pages}</span>
+        <div className="parts-row"><Pages paging={readPaging(new URLSearchParams("page=7&size=10"), 132)} top={top} onChange={nothing} /></div>
       </div>
     </Page>
   );
