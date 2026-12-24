@@ -8,7 +8,8 @@
 // it, and the tag cuts no title. A term in a lesson opens the glossary at it, and every control and card on a page has one size,
 // corner and spacing. Every page is in the middle of the space beside the menu, and a stage has its index where both fit; each
 // entry goes to its part, and the one being read follows the scroll. Every lesson shows a drawing, and the words in it fit, are
-// apart and are not too small. New stages need no change here.
+// apart and are not too small. In the library a filter, a mark and the way to the stage work on the real content, and what he
+// marks and writes in a stage is there after a load and counted on the roadmap. New stages need no change here.
 //
 //   ULTRON_PLAYWRIGHT=<path to playwright> node scripts/smoke.mjs     serves dist/
 //   PORT=<port>                                                       serves it there; default: a free port
@@ -25,6 +26,7 @@
 // Exit 0: all is right. 2: the site was not judged, because the browser did not start or the host blocked the light walk.
 // 1: any other failure.
 import { mkdirSync } from "node:fs";
+import { availableParallelism } from "node:os";
 import { preview } from "vite";
 import { launch } from "./chromium.mjs";
 import { isLight } from "./host.ts";
@@ -514,6 +516,78 @@ async function index(page, base, stages) {
   }
 }
 
+/** The library with the real content: a filter shows only its own, and an item marked there is marked in its stage and after a load. */
+async function library(page, base, stages) {
+  await load(page, `${base}#/library`);
+  await h1(page, "Biblioteca");
+  if (stages.length === 0) return;
+  const items = page.locator(".library-list > li");
+  const pick = (name, option) => page.getByLabel(name, { exact: true }).selectOption({ label: option });
+  const fits = async (why) => {
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    check(over <= 0, `the library ${why}: ${over} px wider than the screen`);
+    for (const odd of await oddOnes(page)) fail(`the library ${why}: ${odd}`);
+  };
+  const all = await page.locator(".library-count p").textContent();
+  await pick("Tipo", "Vídeo");
+  await page.waitForFunction((was) => document.querySelector(".library-count p").textContent !== was, all);
+  const others = await items.evaluateAll((rows) => rows.filter((r) => ![...r.querySelectorAll(".pill")].some((p) => p.textContent === "Vídeo")).map((r) => r.querySelector("h2").textContent));
+  check((await items.count()) > 0 && others.length === 0, `the library shows ${await items.count()} videos, and these are not: ${others.join("; ")}`);
+  await fits("with a filter");
+  await page.getByRole("button", { name: "Limpar os filtros" }).click();
+  check((await page.locator(".library-count p").textContent()) === all, "clearing the filters does not bring every item back");
+
+  const id = await items.first().getAttribute("id");
+  const mark = page.locator(`[id="${id}"]`).getByRole("checkbox");
+  await mark.check();
+  await items.first().locator('a[href^="#/stages/"]').click();
+  await page.locator(".stage").waitFor();
+  check(await mark.isChecked(), `${id} is marked in the library and not in its stage`);
+  await load(page, `${base}#/library?done=yes`);
+  const done = await items.evaluateAll((rows) => rows.map((r) => r.id).join());
+  check(done === id, `with ${id} marked, the library lists as done "${done}"`);
+  await fits("with what is done");
+  await mark.uncheck();
+  await load(page, `${base}#/library?done=yes`);
+  check((await items.count()) === 0 && await page.locator(".empty-state").isVisible(), "a mark taken back in the library is there after a load");
+}
+
+/** What he does at the end of a stage stays: the exercise, a question with its answer open, and a note. The roadmap counts the marks. */
+async function keeps(page, base, stages) {
+  const total = async () => {
+    await load(page, base);
+    return (await page.locator(".roadmap-total p.muted").textContent()).split(" ")[0];
+  };
+  for (const s of stages) {
+    await load(page, base + s.hash);
+    const question = page.locator(".stage-list > li:has(.question)").first();
+    if ((await question.count()) === 0) continue;
+    const answer = question.locator('[id^="answer-"]');
+    check(!(await answer.isVisible()), `${s.hash}: an answer shows before he asks`);
+    await question.getByRole("button", { name: "Ver a resposta" }).click();
+    check(await answer.isVisible(), `${s.hash}: the answer does not open`);
+    await question.getByRole("button", { name: "Esconder a resposta" }).click();
+    check(!(await answer.isVisible()), `${s.hash}: the answer does not close`);
+    const marks = [question.getByRole("checkbox"), page.getByRole("checkbox", { name: /^Exercício concluído/ })];
+    const note = page.getByRole("textbox", { name: "Suas notas" });
+    for (const mark of marks) await mark.check();
+    await note.fill("Uma nota de teste.");
+    await load(page, base + s.hash);
+    for (const mark of marks) check(await mark.isChecked(), `${s.hash}: a mark is lost after a load`);
+    check((await note.inputValue()) === "Uma nota de teste.", `${s.hash}: the note is lost after a load`);
+    check((await page.locator(".stage-head").textContent()).includes(`${marks.length} de `), `${s.hash}: the head of the stage does not count ${marks.length} marks`);
+    const counted = await total();
+    check(counted === String(marks.length), `the roadmap counts ${counted} steps for ${marks.length} marks`);
+    await page.goto(base + s.hash);
+    for (const mark of marks) await mark.uncheck();
+    await note.fill("");
+    const left = await total();
+    check(left === "0", `the roadmap counts ${left} steps with every mark taken back`);
+    return;
+  }
+  check(stages.length === 0, "no stage has a question, so nothing tried a mark or a note");
+}
+
 const NOTICE = "Seu progresso não está sendo salvo";
 
 /** The roadmap goes on from what he marked, whatever he opened, before and after a load; and nobody is told of a problem there is not. */
@@ -568,31 +642,55 @@ async function blockedStorage(page, base, stages) {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${page.viewportSize().width}-blocked.png` });
 }
 
+/** Does `work` on each of `all`, a few at a time so the machine is not the one that is late. Each runs to its end, whatever happens to the others. */
+async function beside(all, work) {
+  const runs = [];
+  const left = [...all];
+  const worker = async () => {
+    for (let one = left.shift(); one; one = left.shift()) runs.push(...await Promise.allSettled([work(one)]));
+  };
+  await Promise.all(Array.from({ length: Math.max(2, Math.min(8, availableParallelism() - 2)) }, worker));
+  return runs;
+}
+
 async function fullWalk(browser, base) {
   let summary;
   const commit = await version(base);
   await licences(base);
-  // Each screen has its own storage, so they run side by side; both run to their end, whatever happens to the other.
-  const beside = [middle, index].map(async (walk) => {
-    const page = await open(browser, base, "desktop");
-    await walk(page, base, await openStages(page, base));
-    await page.context().close();
-  });
-  const runs = await Promise.allSettled([...beside, ...Object.entries({ desktop, phone }).map(async ([screen, walk]) => {
+  // Each walk has a page with its own storage, so none sees the marks of another and they run side by side.
+  const walks = [
+    // The index is the longest walk, so its stages are dealt out.
+    ...[0, 1, 2, 3, 4].map((part) => ["desktop", (page, stages) => index(page, base, stages.filter((_, i) => i % 5 === part))]),
+    ...Object.keys(SCREENS).map((screen) => [screen, (page, stages) => news(page, base, stages)]),
+    ["desktop", (page, stages) => middle(page, base, stages)],
+    ["desktop", (page, stages) => menuTitles(page, base, stages)],
+    ...Object.entries({ desktop, phone }).flatMap(([screen, first]) => [
+      [screen, async (page, stages) => {
+        const emptyStages = await everyPage(page, base, screen, stages);
+        await first(page, base, stages);
+        summary = `${PAGES.length} pages and ${stages.length} stages (${emptyStages} still empty) at ${Object.keys(SCREENS).length} widths, ${base} built from ${commit}`;
+      }],
+      [screen, async (page, stages) => {
+        await cards(page, base, stages);
+        await study(page, base, stages);
+        await goesOn(page, base, stages);
+      }],
+      [screen, async (page, stages) => {
+        await terms(page, base, stages);
+        await library(page, base, stages);
+        await keeps(page, base, stages);
+        await blockedStorage(page, base, stages);
+      }],
+    ]),
+  ];
+  const runs = await beside(walks, async ([screen, walk]) => {
     const page = await open(browser, base, screen);
-    const stages = await openStages(page, base);
-    const emptyStages = await everyPage(page, base, screen, stages);
-    await walk(page, base, stages);
-    await cards(page, base, stages);
-    if (screen === "desktop") await menuTitles(page, base, stages);
-    await study(page, base, stages);
-    await news(page, base, stages);
-    await terms(page, base, stages);
-    await goesOn(page, base, stages);
-    await blockedStorage(page, base, stages);
-    await page.context().close();
-    summary = `${PAGES.length} pages and ${stages.length} stages (${emptyStages} still empty) at ${Object.keys(SCREENS).length} widths, ${base} built from ${commit}`;
-  })]);
+    try {
+      await walk(page, await openStages(page, base));
+    } finally {
+      await page.context().close();
+    }
+  });
   for (const r of runs) if (r.status === "rejected") fail(r.reason instanceof Error ? r.reason.message : String(r.reason));
   return summary;
 }

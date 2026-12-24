@@ -30,9 +30,11 @@ To see the site, run `docker compose up --build` and open <http://127.0.0.1:7740
 | `npm ci && npm run dev` | dev server, to change the code (Node 24) |
 | `ULTRON_PLAYWRIGHT=<path to playwright> scripts/check.sh` | the gate: clean install, types, lint, unit tests, build, the same build from only what Docker copies, the shared parts side by side, both walks of the browser smoke. Prints each step's exit code, exits non-zero if any failed, and says which commit it checked. `--skip-npm-ci` reuses `node_modules` |
 | `SHOT_DIR=<dir> npm run parts` | the shared parts side by side in every state, measured, and the library and the glossary (132 terms) with sample content. Also saves the screenshots; `parts.png` is [`docs/ui-parts.png`](docs/ui-parts.png) |
+| `SHOT_DIR=<dir> npm run smoke` | the full walk, which also saves every page at both widths; [`docs/pages/`](docs/pages) has some of them, new, begun again and done |
 | `COMMIT_SHA=$(git rev-parse HEAD) docker compose up --build` | the same site, and `/version.json` names the commit; without it, `unknown` |
 | `npm run smoke` | the full walk of the browser smoke, against the local build in `dist/` |
 | `npm run smoke-light` | the light walk against the same build, with its requests counted by the server, and what it does when a host blocks it |
+| `node scripts/links.mjs` | opens every outside address of the site and lists the ones that did not open or do not show the title we give them, to look at by hand. Needs the internet, so the gate does not run it |
 | `SMOKE_URL=http://127.0.0.1:7740/ npm run smoke` | the full walk against a site that runs on this machine, as the container |
 | `SMOKE_URL=https://perceptron-teal.vercel.app/ npm run smoke` | the light walk against the public site, or any address that is not this machine |
 
@@ -47,9 +49,11 @@ The parts and the smoke test need a Playwright install and Chrome. Without them 
 
 What the gate does by itself, so new content does not have to edit it:
 
-- The full walk of the smoke does its parts side by side: the two screens, where every page sits at six widths, and the index of every stage. It opens every stage in the menu, loads every image (lazy ones too), and expects the roadmap's empty state only while there are no stages. Stage pages that are still empty are counted in its summary, not failed.
+- The full walk of the smoke does its parts side by side, a few at a time, each with a storage of its own. It opens every stage in the menu, loads every image (lazy ones too), and expects the roadmap's empty state only while there are no stages. Stage pages that are still empty are counted in its summary, not failed.
 - It builds a second time in a folder with only what the `Dockerfile` copies and `.dockerignore` lets through, and the two sites must be equal. A new folder the build reads goes in both files.
 - It measures the shared parts in the browser (`scripts/parts.mjs`): one height, corner and spacing, and one look for hover, focus and disabled. The smoke measures the size, corner and spacing of controls, cards and pills again on every page. A part or a page that differs fails.
+- It uses the site as he does, at desktop and phone width: a filter and a mark in the library, the answer of a question, the exercise and a note in a stage, and their count on the roadmap after a load.
+- `src/content/accents.test.ts` refuses a word with no accent when Portuguese has no such word (`nao`, `licao`). A word that is right both ways (`esta` and `está`) still needs a reader.
 - A test that did not run (`skip`, `only`, `todo`, no body), a test with no assertion, and a rule switched off by a comment all fail it. Vitest finds every `*.test.*` and `*.spec.*` file, and `vitest` can be imported only in those.
 - Every outside address in `src` must open what its source shows. `src/test/addresses.ts` reads every file but the tests, and what the modules export, and refuses an address that is not whole and unescaped in its file, is not https, holds a user, a port or a character outside plain ASCII, or has a host that looks like another. So write each address as one plain string, never with `+` or `${}`. A new kind of file in `src` fails until the check can read it.
 
