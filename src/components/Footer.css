@@ -1,4 +1,6 @@
 /* The last line of the page, beside the menu and under the content, in the middle as the page is. */
 .ds.foot { flex: none; display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-16); padding-top: 0; padding-bottom: var(--sp-18); color: var(--muted); font-size: var(--text-xs); }
+/* The padding makes each link 24px tall, the least a finger can hit. */
+.foot > * { padding-block: 3px; }
 .foot .link { color: inherit; }
 @media (min-width: 761px) { .ds.foot { justify-content: center; } }

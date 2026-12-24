@@ -16,7 +16,7 @@ export function ProgressTrack({ parts, label }: { parts: readonly (Part & { id: 
   return (
     <div className="progress-track" role="img" aria-label={label}>
       {parts.map((p) => (
-        <progress key={p.id} className="progress" value={p.done} max={Math.max(p.total, 1)} data-done={(p.total > 0 && p.done === p.total) || undefined} />
+        <progress key={p.id} aria-hidden="true" className="progress" value={p.done} max={Math.max(p.total, 1)} data-done={(p.total > 0 && p.done === p.total) || undefined} />
       ))}
     </div>
   );
