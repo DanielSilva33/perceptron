@@ -152,7 +152,7 @@ describe("what is added to a stage he had finished", () => {
   const { lessons, items, exercise, questions } = FULL;
   const before = { ...FULL, lessons: lessons.slice(0, 1), items: [], exercise: null, questions: [] };
   const never = stage({ id: "short", number: 1, title: "Curta", lessons: [lesson("three")] });
-  const tags = (el: Element, where: string) => [...el.querySelectorAll(where)].filter((e) => e.querySelector(".pill-new")).map((e) => e.id || e.getAttribute("href"));
+  const tags = (el: Element, where: string) => [...el.querySelectorAll(where)].filter((e) => e.querySelector(".pill-new, .stage-status-new")).map((e) => e.id || e.getAttribute("href"));
 
   it("is tagged in the trail, the menu, the page and on each new thing, until he marks it", async () => {
     render(<App stages={[before, never]} />);
@@ -162,6 +162,9 @@ describe("what is added to a stage he had finished", () => {
     const row = el.querySelector(".roadmap-list > li");
     expect([words(row?.querySelector(".stage-status")), words(row?.querySelector(".stage-count"))]).toEqual(["Em andamento Novo", "1 de 5 passos concluídos"]);
     expect([tags(el, ".stage-card"), tags(el, ".menu-item")]).toEqual([[href.stage("full")], [href.stage("full")]]);
+    // In the menu a star takes the place of the tag, and the word is still there for who hears the page.
+    expect(words(el.querySelector(".menu-item .stage-status-new"))).toBe("Novo");
+    expect(el.querySelector(".menu-item .pill-new")).toBeNull();
 
     await go(href.stage("full"));
     expect(words(el.querySelector(".stage-head .stage-status"))).toBe("Em andamento Novo");
@@ -173,7 +176,7 @@ describe("what is added to a stage he had finished", () => {
       click(check(el, name));
       left.shift();
     }
-    expect(el.querySelector(".pill-new")).toBeNull();
+    expect(el.querySelector(".pill-new, .stage-status-new")).toBeNull();
     expect(words(el.querySelector(".stage-head .stage-status"))).toBe("Concluída");
   });
 });

@@ -25,12 +25,19 @@ export function StageStatus({ progress: { state, hasNew } }: Props) {
   );
 }
 
-/** The same where there is only room for the icon and the tag: the state in words is for who hears the page or points at it. */
+/** The same where there is only room for icons, a star in the place of the tag: the words are for who hears the page or points at it. */
 export function StageStatusIcon({ progress: { state, hasNew } }: Props) {
   const words = state === "preparing" ? text.stage.preparing : text.stage.states[state];
   return (
     <>
-      {hasNew && <><NewTag />{" "}</>}
+      {hasNew && (
+        <>
+          <span className="stage-status-icon stage-status-new" title={text.stage.isNew}>
+            <StateIcon icon="new" tone="accent" />
+            <span className="sr-only">{text.stage.isNew}</span>
+          </span>{" "}
+        </>
+      )}
       <span className="stage-status-icon" title={words}>
         {state !== "preparing" && <StateIcon {...LOOK[state]} />}
         <span className="sr-only">{words}</span>

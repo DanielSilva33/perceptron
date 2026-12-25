@@ -5,8 +5,8 @@
 // menu is cut; what he marks is on the roadmap after a load, and in the menu at once, and where he goes on follows
 // his marks and not what he opened. A stage in
 // preparation shows no progress. What is new in a stage he had finished is tagged in the trail, the menu and the page until he marks
-// it, and the tag cuts no title. A term in a lesson opens the glossary at it, and every control and card on a page has one size,
-// corner and spacing. Every page is in the middle of the space beside the menu, and a stage has its index where both fit; each
+// it, in the menu with a star, and neither cuts a title or breaks a word of it. A term in a lesson opens the glossary at it, and
+// every control and card on a page has one size, corner and spacing. Every page is in the middle of the space beside the menu, and a stage has its index where both fit; each
 // entry goes to its part, and the one being read follows the scroll. Every lesson shows a drawing, and the words in it fit, are
 // apart and are not too small. In the library a filter, a mark and the way to the stage work on the real content, and what he
 // marks and writes in a stage is there after a load and counted on the roadmap. axe finds nothing on any page, nor with the menu,
@@ -286,7 +286,7 @@ async function cards(page, base, stages) {
   await h1(page, stages.at(-1).h1);
 }
 
-/** Every title in the menu, and the page's name in the phone's bar, is whole at any width. */
+/** Every title in the menu, and the page's name in the phone's bar, is whole at any width, and no word of it is broken in two. */
 async function menuTitles(page, base, stages) {
   const size = page.viewportSize();
   for (const width of [320, 390, 760, 761, 1024, 1440]) {
@@ -300,6 +300,21 @@ async function menuTitles(page, base, stages) {
         .filter((e) => e.checkVisibility() && globalThis.getComputedStyle(e).display !== "inline")
         .map((e) => e.textContent));
       check(cut.length === 0, `at ${width} px the menu cuts ${cut.join(", ")}`);
+      const broken = await page.locator(".menu-item > span:first-of-type, .side-page").evaluateAll((all) => all.filter((e) => e.checkVisibility()).flatMap((e) => {
+        const words = [];
+        const texts = document.createTreeWalker(e, globalThis.NodeFilter.SHOW_TEXT);
+        while (texts.nextNode()) {
+          // A line may end after a hyphen, so what comes after it is a word of its own.
+          for (const { 0: word, index: at } of texts.currentNode.data.matchAll(/[^\s-]+-*|-+/g)) {
+            const range = document.createRange();
+            range.setStart(texts.currentNode, at);
+            range.setEnd(texts.currentNode, at + word.length);
+            if (new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1) words.push(`"${word}" of "${e.textContent}"`);
+          }
+        }
+        return words;
+      }));
+      check(broken.length === 0, `${s.hash} at ${width} px: the menu breaks inside the word ${broken.join(", ")}`);
       const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       check(over <= 0, `${s.hash}: ${over} px wider than a screen of ${width}`);
       // The next page may be this one again, and only a navigation closes the menu.
@@ -352,7 +367,7 @@ async function news(page, base, stages) {
   }, stages.map((s) => s.hash.replace("#/stages/", "")));
   await load(page, base);
   const written = await page.locator('.roadmap-list > li:not([data-state="preparing"]) a').evaluateAll((all) => all.map((a) => a.getAttribute("href")));
-  const tagged = (where) => page.locator(where).evaluateAll((all) => all.filter((a) => a.querySelector(".pill-new")).map((a) => a.getAttribute("href")));
+  const tagged = (where) => page.locator(where).evaluateAll((all) => all.filter((a) => a.querySelector(".pill-new, .stage-status-new")).map((a) => a.getAttribute("href")));
   for (const where of [".stage-card", ".menu-item"]) check((await tagged(where)).join() === written.join(), `${where}: the tag is on ${await tagged(where)}, and what is new is in ${written}`);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${page.viewportSize().width}-new.png` });
   await accessible(page, "the roadmap with what is new");
@@ -367,8 +382,8 @@ async function news(page, base, stages) {
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/${page.viewportSize().width}-new-${s.name}.png` });
     for (let left = await card.count(); left > 0; left--) await card.first().getByRole("checkbox").check();
     await accessible(page, `${s.hash}, all marked`);
-    check((await page.locator(".pill-new").count()) === (await page.locator(".menu-item .pill-new").count()), `${s.hash}: all is marked and the page still has a tag`);
-    check((await page.locator(`.menu-item[href="${s.hash}"] .pill-new`).count()) === 0, `${s.hash}: all is marked and the menu still has a tag`);
+    check((await page.locator(".pill-new").count()) === 0, `${s.hash}: all is marked and the page still has a tag`);
+    check((await page.locator(`.menu-item[href="${s.hash}"] .stage-status-new`).count()) === 0, `${s.hash}: all is marked and the menu still has a star`);
   }
   await load(page, base);
   if (written.length > 0) check((await page.locator(".roadmap-continue").count()) === 0 && await page.getByText("Você concluiu tudo o que há hoje").isVisible(), "all is marked and the roadmap does not say so");
