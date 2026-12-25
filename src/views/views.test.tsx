@@ -38,7 +38,7 @@ describe("Roadmap", () => {
     expect(rows.map((r) => {
       const link = r.querySelector("a");
       const bar = r.querySelector("progress");
-      return [link?.getAttribute("href"), words(document.getElementById(link?.getAttribute("aria-labelledby") ?? "")), words(r.querySelector(".pill")), words(r.querySelector(".stage-count")), words(r.querySelector(".stage-size")), bar?.value, bar?.max];
+      return [link?.getAttribute("href"), words(link?.querySelector("h3") ?? null), words(r.querySelector(".pill")), words(r.querySelector(".stage-count")), words(r.querySelector(".stage-size")), bar?.value, bar?.max];
     })).toEqual([
       [href.stage("full"), "0. Etapa cheia", "Em andamento", "1 de 5 passos concluídos", "2 lições · 50 min", 1, 5],
       [href.stage("short"), "1. Curta", "Concluída", "1 de 1 passo concluído", "1 lição · 5 min", 1, 1],

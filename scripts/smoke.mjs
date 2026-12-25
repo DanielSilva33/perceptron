@@ -9,7 +9,8 @@
 // corner and spacing. Every page is in the middle of the space beside the menu, and a stage has its index where both fit; each
 // entry goes to its part, and the one being read follows the scroll. Every lesson shows a drawing, and the words in it fit, are
 // apart and are not too small. In the library a filter, a mark and the way to the stage work on the real content, and what he
-// marks and writes in a stage is there after a load and counted on the roadmap. New stages need no change here.
+// marks and writes in a stage is there after a load and counted on the roadmap. axe finds nothing on any page, nor with the menu,
+// an answer, a filter, a tag or a notice open. New stages need no change here.
 //
 //   ULTRON_PLAYWRIGHT=<path to playwright> node scripts/smoke.mjs     serves dist/
 //   PORT=<port>                                                       serves it there; default: a free port
@@ -28,6 +29,7 @@
 import { mkdirSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { preview } from "vite";
+import { barriers } from "./accessibility.mjs";
 import { launch } from "./chromium.mjs";
 import { isLight } from "./host.ts";
 import { Blocked, counter, light } from "./light.mjs";
@@ -166,6 +168,11 @@ async function fetchEveryImage(page) {
   for (const src of broken.filter(Boolean)) fail(`${page.url()}: the image ${src} does not load`);
 }
 
+/** Nothing on the page, as it is now, keeps out who uses a screen reader, a keyboard or his voice: what axe can tell of it. */
+async function accessible(page, where) {
+  for (const barrier of await barriers(page)) fail(`${where} at ${page.viewportSize().width} px: axe: ${barrier}`);
+}
+
 /** Returns how many stage pages still show their empty state: content lands in parts, so that is a count, not a failure. */
 async function everyPage(page, base, screen, stages) {
   let emptyStages = 0;
@@ -186,6 +193,7 @@ async function everyPage(page, base, screen, stages) {
     for (const bad of await badDrawings(page)) fail(`${screen} ${p.hash}: the drawing ${bad}`);
     const bare = await page.locator(".lesson:not(:has(figure))").count();
     check(bare === 0, `${screen} ${p.hash}: ${bare} lessons show no drawing`);
+    await accessible(page, p.hash);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/${screen}-${p.name}.png` });
   }
   return emptyStages;
@@ -226,6 +234,7 @@ async function phone(page, base) {
   const openMenu = () => page.getByRole("button", { name: "Menu", exact: true }).tap();
   await openMenu();
   check(await body.isVisible(), "the phone menu does not open");
+  await accessible(page, "the open menu");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/phone-menu.png` });
   await page.keyboard.press("Escape");
   check(!(await body.isVisible()), "Escape leaves the phone menu open");
@@ -346,6 +355,7 @@ async function news(page, base, stages) {
   const tagged = (where) => page.locator(where).evaluateAll((all) => all.filter((a) => a.querySelector(".pill-new")).map((a) => a.getAttribute("href")));
   for (const where of [".stage-card", ".menu-item"]) check((await tagged(where)).join() === written.join(), `${where}: the tag is on ${await tagged(where)}, and what is new is in ${written}`);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${page.viewportSize().width}-new.png` });
+  await accessible(page, "the roadmap with what is new");
   // One screen is enough: it goes through every width.
   if (page.viewportSize().width > 760) await menuTitles(page, base, stages.filter((s) => written.includes(s.hash)));
   for (const s of stages.filter((one) => written.includes(one.hash))) {
@@ -353,13 +363,16 @@ async function news(page, base, stages) {
     const card = page.locator(".stage .card:has(.pill-new)");
     check((await card.count()) > 0 && await page.locator(".stage-head .pill-new").isVisible(), `${s.hash}: the page does not tag what is new`);
     for (const odd of await oddOnes(page)) fail(`${s.hash}, with what is new: ${odd}`);
+    await accessible(page, `${s.hash}, with what is new`);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/${page.viewportSize().width}-new-${s.name}.png` });
     for (let left = await card.count(); left > 0; left--) await card.first().getByRole("checkbox").check();
+    await accessible(page, `${s.hash}, all marked`);
     check((await page.locator(".pill-new").count()) === (await page.locator(".menu-item .pill-new").count()), `${s.hash}: all is marked and the page still has a tag`);
     check((await page.locator(`.menu-item[href="${s.hash}"] .pill-new`).count()) === 0, `${s.hash}: all is marked and the menu still has a tag`);
   }
   await load(page, base);
   if (written.length > 0) check((await page.locator(".roadmap-continue").count()) === 0 && await page.getByText("Você concluiu tudo o que há hoje").isVisible(), "all is marked and the roadmap does not say so");
+  await accessible(page, "the roadmap with all done");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${page.viewportSize().width}-all-done.png` });
   await page.evaluate(() => globalThis.localStorage.clear());
 }
@@ -397,6 +410,8 @@ async function terms(page, base, stages) {
         .catch(() => fail(`a link to the term ${id}, already in the address, does not go to it ${why}`));
     }
     await field.fill("zzzz");
+    await page.locator(".empty-state").waitFor();
+    await accessible(page, "a search that finds no term");
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/${page.viewportSize().width}-no-term.png` });
     await page.locator(".empty-state button").click();
     check((await field.inputValue()) === "" && await term.isVisible(), "clearing a search does not bring the terms back");
@@ -527,6 +542,7 @@ async function library(page, base, stages) {
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     check(over <= 0, `the library ${why}: ${over} px wider than the screen`);
     for (const odd of await oddOnes(page)) fail(`the library ${why}: ${odd}`);
+    await accessible(page, `the library ${why}`);
   };
   const all = await page.locator(".library-count p").textContent();
   await pick("Tipo", "Vídeo");
@@ -566,6 +582,7 @@ async function keeps(page, base, stages) {
     check(!(await answer.isVisible()), `${s.hash}: an answer shows before he asks`);
     await question.getByRole("button", { name: "Ver a resposta" }).click();
     check(await answer.isVisible(), `${s.hash}: the answer does not open`);
+    await accessible(page, `${s.hash}, with an answer open`);
     await question.getByRole("button", { name: "Esconder a resposta" }).click();
     check(!(await answer.isVisible()), `${s.hash}: the answer does not close`);
     const marks = [question.getByRole("checkbox"), page.getByRole("checkbox", { name: /^Exercício concluído/ })];
@@ -639,6 +656,7 @@ async function blockedStorage(page, base, stages) {
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     check(over <= 0, `${p.hash}: ${over} px wider than the screen with the storage blocked`);
   }
+  await accessible(page, "a page with the storage blocked");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${page.viewportSize().width}-blocked.png` });
 }
 

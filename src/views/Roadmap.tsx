@@ -71,18 +71,17 @@ function Continue({ on, anyDone }: { on: Resume | null; anyDone: boolean }) {
 }
 
 function StageCard({ stage: s, progress }: { stage: Stage; progress: StageProgress }) {
-  const id = `stage-${s.id}`;
   const { done, total, state } = progress;
   return (
     <li data-state={state}>
       <ProgressMark number={s.number} done={done} total={total} />
-      {/* Named by its title, and the rest described: the whole card read as one name is too long. */}
-      <CardLink tone={TONE[state]} className="stage-card" href={href.stage(s.id)} aria-labelledby={`${id}-title`} aria-describedby={`${id}-question ${id}-facts`}>
+      {/* Named by all it shows, with the title first: a name with less than the words on it fails who speaks to the browser. */}
+      <CardLink tone={TONE[state]} className="stage-card" href={href.stage(s.id)}>
         <div>
-          <h3 id={`${id}-title`}>{text.stage.numbered(s.number, s.title)}</h3>
-          <p id={`${id}-question`} className="muted">{s.question}</p>
+          <h3>{text.stage.numbered(s.number, s.title)}</h3>
+          <p className="muted">{s.question}</p>
         </div>
-        <div id={`${id}-facts`} className="stage-facts">
+        <div className="stage-facts">
           <StageStatus progress={progress} />
           {state !== "preparing" && (
             <>
